@@ -5,7 +5,6 @@ Questions waiting for Ece's answer. Once answered, each one moves to `DECISIONS.
 ## Open now
 
 - **Q13 Approve `docs/PLAN.md`** (asked 2026-12-11; updated 2026-12-14 with Section 12 delegation and the M0 slip). Blocks: M1 game code.
-- **Q14 First push of `main`** to `ecekabasakal/echoes-dont-lie` (public). Blocks: the PR workflow and the teammate.
 
 ## Open, not blocking yet (asked when needed)
 

@@ -31,4 +31,12 @@ Format: date, decision, who decided, short reason. Newest at the bottom.
 - **Test runner script:** `tools/unity-test.sh EditMode|PlayMode` prints pass/fail counts from the NUnit XML.
 - **Empty folders** from Section 6.2 hold a `.gitkeep` so the layout survives a clone.
 - **Agent files** in `.claude/agents/` were copied verbatim from Appendix A with a script, so the text matches exactly.
-- **GitHub repo created** 2026-12-14: `ecekabasakal/echoes-dont-lie`, public. Settings: squash merge only (merge commits and rebase merges off), squash title = PR title, squash body = commit messages. Auto-delete of merged branches is **off** (deleting branches needs Ece's OK).
+- **GitHub repo created** 2026-12-14: `ecekabasakal/echoes-dont-lie`, public. Settings: squash merge only (merge commits and rebase merges off), squash title = PR title, squash body = commit messages. Auto-delete of merged branches was off at first (deleting branches needs Ece's OK).
+
+## 2026-12-14 — Answers from Ece
+
+| # | Topic | Decision | By |
+|---|---|---|---|
+| Q14 | First push | Approved. `main` pushed to `ecekabasakal/echoes-dont-lie` (commits db008e1, b5838bd). | Ece |
+| — | uGUI package | Keep it. | Ece |
+| — | Auto-delete merged branches | **On.** GitHub deletes a PR's head branch after merge. | Ece |
