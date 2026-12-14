@@ -1,0 +1,174 @@
+using System.Collections;
+using System.Collections.Generic;
+using System.IO;
+using Echoes.Core;
+using Echoes.Levels;
+using Echoes.World;
+using NUnit.Framework;
+using UnityEngine;
+using UnityEngine.TestTools;
+
+namespace Echoes.Tests
+{
+    // Smoke tests through the real Game setup (GameManager builds loop, player, HUD and menus) for the rooms
+    // in the play order. Any exception or error log fails the test (Unity Test Framework default).
+    // Time runs 10x faster so a 15 s loop takes about 1.5 s.
+    public class RoomRunTests
+    {
+        const string SaveKey = "echoes.tests.roomRun";
+        const float TimeScale = 10f;
+        const int MaxFrames = 3000;
+
+        GameObject go;
+        GameManager game;
+        SaveData save;
+
+        static RoomSource Source(string id)
+        {
+            string path = Path.Combine(Application.dataPath, "_Project/Data/Levels", id + ".txt");
+            return new RoomSource("Levels/" + id + ".txt", File.ReadAllText(path));
+        }
+
+        IEnumerator StartGame(params string[] ids)
+        {
+            save = new SaveData(SaveKey);
+            save.Clear();
+            var sources = new List<RoomSource>();
+            foreach (var id in ids) sources.Add(Source(id));
+
+            go = new GameObject("Game");
+            go.SetActive(false);
+            game = go.AddComponent<GameManager>();
+            game.Configure(sources, save, false);
+            go.SetActive(true);
+            yield return null; // Start
+            Assert.AreEqual(ids.Length, game.RoomCount, "every room parsed");
+            game.LoadRoom(0);
+        }
+
+        [TearDown]
+        public void TearDown()
+        {
+            Time.timeScale = 1f;
+            if (go != null) Object.Destroy(go);
+            var eventSystem = GameObject.Find("EventSystem"); // created by the UI (UIFactory.EnsureEventSystem)
+            if (eventSystem != null) Object.Destroy(eventSystem);
+            save?.Clear();
+        }
+
+        IEnumerator WaitUntil(System.Func<bool> condition, string what)
+        {
+            for (int i = 0; i < MaxFrames && !condition(); i++) yield return null;
+            Assert.IsTrue(condition(), "timed out waiting for " + what);
+        }
+
+        [UnityTest]
+        public IEnumerator FullLoopWithNoInput_ResetsAndCreatesAnEcho(
+            [Values("1-1", "1-2", "1-3", "1-4")] string id)
+        {
+            yield return StartGame(id);
+            var def = game.CurrentDefinition;
+            Vector2 spawn = LevelLoader.SpawnPosition(def);
+            Assert.AreEqual(1, game.Loop.LoopNumber);
+            Assert.AreEqual(def.MaxEchoes > 0, game.Hud.EchoesVisible, "echo counter hidden only when the room allows none");
+            Assert.AreEqual(def.Hints.Count > 0, game.Hud.HintVisible);
+
+            Time.timeScale = TimeScale;
+            yield return WaitUntil(() => game.Loop.LoopNumber >= 2, "the loop to time out");
+            Time.timeScale = 1f;
+
+            int expectedEchoes = def.MaxEchoes > 0 ? 1 : 0;
+            Assert.AreEqual(expectedEchoes, game.Loop.EchoesUsed);
+            Assert.AreEqual(expectedEchoes, game.Loop.EchoSpawner.ActiveCount);
+            Assert.IsFalse(game.Player.IsDead);
+            Assert.AreEqual(spawn.x, game.Player.Position.x, 0.1f, "player back at the spawn");
+            Assert.AreEqual(spawn.y, game.Player.Position.y, 0.1f, "player back at the spawn");
+            Assert.AreEqual(id, save.CurrentRoomId, "progress saved");
+        }
+
+        [UnityTest]
+        public IEnumerator EndLoopKey_EndsTheLoopAndRecordsAnEcho()
+        {
+            yield return StartGame("1-2");
+            for (int i = 0; i < 5; i++) yield return null; // input comes back a few frames after loading
+            Assert.IsFalse(game.Bridge.InputBlocked);
+
+            game.Bridge.RequestEndLoop();
+            yield return new WaitForFixedUpdate();
+            yield return new WaitForFixedUpdate();
+
+            Assert.AreEqual(2, game.Loop.LoopNumber);
+            Assert.AreEqual(1, game.Loop.EchoesUsed);
+        }
+
+        [UnityTest]
+        public IEnumerator PlayerDeath_EndsTheLoop_AndThePlayerRespawns()
+        {
+            yield return StartGame("1-2");
+            for (int i = 0; i < 3; i++) yield return new WaitForFixedUpdate();
+
+            game.Player.Kill();
+            yield return new WaitForFixedUpdate();
+            yield return new WaitForFixedUpdate();
+
+            Assert.AreEqual(2, game.Loop.LoopNumber);
+            Assert.AreEqual(1, game.Loop.EchoesUsed);
+            Assert.IsFalse(game.Player.IsDead);
+        }
+
+        [UnityTest]
+        public IEnumerator ClearEchoes_AndRestartRoom_GoBackToLoopOne()
+        {
+            yield return StartGame("1-2");
+            for (int i = 0; i < 5; i++) yield return null;
+            game.Bridge.RequestEndLoop();
+            yield return new WaitForFixedUpdate();
+            yield return new WaitForFixedUpdate();
+            Assert.AreEqual(1, game.Loop.EchoesUsed);
+
+            game.Bridge.RequestClearEchoes();
+            Assert.AreEqual(1, game.Loop.LoopNumber);
+            Assert.AreEqual(0, game.Loop.EchoesUsed);
+
+            game.Bridge.RequestEndLoop();
+            yield return new WaitForFixedUpdate();
+            yield return new WaitForFixedUpdate();
+            Assert.AreEqual(1, game.Loop.EchoesUsed);
+
+            game.RestartRoom();
+            yield return new WaitForFixedUpdate();
+            Assert.AreEqual(1, game.Loop.LoopNumber);
+            Assert.AreEqual(0, game.Loop.EchoesUsed);
+            Assert.AreEqual(0, game.RoomIndex);
+        }
+
+        [UnityTest]
+        public IEnumerator ReachingTheExit_LoadsTheNextRoom_ThenEndOfDemo()
+        {
+            yield return StartGame("1-2", "1-4");
+
+            yield return EnterExit();
+            yield return WaitUntil(() => game.RoomIndex == 1, "room 1-4 to load");
+            Assert.AreEqual("1-4", game.CurrentDefinition.Id);
+            Assert.AreEqual(1, game.Loop.LoopNumber);
+            Assert.AreEqual(0, game.Loop.EchoesUsed, "echoes don't carry over between rooms");
+            Assert.AreEqual("1-4", save.CurrentRoomId);
+
+            yield return EnterExit();
+            yield return WaitUntil(() => game.IsEndOfDemo, "the end-of-demo screen");
+            Assert.IsNull(game.CurrentRoom);
+            Assert.IsFalse(game.Loop.IsRunning);
+            Assert.AreEqual("1-4", save.CurrentRoomId, "the save keeps the last room after the demo ends");
+        }
+
+        IEnumerator EnterExit()
+        {
+            Exit exit = null;
+            foreach (var e in game.CurrentRoom.Exits)
+                if (!e.IsFake) exit = e;
+            Assert.IsNotNull(exit);
+            game.Player.ResetTo(exit.transform.position);
+            for (int i = 0; i < 5; i++) yield return new WaitForFixedUpdate();
+        }
+    }
+}

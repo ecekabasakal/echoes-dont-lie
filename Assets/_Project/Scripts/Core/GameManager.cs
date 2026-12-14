@@ -1,0 +1,279 @@
+using System.Collections.Generic;
+using Echoes.Levels;
+using Echoes.Loop;
+using Echoes.Player;
+using Echoes.Recording;
+using Echoes.UI;
+using UnityEngine;
+
+namespace Echoes.Core
+{
+    // Runs the Game scene: builds the loop, player, HUD and menus in code, plays the rooms in catalog order,
+    // saves progress, and shows "end of demo" after the last available room.
+    //
+    // Room flow: LoadRoom(i) builds the room and starts loop 1. When the player reaches a real exit the loop
+    // stops and, on the next Update, the next room loads (or the end-of-demo screen shows).
+    public sealed class GameManager : MonoBehaviour
+    {
+        public const string EndOfDemoHeading = "END OF DEMO";
+        public const string BackToTitleLabel = "BACK TO TITLE";
+        public const string PausedHeading = "PAUSED";
+        public const string ResumeLabel = "RESUME";
+        public const string RestartRoomLabel = "RESTART ROOM";
+        public const string QuitLabel = "QUIT";
+
+        [SerializeField] RoomCatalog catalog;
+        [SerializeField] Camera gameCamera;
+        [SerializeField] bool autoStart = true;
+
+        readonly List<LevelDefinition> rooms = new List<LevelDefinition>();
+        RoomSequence sequence;
+        SaveData save = SaveData.Default;
+        bool configured;
+
+        Transform roomParent;
+        LoadedRoom room;
+        bool advancePending;
+        bool paused;
+        int enableInputInFrames;
+
+        public LoopManager Loop { get; private set; }
+        public PlayerController Player { get; private set; }
+        public PlayerInputReader InputReader { get; private set; }
+        public PlayerLoopBridge Bridge { get; private set; }
+        public HudView Hud { get; private set; }
+        public OverlayScreen PauseScreen { get; private set; }
+        public OverlayScreen EndScreen { get; private set; }
+
+        public int RoomIndex { get; private set; } = -1;
+        public int RoomCount => rooms.Count;
+        public LoadedRoom CurrentRoom => room;
+        public LevelDefinition CurrentDefinition => room?.Definition;
+        public bool IsPaused => paused;
+        public bool IsEndOfDemo => EndScreen != null && EndScreen.IsShown;
+
+        public void SetCatalog(RoomCatalog roomCatalog, Camera cam)
+        {
+            catalog = roomCatalog;
+            gameCamera = cam;
+        }
+
+        // Tests and tools: play these rooms instead of the catalog, with this save slot (null = don't save).
+        // Call before the first frame (autoStart off), then LoadRoom.
+        public void Configure(IReadOnlyList<RoomSource> sources, SaveData saveData, bool startAutomatically)
+        {
+            autoStart = startAutomatically;
+            save = saveData;
+            ParseRooms(sources);
+        }
+
+        void Awake()
+        {
+            BuildRig();
+        }
+
+        void Start()
+        {
+            if (!configured) ParseRooms(catalog != null ? catalog.ToSources() : new List<RoomSource>());
+            if (!autoStart) return;
+
+            if (rooms.Count == 0)
+            {
+                Debug.LogError("[Echoes] GameManager: no playable rooms (check the RoomCatalog / Tools/Echoes/Validate All Levels).", this);
+                ShowEndOfDemo();
+                return;
+            }
+
+            bool resume = SceneFlow.PendingStart == SceneFlow.StartMode.Continue && save != null;
+            LoadRoom(resume ? sequence.ContinueIndex(save.CurrentRoomId) : 0);
+        }
+
+        void OnDestroy()
+        {
+            Time.timeScale = 1f;
+            if (InputReader != null) InputReader.PausePressed -= TogglePause;
+            UnloadRoom();
+        }
+
+        void ParseRooms(IReadOnlyList<RoomSource> sources)
+        {
+            configured = true;
+            rooms.Clear();
+            var ids = new List<string>();
+            foreach (var src in sources)
+            {
+                var result = LevelParser.Parse(src.Text, src.Name);
+                if (!result.Success)
+                {
+                    Debug.LogError($"[Echoes] Room {src.Name} has errors and is skipped:\n{result}");
+                    continue;
+                }
+                rooms.Add(result.Definition);
+                ids.Add(result.Definition.Id);
+            }
+            sequence = new RoomSequence(ids);
+        }
+
+        void BuildRig()
+        {
+            roomParent = new GameObject("Rooms").transform;
+            roomParent.SetParent(transform, false);
+
+            var loopGo = new GameObject("Loop");
+            loopGo.transform.SetParent(transform, false);
+            Loop = loopGo.AddComponent<LoopManager>();
+            var spawnerGo = new GameObject("Echoes");
+            spawnerGo.transform.SetParent(loopGo.transform, false);
+            Loop.EchoSpawner = spawnerGo.AddComponent<EchoSpawner>();
+
+            var playerGo = new GameObject("Player") { layer = Layers.Player };
+            playerGo.SetActive(false);
+            playerGo.transform.SetParent(transform, false);
+            playerGo.AddComponent<Rigidbody2D>();
+            playerGo.AddComponent<BoxCollider2D>();
+            playerGo.AddComponent<SpriteRenderer>();
+            InputReader = playerGo.AddComponent<PlayerInputReader>();
+            Player = playerGo.AddComponent<PlayerController>();
+            Bridge = playerGo.AddComponent<PlayerLoopBridge>();
+            playerGo.SetActive(true);
+            Player.InputEnabled = false;
+
+            Bridge.Bind(Player, InputReader, Loop);
+            InputReader.PausePressed += TogglePause;
+
+            UIFactory.EnsureEventSystem();
+            Hud = HudView.Create(transform, Loop);
+            // TODO(lead): Hud.ClearHoldProgress = () => InputReader.ClearHoldProgress; once PlayerInputReader has it.
+
+            PauseScreen = OverlayScreen.Create(transform, "PauseMenu", PausedHeading, UIFactory.OverlayColor, 20);
+            PauseScreen.Add(ResumeLabel, Resume);
+            PauseScreen.Add(RestartRoomLabel, RestartRoom);
+            PauseScreen.Add(QuitLabel, QuitToTitle);
+
+            EndScreen = OverlayScreen.Create(transform, "EndOfDemo", EndOfDemoHeading, UIFactory.BackgroundColor, 30);
+            EndScreen.Add(BackToTitleLabel, QuitToTitle);
+        }
+
+        public void LoadRoom(int index)
+        {
+            if (index < 0 || index >= rooms.Count)
+            {
+                Debug.LogError($"[Echoes] GameManager: room index {index} is out of range (0..{rooms.Count - 1}).", this);
+                return;
+            }
+
+            SetPaused(false);
+            UnloadRoom();
+            EndScreen.Hide();
+            advancePending = false;
+
+            var def = rooms[index];
+            RoomIndex = index;
+            room = LevelLoader.Build(def, roomParent, Loop);
+            foreach (var exit in room.Exits)
+                if (!exit.IsFake) exit.RoomCompleted += OnRoomCompleted;
+
+            var state = room.CreateRoomState();
+            Player.gameObject.SetActive(true);
+            Bridge.SpawnPoint = state.SpawnPoint;
+            // Input comes back a couple of frames later, so the menu press that loaded the room (RESTART ROOM,
+            // CONTINUE) doesn't also jump or end the loop.
+            Player.InputEnabled = false;
+            Bridge.InputBlocked = true;
+            enableInputInFrames = 2;
+            Loop.StartRoom(state);
+
+            FrameCamera(def);
+            Hud.gameObject.SetActive(true);
+            Hud.SetRoom(def);
+            save?.SaveRoom(def.Id);
+        }
+
+        void UnloadRoom()
+        {
+            if (room == null) return;
+            foreach (var exit in room.Exits)
+                if (exit != null) exit.RoomCompleted -= OnRoomCompleted;
+            if (Loop != null) Loop.StopRoom();
+            room.Unload();
+            room = null;
+        }
+
+        void OnRoomCompleted()
+        {
+            if (advancePending || !Loop.IsRunning) return;
+            Loop.StopRoom();
+            Player.InputEnabled = false;
+            Bridge.InputBlocked = true;
+            advancePending = true; // switch rooms in Update, outside the physics callback
+        }
+
+        void Update()
+        {
+            if (enableInputInFrames > 0 && --enableInputInFrames == 0 && !paused && room != null && !advancePending)
+            {
+                Player.InputEnabled = true;
+                Bridge.InputBlocked = false;
+            }
+
+            if (!advancePending) return;
+            advancePending = false;
+            int next = sequence.Next(RoomIndex);
+            if (next == RoomSequence.EndOfDemo) ShowEndOfDemo();
+            else LoadRoom(next);
+        }
+
+        void ShowEndOfDemo()
+        {
+            SetPaused(false);
+            UnloadRoom();
+            Player.gameObject.SetActive(false);
+            Hud.gameObject.SetActive(false);
+            EndScreen.Show();
+        }
+
+        void FrameCamera(LevelDefinition def)
+        {
+            var cam = gameCamera != null ? gameCamera : Camera.main;
+            if (cam == null) return;
+            cam.transform.position = new Vector3(def.Width * 0.5f, def.Height * 0.5f, cam.transform.position.z);
+        }
+
+        // ---------- pause ----------
+
+        void TogglePause()
+        {
+            if (room == null || advancePending || IsEndOfDemo) return;
+            if (paused) Resume();
+            else SetPaused(true);
+        }
+
+        public void Resume() => SetPaused(false);
+
+        void SetPaused(bool value)
+        {
+            if (paused == value) return;
+            paused = value;
+            Time.timeScale = value ? 0f : 1f;
+            if (value)
+            {
+                Player.InputEnabled = false;
+                Bridge.InputBlocked = true;
+                PauseScreen.Show();
+            }
+            else
+            {
+                PauseScreen.Hide();
+                // One frame later, so the button press that resumed doesn't also jump or end the loop.
+                enableInputInFrames = 2;
+            }
+        }
+
+        public void RestartRoom()
+        {
+            if (RoomIndex >= 0) LoadRoom(RoomIndex);
+        }
+
+        void QuitToTitle() => SceneFlow.LoadTitle();
+    }
+}

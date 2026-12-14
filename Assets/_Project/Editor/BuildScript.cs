@@ -1,0 +1,109 @@
+using System;
+using System.IO;
+using UnityEditor;
+using UnityEditor.Build.Reporting;
+using UnityEngine;
+
+namespace Echoes.EditorTools
+{
+    // Command-line builds:
+    //   Unity -batchmode -quit -projectPath . -executeMethod Echoes.EditorTools.BuildScript.BuildWebGL [-echoesDev]
+    //   Unity -batchmode -quit -projectPath . -executeMethod Echoes.EditorTools.BuildScript.BuildMacOS [-echoesDev]
+    // Output: Builds/WebGL, Builds/macOS (git-ignored). -echoesDev makes a development build.
+    // Before building: rooms are validated (any error fails the build), the RoomCatalog is refreshed and the
+    // Boot/Game scenes are generated if missing. In batchmode the editor exits with 1 on any failure.
+    public static class BuildScript
+    {
+        public const string DevArg = "-echoesDev";
+        public const string WebGLPath = "Builds/WebGL";
+        public const string MacOSPath = "Builds/macOS/EchoesDontLie.app";
+
+        [MenuItem("Tools/Echoes/Build/WebGL")]
+        public static void BuildWebGL() => Run(BuildTarget.WebGL, BuildTargetGroup.WebGL, WebGLPath);
+
+        [MenuItem("Tools/Echoes/Build/macOS")]
+        public static void BuildMacOS() => Run(BuildTarget.StandaloneOSX, BuildTargetGroup.Standalone, MacOSPath);
+
+        public static bool IsDevelopment => Array.IndexOf(Environment.GetCommandLineArgs(), DevArg) >= 0;
+
+        static void Run(BuildTarget target, BuildTargetGroup group, string output)
+        {
+            bool ok;
+            try
+            {
+                ok = Build(target, group, output, IsDevelopment);
+            }
+            catch (Exception e)
+            {
+                Debug.LogException(e);
+                ok = false;
+            }
+            if (Application.isBatchMode) EditorApplication.Exit(ok ? 0 : 1);
+        }
+
+        static bool Build(BuildTarget target, BuildTargetGroup group, string output, bool development)
+        {
+            if (!BuildPipeline.IsBuildTargetSupported(group, target))
+            {
+                Debug.LogError($"[Echoes] Build: the {target} build module is not installed (Unity Hub > Installs > 6000.6.9f1 > Add modules).");
+                return false;
+            }
+
+            if (LevelTools.ValidateAll(out string report) > 0)
+            {
+                Debug.LogError("[Echoes] Build stopped: room files have errors.\n" + report);
+                return false;
+            }
+            Debug.Log(report);
+            LevelTools.RebuildCatalog();
+            SceneGenerator.EnsureScenes();
+
+            var previousExceptions = PlayerSettings.WebGL.exceptionSupport;
+            if (target == BuildTarget.WebGL) ConfigureWebGL(development);
+
+            Directory.CreateDirectory(Path.GetDirectoryName(Path.GetFullPath(output)));
+            var options = new BuildPlayerOptions
+            {
+                scenes = new[] { SceneGenerator.BootPath, SceneGenerator.GamePath },
+                locationPathName = output,
+                target = target,
+                targetGroup = group,
+                options = development ? BuildOptions.Development : BuildOptions.None,
+            };
+
+            BuildReport buildReport;
+            try
+            {
+                buildReport = BuildPipeline.BuildPlayer(options);
+            }
+            finally
+            {
+                // Exception support differs between dev and release; keep ProjectSettings stable.
+                PlayerSettings.WebGL.exceptionSupport = previousExceptions;
+            }
+
+            var summary = buildReport.summary;
+            bool ok = summary.result == BuildResult.Succeeded;
+            string msg = $"[Echoes] Build {target} ({(development ? "development" : "release")}): {summary.result}, " +
+                         $"{summary.totalErrors} errors, {summary.totalWarnings} warnings, {summary.totalSize / (1024 * 1024)} MB, " +
+                         $"{summary.totalTime.TotalSeconds:0} s -> {output}";
+            if (ok) Debug.Log(msg);
+            else Debug.LogError(msg);
+            return ok;
+        }
+
+        // GitHub Pages serves no Content-Encoding headers for .gz files, so Gzip needs the decompression
+        // fallback (the loader decompresses in JavaScript). Default template, 1280x720 canvas.
+        static void ConfigureWebGL(bool development)
+        {
+            PlayerSettings.WebGL.compressionFormat = WebGLCompressionFormat.Gzip;
+            PlayerSettings.WebGL.decompressionFallback = true;
+            PlayerSettings.WebGL.template = "APPLICATION:Default";
+            PlayerSettings.WebGL.exceptionSupport = development
+                ? WebGLExceptionSupport.FullWithStacktrace
+                : WebGLExceptionSupport.ExplicitlyThrownExceptionsOnly;
+            PlayerSettings.defaultWebScreenWidth = 1280;
+            PlayerSettings.defaultWebScreenHeight = 720;
+        }
+    }
+}

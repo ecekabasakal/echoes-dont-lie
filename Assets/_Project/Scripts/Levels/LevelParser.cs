@@ -11,7 +11,10 @@ namespace Echoes.Levels
     {
         public const string Separator = "---";
 
-        public static readonly string[] HeaderKeys = { "id", "title", "loop", "maxEchoes", "narrator", "displayedLoop" };
+        public static readonly string[] HeaderKeys = { "id", "title", "loop", "maxEchoes", "narrator", "displayedLoop", "hint" };
+
+        // Header keys that may appear more than once; each occurrence adds one entry, in file order.
+        public static readonly string[] RepeatableHeaderKeys = { "hint" };
         public static readonly string[] BlockNames = { "legend", "links", "forged" };
 
         public static LevelParseResult Parse(string text, string sourceName) => new Parser(text, sourceName).Run();
@@ -149,13 +152,14 @@ namespace Echoes.Levels
                         Error(At(i, keyCol), $"unknown header key '{key}'. Valid keys (case-sensitive): {string.Join(", ", HeaderKeys)}");
                         continue;
                     }
-                    if (def.HeaderPositions.TryGetValue(key, out var first))
+                    bool repeatable = Array.IndexOf(RepeatableHeaderKeys, key) >= 0;
+                    if (!repeatable && def.HeaderPositions.TryGetValue(key, out var first))
                     {
                         Error(At(i, keyCol), $"header key '{key}' is set twice (first on line {first.Line})");
                         continue;
                     }
                     var pos = At(i, valueCol);
-                    def.HeaderPositions[key] = pos;
+                    if (!def.HeaderPositions.ContainsKey(key)) def.HeaderPositions[key] = pos;
                     if (value.Length == 0)
                     {
                         Error(pos, $"header key '{key}' has no value");
@@ -167,6 +171,7 @@ namespace Echoes.Levels
                         case "id": def.Id = value; break;
                         case "title": def.Title = value; break;
                         case "narrator": def.NarratorId = value; break;
+                        case "hint": def.Hints.Add(value); break;
                         case "loop":
                             if (TryParseFloat(value, out float loop)) def.LoopSeconds = loop;
                             else Error(pos, $"loop must be a number of seconds (e.g. 'loop: 15' or 'loop: 12.5'), got '{value}'");

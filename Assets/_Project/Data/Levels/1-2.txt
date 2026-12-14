@@ -15,6 +15,8 @@ title: One Plate
 loop: 15
 maxEchoes: 3
 narrator: Narrator_1_2
+// Placeholder hint (wording open, QUESTIONS Q22)
+hint: STAND ON THE PLATE, THEN PRESS R. YOUR ECHO STAYS.
 ---
 ##############################
 #....................#.......#
