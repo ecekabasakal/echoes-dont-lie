@@ -151,13 +151,17 @@ namespace Echoes.Recording
             visual.flipX = !frame.FacingRight;
         }
 
-        // Lethal hazard: stop, dissolve, leave an "X" until the loop ends. The body stops pressing plates
-        // and the head stops carrying the player immediately.
+        // Lethal hazard or closed door: stop, dissolve, leave an "X" until the loop ends. The body stops
+        // pressing plates and the head stops carrying the player immediately. The echo stays exactly where
+        // it was killed: the move ReplayStep queued for this step is replaced by a move to the current
+        // position (the last MovePosition call before the physics step wins).
         public void Kill()
         {
             if (IsDead || !IsBuilt || Recording == null) return;
             IsDead = true;
             Velocity = Vector2.zero;
+            TargetPosition = body.position;
+            body.MovePosition(body.position);
             bodyCollider.enabled = false;
             headCollider.enabled = false;
             dissolveLeft = DissolveSeconds;

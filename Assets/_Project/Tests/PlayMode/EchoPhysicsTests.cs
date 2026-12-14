@@ -177,6 +177,14 @@ namespace Echoes.Tests
             for (float t = 0f; t < wait; t += Time.deltaTime) yield return null;
             Assert.IsTrue(echo.MarkerVisible, "the X marker is shown where the echo died");
             Assert.AreEqual(1, deaths);
+
+            // The echo and its X stay exactly where it was killed (the move queued that step is cancelled).
+            var body = echo.GetComponent<Rigidbody2D>();
+            Assert.AreEqual(diedAt.x, body.position.x, 1e-4f, "echo x after death");
+            Assert.AreEqual(diedAt.y, body.position.y, 1e-4f, "echo y after death");
+            Vector2 markerAt = echo.transform.Find("Marker").position;
+            Assert.AreEqual(diedAt.x, markerAt.x, 1e-4f, "X marker x");
+            Assert.AreEqual(diedAt.y, markerAt.y, 1e-4f, "X marker y");
         }
     }
 }

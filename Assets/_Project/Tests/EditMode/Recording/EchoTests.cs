@@ -154,6 +154,21 @@ namespace Echoes.Tests
         }
 
         [Test]
+        public void KillCancelsTheQueuedMoveAndStaysWhereItDied()
+        {
+            var echo = MakeEcho();
+            var recording = MakeRecording(10);
+            echo.Bind(recording, 0);
+            echo.ResetToLoopStart();
+            echo.ReplayStep(0); // queues the move to frame 1; no physics step runs in EditMode
+            Assert.AreEqual(recording[1].Position, echo.TargetPosition);
+
+            echo.Kill();
+            Assert.AreEqual(recording[0].Position, echo.TargetPosition, "killed at frame 0, not frame 1");
+            Assert.AreEqual(echo.GetComponent<Rigidbody2D>().position, echo.TargetPosition);
+        }
+
+        [Test]
         public void SpawnerBindsOneEchoPerRecordingWithAge()
         {
             var spawner = root.AddComponent<EchoSpawner>();
