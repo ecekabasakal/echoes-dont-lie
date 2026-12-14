@@ -1,29 +1,54 @@
 # Plan — Echoes Don't Lie
 
-Status: **draft, waiting for Ece's approval** (Q13). M0 is in progress (Ece said "continue with M0" on 2026-12-14); M1 game code waits for plan approval. The spec is `docs/EchoesDontLie.md`.
-Start 2026-12-11 · target presentation **2027-01-01** (not confirmed yet) · Unity 6000.6.9f1 · URP 2D · new Input System · Windows + macOS.
+Status: **approved 2026-12-14 (compressed plan, finish as early as possible).** M0 done; M1 started 2026-12-14. The spec is `docs/EchoesDontLie.md`.
+Start 2026-12-11 · presentation **2027-01-01 — TENTATIVE** (working target only; Ece gives the real date as soon as the instructor announces it, and it may be earlier) · Unity 6000.6.9f1 · URP 2D · new Input System · Windows + macOS.
 
 Every milestone ends the same way: compile in batchmode → all tests pass in batchmode → commit(s) with no Claude attribution (spec 2.1) → PR into `main` (squash) → summary for Ece (what changed, how to test it in the editor, open questions) → docs updated. I ask before every first push of a branch.
 
-> ⚠️ M0 slipped from Dec 11–12 to Dec 14 (the computer shut down). M1–M4 dates are unchanged for now; tell me if you want to shift them.
->
-> ⚠️ Christmas (Dec 24–26) and New Year's Eve fall inside the plan. If either of you is away, tell me and I'll move dates. I won't cut anything without asking.
+### Rule: a presentable build at the end of every milestone
 
-| Milestone | Dates | Goal |
+Because the presentation date is tentative and could move earlier, **M1, M2 and M3 each end with a presentable build**:
+- a playable sequence of every room finished so far, in game order;
+- it starts at the title screen (before M3: a simple start screen) and ends on a short **"end of demo"** screen;
+- no errors: the build compiles in batchmode, the build log and a scripted run through every room show no errors or exceptions, and Ece confirms by playing it (I can't judge how it plays myself).
+
+**If the date moves earlier:** I propose what to cut so we can present the latest presentable build (or finish one sooner). I ask Ece before cutting anything; nothing is dropped without Ece's OK.
+
+**Strategy (2026-12-14):** finish as early as possible, not just by the tentative date. No scope cuts; tests, "ask, don't guess" and the Definition of Done stay the same. Speed comes from (1) parallel subagents on non-overlapping files (each in its own git worktree, merged by me; qa-tester queues every Unity run), (2) starting docs-only and style work early (Q-A, Q-B), (3) Ece's inputs on fixed dates.
+
+| Milestone | Dates (tentative) | Goal | Presentable build |
+|---|---|---|---|
+| M0 Setup | Dec 11–14 | Project, repo, docs, test pipeline | — |
+| M1 Core loop graybox | **Dec 15–17** | Rooms 1-1…1-4 with white boxes; **playtest gate** | Dec 17 |
+| M2 Lies and content | **Dec 18–21** | Narrator, fake UI, forged/decaying echoes, rooms 2-1…3-3 | Dec 21 |
+| M3 Style, ending, polish | **Dec 22–24** | 1-bit style, title/pause/settings, room 3-4 + both endings, builds | Dec 24 (release candidate) |
+| M4 Presentation | **Dec 25–26** | Final GDD, demo path, debug room jump, final check | — |
+
+Earliest finish **Dec 26**; realistic **Dec 26–28**. Known risks: a second M1 feel-tuning round (+1 day), the URP 2D dither shader (+1 day), Christmas availability (open: if Ece and the teammate are away Dec 24–26, the final playtest and M4 move to Dec 27–28).
+
+**Early starts (approved, Q-A/Q-B):** narrator script draft and GDD draft run during M1 (docs only; game code still waits for the playtest gate). visual-engineer starts M3 style work (shader, background, sprites, fonts) during M2, once the concept art is in `docs/concept/`.
+
+### Ece's inputs on the critical path
+
+| Input | Latest date | Blocks |
 |---|---|---|
-| M0 Setup | Dec 11–12 | Empty but correct project, repo, docs, test pipeline |
-| M1 Core loop graybox | Dec 13–19 | Rooms 1-1…1-4 playable with white boxes; **playtest gate** |
-| M2 Lies and content | Dec 20–26 | Narrator, fake UI, forged/decaying echoes, rooms 2-1…3-3 |
-| M3 Style, ending, polish | Dec 27–30 | 1-bit style, title/pause/settings, room 3-4 + both endings, builds |
-| M4 Presentation | Dec 31–Jan 1 | Final GDD, demo path, debug room jump, final check |
+| M1 playtest | Dec 17 evening (feedback by Dec 18 morning) | All of M2 |
+| Narrator script approval | Dec 19 (draft ready ~Dec 16) | Final narrator lines, M2 build |
+| Concept art (Q12) | **Dec 17** | All visual work (early start in M2) |
+| Font license check together | Dec 19 | Fonts in M3 |
+| Windows Build Support installed (Q18) | Dec 21 | Windows build in M3 |
+| M2 build check | Dec 21–22 | M3 |
+| Final playtest | Dec 24 | M4 |
+| Christmas availability | as soon as possible | M3/M4 dates |
+| Real presentation date (Q10b) | when announced | If earlier: cut proposal |
 
 ---
 
-## M0 — Setup (Dec 11–12)
+## M0 — Setup (Dec 11–14)
 
 - [x] Ask the setup questions; log the answers in `DECISIONS.md`
 - [x] Move the project to `~/Projects/echoes-dont-lie`; install git-lfs
-- [ ] **Ece:** quit Claude Code and restart it from `~/Projects/echoes-dont-lie` (needed before we can use the subagents)
+- [x] **Ece:** quit Claude Code and restart it from `~/Projects/echoes-dont-lie` (needed before we can use the subagents)
 - [x] Create the Unity project in batchmode (`-createProject`, 6000.6.9f1). Packages added through `Packages/manifest.json`: URP 17.6.0, Input System 1.20.1, Test Framework 1.8.0, 2D Sprite, 2D Tilemap, uGUI 2.6.0 (official Unity packages bundled with the editor)
 - [x] Editor setup script `Tools/Echoes/Setup Project`: URP asset + 2D Renderer on every quality level, Visible Meta Files + Force Text, 2D editor mode, fixed timestep 0.02 s (50 Hz). New Input System set as active input handling. (Pixel Perfect Camera and 60 fps are per-scene/runtime, so they move to M1 with the first scene.)
 - [x] Folder layout from Section 6.2 under `Assets/_Project/` + assembly definitions (`Echoes.Runtime`, `Echoes.Editor`, `Echoes.Tests.EditMode`, `Echoes.Tests.PlayMode`)
@@ -31,14 +56,19 @@ Every milestone ends the same way: compile in batchmode → all tests pass in ba
 - [x] `.gitignore` (Unity), `.gitattributes` (LFS for png, psd, jpg, wav, ogg, mp3, ttf, otf; LF for text assets)
 - [x] `README.md` skeleton; stubs for `docs/GDD.md`, `docs/LEVEL_FORMAT.md`, `docs/NARRATOR_SCRIPT.md`; short `CLAUDE.md`
 - [x] Agent files from Appendix A in `.claude/agents/` (Section 12.2), copied verbatim
-- [ ] `git init -b main`, set local `user.name` / `user.email` (Q8), first commit; show `git log -1 --format=%B`
-- [ ] `gh repo create ecekabasakal/echoes-dont-lie --public` + description; repo settings: squash merge only, squash message = commit details
-- [ ] **Ask Ece**, then push `main` for the first time
-- [ ] Summary for Ece
+- [x] `git init -b main`, set local `user.name` / `user.email` (Q8), first commit; show `git log -1 --format=%B`
+- [x] `gh repo create ecekabasakal/echoes-dont-lie --public` + description; repo settings: squash merge only, squash message = commit details
+- [x] **Ask Ece**, then push `main` for the first time
+- [x] Summary for Ece
 
-## M1 — Core loop graybox (Dec 13–19)
+## M1 — Core loop graybox (Dec 15–17)
 
 Branches: `feat/player`, `feat/loop-echo`, `feat/world-objects`, `feat/levels` (one PR each, merged in this order).
+
+Parallel waves (each agent in its own worktree, files never overlap):
+- **Wave 1 (Dec 14–15):** gameplay-engineer ×3: player (`Scripts/Player`) · loop + echo core (`Scripts/Loop`, `Scripts/Echo`, `IResettable` in `Scripts/Core`) · level format + parser (`Scripts/Levels`, `docs/LEVEL_FORMAT.md`). narrative-writer: narrator script draft (`docs/NARRATOR_SCRIPT.md`).
+- **Wave 2 (Dec 15–16):** gameplay-engineer: world objects (`Scripts/World`) · level-designer: rooms 1-1…1-4 + `docs/LEVELS.md`. I draft `docs/GDD.md`.
+- **Wave 3 (Dec 16–17):** loader, scenes, start/end screens, HUD, build script; qa-tester: full test run + presentable build.
 
 1. **Player** — `PlayerInputReader` (Input System actions from the Section 4.7 table, including hold-C 1 s), `PlayerController` (move, jump, coyote time 0.1 s, jump buffer 0.12 s, variable jump height; no double jump or wall jump). Placeholder block sprite generated in code.
 2. **Loop** — `LoopManager` (states, timer, end by timeout / R / death, reset of all `IResettable`, echo limit, C clear with confirm), `RoomState`.
@@ -48,10 +78,12 @@ Branches: `feat/player`, `feat/loop-echo`, `feat/world-objects`, `feat/levels` (
 6. **Scenes** — Boot and Game scenes generated by an editor script; `SceneFlow` with room order from data; `SaveData` (current room) in PlayerPrefs.
 7. **Rooms 1-1…1-4** as `.txt` files, graybox.
 8. **Minimal HUD** — loop timer, echoes used/total.
+8a. **Presentable build pieces** — simple start screen ("press any key"), short "end of demo" screen after the last finished room (room order from data, so it moves as rooms are added), editor build script `Tools/Echoes/Build` that runs in batchmode.
 9. **Tests (EditMode)** — parser (valid file + errors), loop limits, record/replay determinism, door AND/OR, hazard lethality independent of visuals. **PlayMode** — load each room, run one loop with no input, no exceptions.
-10. **Ece playtests M1** (I'll send exact steps). Nothing in M2 starts until you say the core loop feels right.
+10. **Presentable build** (rule above): start screen → rooms 1-1…1-4 → end of demo, macOS player build, no errors.
+11. **Ece playtests M1** using that build (I'll send exact steps). Nothing in M2 starts until you say the core loop feels right.
 
-## M2 — Lies and content (Dec 20–26)
+## M2 — Lies and content (Dec 18–21)
 
 1. **Narrator** — `NarratorLine` ScriptableObject (`text`, `isClaim`, `isTrue`), `NarratorScript` per room, `NarratorSystem` (queue, typewriter at 45 chars/s, reactive events: first death, first echo, echo died on a "safe" tile, echo survived a "deadly" tile, loop limit, room complete).
 2. **Draft `docs/NARRATOR_SCRIPT.md`** for all 12 rooms + the ending → **Ece approves** before the final lines go in.
@@ -62,8 +94,9 @@ Branches: `feat/player`, `feat/loop-echo`, `feat/world-objects`, `feat/levels` (
 7. **Rooms 3-1…3-3.**
 8. Tests: lie bookkeeping (claims/isTrue), fake timer, forged echo is deterministic, decay timing; PlayMode smoke test extended to all rooms.
 9. **Audio decision (Q16)** by mid-M2 so M3 can include it.
+10. **Presentable build:** start screen → rooms 1-1…3-3 (including the fake crash) → end of demo, no errors.
 
-## M3 — Style, ending, polish (Dec 27–30)
+## M3 — Style, ending, polish (Dec 22–24)
 
 1. Concept art in `docs/concept/` (Q12) — I match it closely.
 2. Bayer dither shader (URP 2D) with levels for player / echo by age / walls / sparse dots; forged echo dither offset; animated background (indigo → teal → plum, 18 s) + palette lock option; text box overlays.
@@ -75,9 +108,9 @@ Branches: `feat/player`, `feat/loop-echo`, `feat/world-objects`, `feat/levels` (
 8. Audio, if approved.
 9. Juice: screen shake on death, small particles.
 10. Full playthrough test (me in batchmode + you in the editor), fix soft-locks.
-11. **Builds:** macOS + Windows (I send the Windows Build Support steps, Q18); README run instructions.
+11. **Presentable build / release candidate:** title screen → all rooms → both endings (the ending replaces the "end of demo" screen); macOS + Windows (I send the Windows Build Support steps, Q18); README run instructions.
 
-## M4 — Presentation (Dec 31–Jan 1)
+## M4 — Presentation (Dec 25–26)
 
 1. Final `docs/GDD.md` with the Fullerton formal/dramatic elements table, design decisions, known issues.
 2. A 1-minute demo path + a dev-build-only debug key to jump to any room.
@@ -101,14 +134,4 @@ Parallel only when files don't overlap: e.g. `level-designer` ∥ `narrative-wri
 
 ## Needs from Ece
 
-| When | What |
-|---|---|
-| **Now** | Approve this plan (or tell me what to change) |
-| **Now** | Quit Claude Code and restart it from `~/Projects/echoes-dont-lie`. Wait until I tell you it's safe; that's right after this plan is approved and saved. All state lives in `docs/`, so nothing is lost. |
-| M0 | OK to push `main` for the first time |
-| M0, if batchmode fails | Open the project in Unity Hub once (I'll give the steps) |
-| Before the teammate starts | Teammate's name, commit email, GitHub username |
-| End of M1 | Playtest rooms 1-1…1-4 |
-| M2 | Approve the narrator script; audio decision |
-| Before M3 | Concept art; "caught lie" rule; confirm presentation date |
-| M3 | Add Windows Build Support in Unity Hub; check the fonts' licenses with me; final playtest |
+See "Ece's inputs on the critical path" at the top. Also: the teammate's name, commit email and GitHub username before they start (Q15).
