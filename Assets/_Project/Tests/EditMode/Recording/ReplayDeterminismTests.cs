@@ -3,6 +3,7 @@ using Echoes.Loop;
 using Echoes.Recording;
 using NUnit.Framework;
 using UnityEngine;
+using UnityEngine.TestTools.Constraints;
 
 namespace Echoes.Tests
 {
