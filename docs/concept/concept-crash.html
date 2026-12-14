@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Direction E fake crash</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Silkscreen&family=VT323&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#FFFFFF}a:hover{color:#DDDDDD}
+@keyframes edlShift{0%{background-color:#1E1650}33%{background-color:#0E3D45}66%{background-color:#3A1347}100%{background-color:#1E1650}}
+@keyframes edlGlitch{0%,100%{transform:translateX(0)}20%{transform:translateX(-36px)}40%{transform:translateX(22px)}60%{transform:translateX(-10px)}}
+</style>
+</helmet>
+<div style="width: 1280px; height: 720px; position: relative; overflow: hidden; background-color: {{bg}}; animation: {{shift}}; font-family: 'VT323', monospace; color: #FFFFFF">
+
+<div aria-hidden="true" style="position: absolute; left: 40px; top: 540px; width: 1200px; height: 40px; border-top: 4px solid #FFFFFF; background-image: repeating-conic-gradient(#FFFFFF 0 25%, transparent 0 50%); background-size: 4px 4px; opacity: 0.3"></div>
+<div aria-hidden="true" style="position: absolute; left: 900px; top: 370px; width: 200px; height: 22px; border-top: 4px solid #FFFFFF; opacity: 0.3"></div>
+<div aria-hidden="true" style="position: absolute; left: 120px; top: 250px; width: 200px; height: 22px; border-top: 4px solid #FFFFFF; opacity: 0.3"></div>
+
+<div aria-hidden="true" style="position: absolute; left: 0; top: 176px; width: 1280px; height: 14px; background-image: repeating-conic-gradient(#FFFFFF 0 25%, transparent 0 50%); background-size: 4px 4px; opacity: 0.6; animation: {{glitch}}"></div>
+<div aria-hidden="true" style="position: absolute; left: 0; top: 486px; width: 1280px; height: 8px; background: #FFFFFF; opacity: 0.5; animation: {{glitch}}"></div>
+
+<div style="position: absolute; left: 32px; top: 24px; font-size: 24px; letter-spacing: 2px; color: #FFFFFF">CHAMBER 3-1 // THE CRASH IS THE LEVEL</div>
+
+<div style="position: absolute; left: 340px; top: 210px; width: 600px; box-sizing: border-box; border: 4px solid #FFFFFF; background: rgba(0,0,0,0.55)">
+<div style="height: 40px; background: #FFFFFF; color: #111111; display: flex; align-items: center; justify-content: space-between; padding: 0 14px; font-family: 'Silkscreen', sans-serif; font-size: 16px">
+<span>ECHOES.EXE // FATAL ERROR</span><span aria-hidden="true">X</span>
+</div>
+<div style="padding: 24px; display: flex; flex-direction: column; gap: 12px">
+<div style="font-size: 34px; line-height: 1.05">THE GAME HAS STOPPED RESPONDING.</div>
+<div style="font-size: 24px; line-height: 1.1; color: #E6E6E6">ERROR 0x15: MEMORY_NOT_FOUND<br>AT NARRATOR.TELL_TRUTH()</div>
+<div style="display: flex; justify-content: flex-end; gap: 12px; padding-top: 4px">
+<button type="button" style="min-height: 44px; padding: 0 16px; font-family: 'Silkscreen', sans-serif; font-size: 16px; color: #FFFFFF; background: transparent; border: 3px solid #FFFFFF">REPORT</button>
+<button type="button" style="min-height: 44px; padding: 0 16px; font-family: 'Silkscreen', sans-serif; font-size: 16px; color: #111111; background: #FFFFFF; border: 3px solid #FFFFFF">CLOSE GAME</button>
+</div>
+</div>
+</div>
+
+<div style="position: absolute; left: 470px; top: 140px; width: 40px; display: flex; flex-direction: column; align-items: center; gap: 4px">
+<div style="width: 24px; height: 24px; background: #FFFFFF"></div>
+<div style="width: 32px; height: 42px; background: #FFFFFF"></div>
+</div>
+<div style="position: absolute; left: 520px; top: 150px; font-size: 22px">&lt; IS THIS... SOLID?</div>
+
+<div style="position: absolute; left: 654px; top: 325px; width: 40px; display: flex; flex-direction: column; align-items: center; gap: 4px">
+<div style="width: 24px; height: 24px; background-image: repeating-conic-gradient(#FFFFFF 0 25%, transparent 0 50%); background-size: 4px 4px"></div>
+<div style="width: 32px; height: 42px; background-image: repeating-conic-gradient(#FFFFFF 0 25%, transparent 0 50%); background-size: 4px 4px"></div>
+</div>
+
+<div style="position: absolute; left: 40px; top: 616px; width: 1200px; height: 76px; box-sizing: border-box; border: 4px solid #FFFFFF; display: flex; align-items: center; gap: 24px; padding: 0 22px; background: rgba(0,0,0,0.35)">
+<div style="font-family: 'Silkscreen', sans-serif; font-size: 16px; white-space: nowrap">NARRATOR &gt;</div>
+<div style="font-size: 34px">Oh no. The game crashed. Nothing to see here. Please close it.</div>
+</div>
+
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"palette":{"editor":"enum","options":["Shifting","Indigo","Teal","Plum","Crimson"],"default":"Shifting"},"$preview":{"width":1280,"height":720}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const pal = this.props.palette ?? 'Shifting';
+    const colors = { Indigo: '#1E1650', Teal: '#0E3D45', Plum: '#3A1347', Crimson: '#4A1020', Shifting: '#1E1650' };
+    return {
+      bg: colors[pal] ?? '#1E1650',
+      shift: pal === 'Shifting' ? 'edlShift 18s ease-in-out infinite' : 'none',
+      glitch: 'edlGlitch 2.4s steps(1) infinite'
+    };
+  }
+}
+</script>
+</body>
+</html>

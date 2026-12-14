@@ -4,12 +4,11 @@ Questions waiting for Ece's answer. Once answered, each one moves to `DECISIONS.
 
 ## Open now
 
-- **Q12 Concept art.** The newest Desktop screenshots are not the concept art (asked again 2026-12-14). Needed by **Dec 17**.
-- **Q19 Christmas.** Are Ece and the teammate available Dec 24–26? Decides M3/M4: finish Dec 26 or Dec 28.
+- **Q10c Exact hand-in date.** Planning for 2026-12-21.
+- **Q20 Branch pushes.** May the lead push new branches for PRs without asking each time (still asking before GitHub Pages publishing and anything destructive)?
+- **Q21 Red floor elsewhere in the spec.** Sections 3, 4.4, 4.6 and the 6.3 example still mention a red floor. Align them with Style E (striped floor) and drop the `red-floor` hazard look from the level format?
+- **Q22 On-screen control hints.** How the first rooms teach the controls.
 
-## Open, not blocking yet (asked when needed)
+## Open, not blocking yet
 
-- **Q10b Exact presentation date.** 2027-01-01 is a **tentative** working target, not confirmed. Ece tells us as soon as the instructor announces the date. If it is earlier, I propose cuts and ask before cutting (see the presentable-build rule in PLAN.md).
-- **Q14b Every new branch:** ask before its first push (Section 1.1 #3).
-- **Q15 Teammate.** Name, commit email and GitHub username (for the collaborator invite and their local git config). Needed before they start working. (2026-12-14 answer left as a template; asked again.)
-- **Q18 Windows Build Support.** Claude sends the Unity Hub steps before the first Windows build (M3, or earlier if we want an early test build).
+- **Font license check** (Silkscreen, VT323, OFL) together with Ece, by Dec 16.

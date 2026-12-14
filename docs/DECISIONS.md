@@ -50,3 +50,33 @@ Format: date, decision, who decided, short reason. Newest at the bottom.
 | — | First push of `chore/m0-wrapup` | Approved; push and open its PR. | Ece |
 
 | — | Attribution (replaces the earlier co-author rule) | Claude must not appear on GitHub: no attribution in commits, PR titles/bodies or files; `.claude/settings.json` sets `attribution` (commit "", pr "", sessionUrl false). History rewritten and the GitHub repo recreated (approved 2026-12-14). README credits decided later. | Ece |
+
+## 2026-12-14 — 7-day plan (answers from Ece)
+
+| # | Topic | Decision | By |
+|---|---|---|---|
+| Q15 | Teammate | **None.** Ece works alone; no collaborator. | Ece |
+| Q19 | Christmas | No longer relevant. | Ece |
+| Q10b | Deadline | **Hand-in in one week, planned for 2026-12-21** (exact date to be confirmed). No live presentation: the instructor plays alone on their own computer (OS unknown). | Ece |
+| Q4 (new) | Builds | **Main target WebGL**, published on GitHub Pages from the public repo (only after Ece's OK). Backup: macOS build. **No Windows build.** Every build from #1 on is WebGL. | Ece |
+| Q12 | Concept art | 4 HTML files in `docs/concept/` (title, gameplay 2-1, crash, final) are the exact visual reference (colors, positions, fonts, texts). Not part of the build. Labels like "SPIKES: TRUE", "MEMORY CORRUPTED", "3 LOOPS AGO" are annotations, not in-game text. | Ece |
+| — | Room 2-1 | The narrator lies about the **striped floor** ("The striped floor kills on contact."), as in the concept. Style E is white only, so there is no red floor. Spec Section 5 updated. | Ece |
+| — | Scope cuts | 9 rooms (drop 2-2, 2-4, 3-3); no settings menu; title NEW TEST / CONTINUE [NO MEMORY FOUND] / QUIT; pause Resume / Restart room / Quit; lie summary = count only; 4 sounds; style = color-cycling background + flickering lamp (pipes, pillars, dust only if time left); no demo path; debug room-jump key in development builds only. | Ece |
+| — | Teaching | First rooms teach the controls on screen (Move, Jump, R, hold C); nobody may get stuck without knowing about R and C. "How to play" in README and on the Pages page. | Ece |
+| — | Hold C | **(a)** Holding C for 1 s is the confirmation; a fill bar shows the hold. | Ece |
+| — | Dead echo | **(a)** Stops counting as a body immediately (plates, standing). | Ece |
+| — | Very short loop | **(b)** Minimum loop length 0.5 s; below it no echo is created and none is used up. | Ece |
+| — | Room 1-4 | Keep the gentle first lie. | Ece |
+| Q17 | Caught lies | A lie is caught when an echo touches its subject; proposals accepted for the others: forged echo (3-2) caught when another echo stands on the plate the forged echo leaves. 3-4 is not counted. | Ece |
+| — | 3-1 CLOSE GAME | Pressed by touching it in the room (no mouse). | Ece |
+| — | 2-3 fake exit | Player and echoes vanish on entering; for the player the loop ends without completing the room. | Ece |
+| — | World objects | Platforms constant speed (keep); hazard hitbox = tile shrunk 0.1 (keep); **door stays open while a body is inside**; moving platforms solid on all sides (keep); **an echo whose recorded path enters a door that is closed now glitches and vanishes there** (same effect and X as dying on a hazard), with a test. | Ece |
+| Q16 | Sound | Simple generated sounds: jump, echo created, death, narrator blip. | Ece |
+
+## 2026-12-14 — Claude's own choices
+
+- **Agent worktrees** are created by the lead from the current integration branch (`git worktree add`), not with automatic isolation, which bases them on `main`.
+- **Echo age** = loops since it was recorded (Section 7.3). Placeholder echoes in graybox: white 50% checker.
+- **Level format choices** for later rooms: new legend kinds for the crash dialog's solid parts and the CLOSE GAME button.
+- **Placeholder looks** (until the style pass): open door = sparse dots; pressed plate = half height; plate pressed by any overlap with the bottom quarter of its tile; spikes = one triangle per tile (flipped on ceilings); striped floor = diagonal stripes; real and fake exits share one doorway frame.
+
