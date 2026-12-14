@@ -120,7 +120,8 @@ namespace Echoes.Tests.Flow
         {
             bridge.Bind(player, null, loop);
             loop.StartRoom(new RoomState(5f, 2, Vector2.zero));
-            loop.Controller.FixedStep();
+            // A loop shorter than MinLoopSteps creates no echo, so run at least that long.
+            for (int i = 0; i < loop.Controller.MinLoopSteps; i++) loop.Controller.FixedStep();
             loop.EndLoop(LoopEndReason.Manual);
             loop.Controller.FixedStep();
             Assert.AreEqual(2, loop.LoopNumber);

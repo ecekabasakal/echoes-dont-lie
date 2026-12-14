@@ -37,7 +37,11 @@ namespace Echoes.Core
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
         static void ApplyAppSettings()
         {
+#if UNITY_WEBGL && !UNITY_EDITOR
+            Application.targetFrameRate = -1; // follow the browser's refresh rate
+#else
             Application.targetFrameRate = BuildInfo.TargetFrameRate;
+#endif
         }
     }
 }

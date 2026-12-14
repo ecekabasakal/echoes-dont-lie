@@ -143,7 +143,7 @@ namespace Echoes.Core
 
             UIFactory.EnsureEventSystem();
             Hud = HudView.Create(transform, Loop);
-            // TODO(lead): Hud.ClearHoldProgress = () => InputReader.ClearHoldProgress; once PlayerInputReader has it.
+            Hud.ClearHoldProgress = () => InputReader.ClearHoldProgress;
 
             PauseScreen = OverlayScreen.Create(transform, "PauseMenu", PausedHeading, UIFactory.OverlayColor, 20);
             PauseScreen.Add(ResumeLabel, Resume);

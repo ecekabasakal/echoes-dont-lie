@@ -137,7 +137,6 @@ namespace Echoes.UI
                 echoes.text = EchoesLabel(used, max);
             }
 
-            // TODO(lead): GameManager wires ClearHoldProgress once PlayerInputReader exposes it.
             float progress = ClearHoldProgress != null ? Mathf.Clamp01(ClearHoldProgress()) : 0f;
             bool showBar = progress > 0f;
             if (clearBar.gameObject.activeSelf != showBar) clearBar.gameObject.SetActive(showBar);

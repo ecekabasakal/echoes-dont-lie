@@ -17,7 +17,7 @@ namespace Echoes.Tests
     {
         const string SaveKey = "echoes.tests.roomRun";
         const float TimeScale = 10f;
-        const int MaxFrames = 3000;
+        const float TimeoutSeconds = 30f; // real time: batchmode frames are uncapped, so a frame count isn't a time
 
         GameObject go;
         GameManager game;
@@ -58,8 +58,16 @@ namespace Echoes.Tests
 
         IEnumerator WaitUntil(System.Func<bool> condition, string what)
         {
-            for (int i = 0; i < MaxFrames && !condition(); i++) yield return null;
+            float deadline = Time.realtimeSinceStartup + TimeoutSeconds;
+            while (!condition() && Time.realtimeSinceStartup < deadline) yield return null;
             Assert.IsTrue(condition(), "timed out waiting for " + what);
+        }
+
+        // A loop shorter than LoopController.MinLoopSteps (0.5 s) makes no echo, so play at least that long.
+        IEnumerator PlayMinLoop()
+        {
+            yield return WaitUntil(() => !game.Bridge.InputBlocked
+                && game.Loop.Controller.Step >= game.Loop.Controller.MinLoopSteps, "the minimum loop length");
         }
 
         [UnityTest]
@@ -90,8 +98,7 @@ namespace Echoes.Tests
         public IEnumerator EndLoopKey_EndsTheLoopAndRecordsAnEcho()
         {
             yield return StartGame("1-2");
-            for (int i = 0; i < 5; i++) yield return null; // input comes back a few frames after loading
-            Assert.IsFalse(game.Bridge.InputBlocked);
+            yield return PlayMinLoop(); // input comes back a few frames after loading
 
             game.Bridge.RequestEndLoop();
             yield return new WaitForFixedUpdate();
@@ -105,7 +112,7 @@ namespace Echoes.Tests
         public IEnumerator PlayerDeath_EndsTheLoop_AndThePlayerRespawns()
         {
             yield return StartGame("1-2");
-            for (int i = 0; i < 3; i++) yield return new WaitForFixedUpdate();
+            yield return PlayMinLoop();
 
             game.Player.Kill();
             yield return new WaitForFixedUpdate();
@@ -120,7 +127,7 @@ namespace Echoes.Tests
         public IEnumerator ClearEchoes_AndRestartRoom_GoBackToLoopOne()
         {
             yield return StartGame("1-2");
-            for (int i = 0; i < 5; i++) yield return null;
+            yield return PlayMinLoop();
             game.Bridge.RequestEndLoop();
             yield return new WaitForFixedUpdate();
             yield return new WaitForFixedUpdate();
@@ -130,6 +137,7 @@ namespace Echoes.Tests
             Assert.AreEqual(1, game.Loop.LoopNumber);
             Assert.AreEqual(0, game.Loop.EchoesUsed);
 
+            yield return PlayMinLoop();
             game.Bridge.RequestEndLoop();
             yield return new WaitForFixedUpdate();
             yield return new WaitForFixedUpdate();
