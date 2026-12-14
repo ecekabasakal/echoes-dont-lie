@@ -1,0 +1,34 @@
+// Room 1-3 "Stand On Me" (Chapter 1). Purpose: stand on your echo's head to reach a ledge too high to jump.
+// Lie: none. No hazards.
+// Loop 15 s. maxEchoes 3 (1 needed, 2 spare).
+//
+// Intended solution:
+//   Loop 1: run right 13 tiles to the foot of the 3-tile wall (x 15, about 2.2 s). Stand still against it
+//           and press R. Echo 1 ends its recording there.
+//   Loop 2: follow echo 1; it stops at the wall and freezes. Jump onto its head (+1 tile),
+//           then full-jump onto the ledge (feet reach 1 + 2.5 = 3.5 > 3). Run right to the exit (x 23).
+// Minimum echoes: 1. Solo is impossible: the wall face is 3 tiles, a full jump reaches 2.5.
+// Tell: none (no lie in this room).
+// Movement needed: full jump must stay between 2 and 3 tiles (now 2.5, margin 0.5 each way).
+id: 1-3
+title: Stand On Me
+loop: 15
+maxEchoes: 3
+narrator: Narrator_1_3
+---
+##########################
+#........................#
+#........................#
+#........................#
+#........................#
+#......................X.#
+#......................X.#
+#...............##########
+#...............##########
+#.P.............##########
+##########################
+---
+legend:
+# wall
+P spawn
+X exit

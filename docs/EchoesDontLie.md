@@ -168,7 +168,7 @@ Ask me whether to use Unity's **new Input System** package (recommended) or the 
 - **1-4 Two Plates?** Narrator: "This door needs two plates." It needs only one. A player who believes it wastes an echo. First lie; the narrator shrugs it off afterwards.
 
 ### Chapter 2 — "Interface" (the world and the UI lie)
-- **2-1 Red Floor.** Narrator: "Red floors burn." They don't. **Spikes on the ceiling are real** (the narrator doesn't mention them). The player must spend an echo to test the red floor. (This room is the one on our concept art.)
+- **2-1 Striped Floor.** Narrator: "The striped floor kills on contact." It doesn't. **Spikes on the ceiling are real** (the narrator doesn't mention them). The player must spend an echo to test the striped floor. (This room is the one on our concept art; Style E is white only, so there is no red floor.)
 - **2-2 Short Fuse.** HUD timer shows 15 s, real loop is 10 s. The tell: echoes vanish "early". Narrator: "Plenty of time."
 - **2-3 Exit, Trust Me.** A prominent "EXIT" door on an upper ledge is fake: an echo that enters it **vanishes without completing the room** (that is the tell). The real exit is behind a moving platform.
 - **2-4 Well Done.** A fake "ROOM COMPLETE" screen appears; pressing continue reloads the same room with one change. The real solution requires ignoring the fake screen's timing.

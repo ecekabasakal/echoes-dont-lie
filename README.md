@@ -2,9 +2,15 @@
 
 A short 2D puzzle-platformer for a university game design course. Every attempt at a room lasts a few seconds; when the loop ends, your attempt comes back as an **echo** that replays exactly what you did. A narrator explains each room's rules — but the narrator lies. Your echoes are the only honest witness.
 
-> Status: **M0 — project setup.** Not playable yet.
+> Status: **in development** (hand-in planned for 2026-12-21). Not playable yet.
 
-## Controls (planned)
+## How to play
+- Reach the exit of each room. Each attempt (a **loop**) lasts a few seconds.
+- When a loop ends, your attempt comes back as an **echo** that repeats exactly what you did. Echoes press plates, hold doors open, and you can stand on their heads.
+- Press **R** to end a loop early and record an echo. Hold **C** for 1 second to clear all echoes and restart the room.
+- The narrator lies. Send an echo to test what it tells you.
+
+## Controls
 | Action | Keyboard | Gamepad |
 |---|---|---|
 | Move | A/D or ←/→ | Left stick / D-pad |
@@ -27,7 +33,7 @@ A short 2D puzzle-platformer for a university game design course. Every attempt 
 - From the terminal (macOS): `tools/unity-test.sh EditMode` and `tools/unity-test.sh PlayMode`.
 
 ## Building
-To be written in M3 (Windows + macOS).
+Main target: WebGL (played in the browser, published on GitHub Pages). Backup: macOS. Build steps will be written with the first build.
 
 ## Docs
 - Spec: [`docs/EchoesDontLie.md`](docs/EchoesDontLie.md) · Plan: [`docs/PLAN.md`](docs/PLAN.md)
@@ -35,7 +41,6 @@ To be written in M3 (Windows + macOS).
 
 ## Credits
 - Ece Kabasakal
-- Teammate (TBA)
 
 Fonts (from M3): Silkscreen and VT323, SIL Open Font License — license files will be included.
 

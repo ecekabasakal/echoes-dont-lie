@@ -1,0 +1,161 @@
+using System.Collections.Generic;
+using Echoes.Levels;
+using Echoes.World;
+using NUnit.Framework;
+using UnityEngine;
+
+namespace Echoes.Tests
+{
+    public class DoorLogicTests
+    {
+        static bool Eval(DoorLogic logic, params bool[] plates)
+        {
+            int active = 0;
+            foreach (var p in plates) if (p) active++;
+            return DoorLogicEvaluator.IsOpen(logic, active, plates.Length);
+        }
+
+        [TestCase(false, ExpectedResult = false)]
+        [TestCase(true, ExpectedResult = true)]
+        public bool And_OnePlate(bool a) => Eval(DoorLogic.And, a);
+
+        [TestCase(false, false, ExpectedResult = false)]
+        [TestCase(true, false, ExpectedResult = false)]
+        [TestCase(false, true, ExpectedResult = false)]
+        [TestCase(true, true, ExpectedResult = true)]
+        public bool And_TwoPlates(bool a, bool b) => Eval(DoorLogic.And, a, b);
+
+        [TestCase(false, false, ExpectedResult = false)]
+        [TestCase(true, false, ExpectedResult = true)]
+        [TestCase(false, true, ExpectedResult = true)]
+        [TestCase(true, true, ExpectedResult = true)]
+        public bool Or_TwoPlates(bool a, bool b) => Eval(DoorLogic.Or, a, b);
+
+        [Test]
+        public void ThreePlates_FullTruthTable()
+        {
+            for (int mask = 0; mask < 8; mask++)
+            {
+                bool a = (mask & 1) != 0, b = (mask & 2) != 0, c = (mask & 4) != 0;
+                Assert.AreEqual(a && b && c, Eval(DoorLogic.And, a, b, c), $"AND {a} {b} {c}");
+                Assert.AreEqual(a || b || c, Eval(DoorLogic.Or, a, b, c), $"OR {a} {b} {c}");
+            }
+        }
+
+        [Test]
+        public void NoLinkedPlates_StaysClosed()
+        {
+            Assert.IsFalse(DoorLogicEvaluator.IsOpen(DoorLogic.And, 0, 0));
+            Assert.IsFalse(DoorLogicEvaluator.IsOpen(DoorLogic.Or, 0, 0));
+        }
+    }
+
+    public class DoorTests
+    {
+        GameObject root;
+
+        [SetUp]
+        public void SetUp() => root = new GameObject("DoorTests");
+
+        [TearDown]
+        public void TearDown() => Object.DestroyImmediate(root);
+
+        PressurePlate MakePlate(string name)
+        {
+            var plate = new GameObject(name).AddComponent<PressurePlate>();
+            plate.transform.SetParent(root.transform);
+            plate.Build(Vector2.one);
+            return plate;
+        }
+
+        Door MakeDoor(DoorLogic logic, params PressurePlate[] plates)
+        {
+            var door = new GameObject("Door").AddComponent<Door>();
+            door.transform.SetParent(root.transform);
+            door.Build(new Vector2(1f, 3f));
+            door.SetLinks(logic, plates);
+            return door;
+        }
+
+        [Test]
+        public void Door_IsSolidWorldWhileClosed_AndOpensWithItsPlates()
+        {
+            var a = MakePlate("a");
+            var b = MakePlate("b");
+            var door = MakeDoor(DoorLogic.And, a, b);
+            var echoA = WorldTestUtil.MakeEcho(root.transform, "EchoA");
+            var echoB = WorldTestUtil.MakeEcho(root.transform, "EchoB");
+            var solid = door.GetComponent<BoxCollider2D>();
+            var none = new List<Collider2D>();
+
+            Assert.AreEqual(Core.Layers.World, door.gameObject.layer);
+            Assert.IsFalse(door.IsOpen);
+            Assert.IsTrue(solid.enabled);
+            Assert.IsFalse(solid.isTrigger);
+
+            a.Refresh(new List<Collider2D> { WorldTestUtil.BodyCollider(echoA) });
+            b.Refresh(none);
+            door.Refresh();
+            Assert.IsFalse(door.IsOpen, "AND needs both plates");
+
+            b.Refresh(new List<Collider2D> { WorldTestUtil.BodyCollider(echoB) });
+            door.Refresh();
+            Assert.IsTrue(door.IsOpen);
+            Assert.IsFalse(solid.enabled);
+
+            echoB.Kill();
+            b.Refresh(new List<Collider2D> { WorldTestUtil.BodyCollider(echoB) });
+            door.Refresh();
+            Assert.IsFalse(door.IsOpen, "a killed echo releases its plate in the same step");
+            Assert.IsTrue(solid.enabled);
+        }
+
+        [Test]
+        public void Door_ClosesOnLoopReset()
+        {
+            var a = MakePlate("a");
+            var door = MakeDoor(DoorLogic.Or, a);
+            var echo = WorldTestUtil.MakeEcho(root.transform);
+            a.Refresh(new List<Collider2D> { WorldTestUtil.BodyCollider(echo) });
+            door.Refresh();
+            Assert.IsTrue(door.IsOpen);
+
+            a.ResetToLoopStart();
+            door.ResetToLoopStart();
+            Assert.IsFalse(door.IsOpen);
+            Assert.IsFalse(a.IsActive);
+        }
+
+        [Test]
+        public void LinkedAndDecoyPlates_LookAndReactTheSame()
+        {
+            var linked = MakePlate("linked");
+            var decoy = MakePlate("decoy");
+            MakeDoor(DoorLogic.And, linked);
+            var echoA = WorldTestUtil.MakeEcho(root.transform, "EchoA");
+            var echoB = WorldTestUtil.MakeEcho(root.transform, "EchoB");
+
+            AssertSameLook(linked, decoy);
+            linked.Refresh(new List<Collider2D> { WorldTestUtil.BodyCollider(echoA) });
+            decoy.Refresh(new List<Collider2D> { WorldTestUtil.BodyCollider(echoB) });
+            Assert.IsTrue(linked.IsActive);
+            Assert.IsTrue(decoy.IsActive);
+            AssertSameLook(linked, decoy);
+        }
+
+        static void AssertSameLook(PressurePlate x, PressurePlate y)
+        {
+            var rx = x.GetComponentsInChildren<SpriteRenderer>();
+            var ry = y.GetComponentsInChildren<SpriteRenderer>();
+            Assert.AreEqual(rx.Length, ry.Length);
+            for (int i = 0; i < rx.Length; i++)
+            {
+                Assert.AreSame(rx[i].sprite, ry[i].sprite);
+                Assert.AreEqual(rx[i].color, ry[i].color);
+                Assert.AreEqual(rx[i].transform.localScale, ry[i].transform.localScale);
+                Assert.AreEqual(rx[i].transform.localPosition, ry[i].transform.localPosition);
+            }
+            Assert.AreEqual(x.transform.childCount, y.transform.childCount);
+        }
+    }
+}
