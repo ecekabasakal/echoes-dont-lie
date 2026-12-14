@@ -16,6 +16,8 @@ title: Wake
 loop: 15
 maxEchoes: 0
 narrator: Narrator_1_1
+// Placeholder hint (wording open, QUESTIONS Q22)
+hint: A/D OR ←/→ MOVE · SPACE JUMP
 ---
 ############################
 #..........................#

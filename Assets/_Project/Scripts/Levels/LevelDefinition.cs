@@ -99,6 +99,7 @@ namespace Echoes.Levels
         public float LoopSeconds = DefaultLoopSeconds;
         public int MaxEchoes = DefaultMaxEchoes;
         public float? DisplayedLoopSeconds; // fake HUD loop length (Chapter 2 interface lie); null = show the real one
+        public readonly List<string> Hints = new List<string>(); // on-screen hint lines (header 'hint:', repeatable), in file order
 
         public int Width;
         public int Height;

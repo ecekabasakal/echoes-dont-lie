@@ -7,6 +7,10 @@ namespace Echoes.Levels
     // definitions built in code (editor tools, tests).
     public static class LevelValidator
     {
+        // Above these a room still loads, with a warning (recording buffers grow with loop x echoes).
+        public const float MaxRecommendedLoopSeconds = 120f;
+        public const int MaxRecommendedEchoes = 16;
+
         public static List<LevelMessage> Validate(LevelDefinition def, string sourceName)
         {
             var messages = new List<LevelMessage>();
@@ -24,6 +28,10 @@ namespace Echoes.Levels
                 Error(def.HeaderPos("displayedLoop"), $"displayedLoop must be greater than 0 seconds, got {def.DisplayedLoopSeconds.Value}");
             if (def.MaxEchoes < 0)
                 Error(def.HeaderPos("maxEchoes"), $"maxEchoes must be 0 or more, got {def.MaxEchoes}");
+            if (def.LoopSeconds > MaxRecommendedLoopSeconds)
+                Warn(def.HeaderPos("loop"), $"loop is {def.LoopSeconds} s; more than {MaxRecommendedLoopSeconds} s is unusually long");
+            if (def.MaxEchoes > MaxRecommendedEchoes)
+                Warn(def.HeaderPos("maxEchoes"), $"maxEchoes is {def.MaxEchoes}; more than {MaxRecommendedEchoes} is unusually many");
 
             // Grid
             if (def.Width <= 0 || def.Height <= 0 || def.Tiles == null || def.Tiles.Length != def.Width * def.Height)

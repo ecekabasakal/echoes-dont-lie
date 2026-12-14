@@ -28,8 +28,10 @@ Reference for room files (`Assets/_Project/Data/Levels/*.txt`). Parser: `Echoes.
 | `maxEchoes` | no | whole number | `4` | Echo limit. `0` or more. |
 | `narrator` | no | text | none | Narrator script id, e.g. `Narrator_2_1`. |
 | `displayedLoop` | no | seconds | none (HUD shows `loop`) | **Interface lie (M2, room 2-2):** the loop length the HUD timer pretends. Must be > 0. |
+| `hint` | no, **repeatable** | text | none | On-screen hint shown near the top of the room (control teaching in Chapter 1). Each `hint:` line is one line of text, in file order. May contain `:`. |
 
-- Keys are **case-sensitive**. An unknown key (typo) is an error that lists the valid keys. A key set twice is an error.
+- Two hint lines: `hint: A/D OR ←/→ MOVE` then `hint: SPACE: JUMP` on the next line.
+- Keys are **case-sensitive**. An unknown key (typo) is an error that lists the valid keys. A key set twice is an error, except `hint` (each `hint:` adds a line).
 - New features add new keys; existing files keep working because every new key is optional.
 
 ## 3. Grid
@@ -99,7 +101,7 @@ echo=2 at=6.5 action=step-off
 Every message has the file, the room id, line and column:
 
 ```
-Levels/2-1.txt [room 2-1] (4,1): error: unknown header key 'mxEchoes'. Valid keys (case-sensitive): id, title, loop, maxEchoes, narrator, displayedLoop
+Levels/2-1.txt [room 2-1] (4,1): error: unknown header key 'mxEchoes'. Valid keys (case-sensitive): id, title, loop, maxEchoes, narrator, displayedLoop, hint
 ```
 
 `LevelParser.Parse(text, sourceName)` never throws for bad input. It returns a `LevelParseResult` with `Definition` (null if there is any error), `Errors` and `Warnings`. It runs `LevelValidator` automatically; the validator can also be run on a `LevelDefinition` built in code.
@@ -111,7 +113,7 @@ Levels/2-1.txt [room 2-1] (4,1): error: unknown header key 'mxEchoes'. Valid key
 - Rules: not exactly one spawn; spawn larger than one tile; no real `exit`; `loop` ≤ 0; `displayedLoop` ≤ 0; `maxEchoes` < 0; door without links; link to something that isn't a plate; link line for a symbol that isn't a door; mixed `&`/`|`; platform `period` ≤ 0; platform start or end (start + `move`) outside the grid.
 
 **Warnings** (the room loads):
-- Legend symbol not used in the grid; plate not linked to any door; platform with `move=0,0`; `forged:` block present (not applied until M2).
+- Legend symbol not used in the grid; plate not linked to any door; platform with `move=0,0`; `forged:` block present (not applied until M2); `loop` above 120 s; `maxEchoes` above 16.
 
 ## 8. Complete example
 
@@ -169,3 +171,7 @@ These later-room needs are not in the format yet. They will be added as new opti
 - Room 3-1 "The Crash" (dialog title bar and buttons as platforms; CLOSE GAME resets the room).
 - Room 3-3 "Fading" (echoes older than 2 loops decay).
 - `forged:` keys (Section 6).
+
+## 10. Room order
+
+`Assets/_Project/Data/RoomOrder.txt` lists the room ids the game plays, one per line (`//` comments allowed). The game reads them from `Data/RoomCatalog.asset`, which is generated from that file by `Tools/Echoes/Generate Scenes`, `Tools/Echoes/Validate All Levels` and the build script. After the last listed room the game shows "end of demo".
