@@ -48,3 +48,6 @@ Thumbs.db
 
 # Claude Code local settings (shared agents in .claude/agents are committed)
 .claude/settings.local.json
+
+# Claude Code agent worktrees
+.claude/worktrees/
