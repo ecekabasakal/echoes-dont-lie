@@ -49,3 +49,4 @@ Format: date, decision, who decided, short reason. Newest at the bottom.
 | Q17 | Caught lie | **(A)** A lie counts as caught when any echo touches the thing the claim is about (e.g. a "deadly" tile, a "fake" exit). | Ece |
 | — | First push of `chore/m0-wrapup` | Approved; push and open its PR. | Ece |
 
+| — | Attribution (replaces the earlier co-author rule) | Claude must not appear on GitHub: no attribution in commits, PR titles/bodies or files; `.claude/settings.json` sets `attribution` (commit "", pr "", sessionUrl false). History rewritten and the GitHub repo recreated (approved 2026-12-14). README credits decided later. | Ece |
