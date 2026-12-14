@@ -1,4 +1,7 @@
 using System;
+using System.Collections.Generic;
+using Echoes.Core;
+using Echoes.Recording;
 using UnityEngine;
 
 namespace Echoes.Player
@@ -15,6 +18,11 @@ namespace Echoes.Player
         const float GroundProbeDepth = 0.05f;
         const float GroundProbeWidthFactor = 0.9f;
         const float FacingDeadzone = 0.01f;
+
+        // An echo head counts as ground only if the feet are at most this far below its top (not entered
+        // from the side) and the player is not moving up relative to the head.
+        public const float EchoHeadTopEpsilon = 0.05f;
+        public const float EchoHeadVelocityEpsilon = 0.01f;
 
         [SerializeField] PlayerInputReader inputReader;
         [SerializeField] PlayerTuning tuning = new PlayerTuning();
@@ -45,12 +53,15 @@ namespace Echoes.Player
         Rigidbody2D _rb;
         BoxCollider2D _collider;
         PlayerMotor _motor;
-        int _groundMask;
+        ContactFilter2D _groundFilter;
+        readonly List<Collider2D> _groundHits = new List<Collider2D>(8);
         bool _inputEnabled = true;
         bool _jumpQueued;
 
         void Awake()
         {
+            gameObject.layer = Layers.Player;
+
             _rb = GetComponent<Rigidbody2D>();
             _rb.bodyType = RigidbodyType2D.Dynamic;
             _rb.gravityScale = 0f;
@@ -71,9 +82,12 @@ namespace Echoes.Player
 
             if (inputReader == null) inputReader = GetComponent<PlayerInputReader>();
 
-            _groundMask = LayerMask.GetMask("World", "EchoHead");
-            if (_groundMask == 0)
-                Debug.LogWarning("PlayerController: layers 'World' and 'EchoHead' are missing; the player will never be grounded.", this);
+            _groundFilter = new ContactFilter2D
+            {
+                useLayerMask = true,
+                layerMask = (1 << Layers.World) | (1 << Layers.EchoHead),
+                useTriggers = false,
+            };
 
             _motor = new PlayerMotor(tuning);
         }
@@ -120,8 +134,24 @@ namespace Echoes.Player
             Bounds b = _collider.bounds;
             var center = new Vector2(b.center.x, b.min.y - GroundProbeDepth * 0.5f);
             var size = new Vector2(b.size.x * GroundProbeWidthFactor, GroundProbeDepth);
-            return Physics2D.OverlapBox(center, size, 0f, _groundMask) != null;
+            int count = Physics2D.OverlapBox(center, size, 0f, _groundFilter, _groundHits);
+            for (int i = 0; i < count; i++)
+            {
+                var hit = _groundHits[i];
+                if (hit.gameObject.layer != Layers.EchoHead) return true;
+
+                float headVelocityY = 0f;
+                var headBody = hit.attachedRigidbody;
+                if (headBody != null && headBody.TryGetComponent(out Echo echo)) headVelocityY = echo.Velocity.y;
+                if (CountsAsEchoHeadGround(b.min.y, _rb.linearVelocity.y, hit.bounds.max.y, headVelocityY)) return true;
+            }
+            return false;
         }
+
+        // Standing on an echo head: feet at or above the head's top (minus a small epsilon) and not moving
+        // up relative to the head. Feet that entered the thin head strip from the side are below its top.
+        public static bool CountsAsEchoHeadGround(float feetY, float velocityY, float headTopY, float headVelocityY = 0f) =>
+            velocityY - headVelocityY <= EchoHeadVelocityEpsilon && feetY >= headTopY - EchoHeadTopEpsilon;
 
         public void ResetTo(Vector2 spawnPosition)
         {

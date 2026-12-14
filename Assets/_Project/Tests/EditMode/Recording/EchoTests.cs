@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using Echoes.Core;
+using Echoes.Player;
 using Echoes.Recording;
 using NUnit.Framework;
 using UnityEngine;
@@ -95,6 +96,61 @@ namespace Echoes.Tests
             foreach (var c in colliders) Assert.IsTrue(c.enabled, c.name);
             echo.ReplayStep(5);
             Assert.AreEqual(6, echo.FrameIndex);
+        }
+
+        [Test]
+        public void HeadArcIsBelow180SoSidewaysContactsPassThrough()
+        {
+            var effector = MakeEcho().GetComponentInChildren<PlatformEffector2D>();
+            Assert.That(effector.surfaceArc, Is.InRange(160f, 170f));
+        }
+
+        static void AssertSize(Echo echo, Vector2 size, Vector2 offset, float headHeight)
+        {
+            var body = echo.GetComponent<BoxCollider2D>();
+            Assert.AreEqual(size, body.size);
+            Assert.AreEqual(offset, body.offset);
+            Assert.AreEqual(size, echo.BodySize);
+            var head = echo.GetComponentInChildren<PlatformEffector2D>().GetComponent<BoxCollider2D>();
+            Assert.AreEqual(new Vector2(size.x, headHeight), head.size);
+            Assert.AreEqual(offset + new Vector2(0f, (size.y - headHeight) * 0.5f), (Vector2)head.transform.localPosition);
+            Assert.AreEqual(new Vector3(size.x, size.y, 1f), echo.transform.Find("Visual").localScale);
+        }
+
+        [Test]
+        public void SpawnerDefaultsToThePlayerBodySize()
+        {
+            var spawner = root.AddComponent<EchoSpawner>();
+            Assert.AreEqual(PlayerController.BodySize, spawner.BodySize);
+            spawner.Prewarm(1);
+            AssertSize(spawner.GetComponentInChildren<Echo>(true), PlayerController.BodySize, Vector2.zero, 0.1f);
+        }
+
+        [Test]
+        public void ConfigureAfterPrewarmResizesPooledEchoes()
+        {
+            var spawner = root.AddComponent<EchoSpawner>();
+            spawner.Prewarm(3);
+            var size = new Vector2(0.6f, 1.4f);
+            var offset = new Vector2(0f, 0.2f);
+            spawner.Configure(size, offset, 0.15f);
+
+            var echoes = spawner.GetComponentsInChildren<Echo>(true);
+            Assert.AreEqual(3, echoes.Length);
+            foreach (var echo in echoes) AssertSize(echo, size, offset, 0.15f);
+
+            spawner.Prewarm(4);
+            AssertSize(spawner.GetComponentsInChildren<Echo>(true)[3], size, offset, 0.15f);
+        }
+
+        [Test]
+        public void BuildTwiceOnlyResizes()
+        {
+            var echo = MakeEcho();
+            echo.Build(new Vector2(0.5f, 0.5f), Vector2.zero, 0.1f);
+            Assert.AreEqual(1, echo.GetComponents<BoxCollider2D>().Length);
+            Assert.AreEqual(1, echo.GetComponentsInChildren<PlatformEffector2D>().Length);
+            AssertSize(echo, new Vector2(0.5f, 0.5f), Vector2.zero, 0.1f);
         }
 
         [Test]

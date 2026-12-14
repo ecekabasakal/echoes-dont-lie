@@ -2,6 +2,8 @@ using System.Collections;
 using Echoes.Core;
 using Echoes.Player;
 using Echoes.Recording;
+using Echoes.World;
+using Echoes.Levels;
 using NUnit.Framework;
 using UnityEngine;
 using UnityEngine.TestTools;
@@ -124,6 +126,57 @@ namespace Echoes.Tests
                     else Assert.AreEqual(firstRun[step], body.position, $"run 2 differs at step {step}");
                 }
             }
+        }
+
+        // Decision 2026-12-14: an echo whose recorded path enters a door that is closed now glitches and
+        // vanishes there, like dying on a lethal hazard (Died once, X marker), without being blocked first.
+        [UnityTest]
+        public IEnumerator EchoReplayedIntoAClosedDoorIsKilledAtTheDoor()
+        {
+            // Recorded walking right through the doorway at x = 0 (it was open then): 0.1 units per step.
+            const int frames = 61;
+            var recording = new EchoRecording(frames);
+            for (int k = 0; k < frames; k++)
+                recording.TryAdd(new EchoFrame(new Vector2(-3f + 0.1f * k, 0.5f), true, EchoAnimState.Run, EchoEvents.None));
+
+            var echo = new GameObject("Echo").AddComponent<Echo>();
+            echo.transform.SetParent(root.transform);
+            echo.Build(PlayerController.BodySize, Vector2.zero, 0.1f);
+            echo.Bind(recording, 0);
+            echo.ResetToLoopStart();
+
+            // Now closed: its only plate is never pressed.
+            var plate = new GameObject("Plate").AddComponent<PressurePlate>();
+            plate.transform.SetParent(root.transform);
+            plate.transform.position = new Vector3(10f, 0.5f, 0f);
+            plate.Build(Vector2.one);
+            var door = new GameObject("Door").AddComponent<Door>();
+            door.transform.SetParent(root.transform);
+            door.transform.position = new Vector3(0f, 1.5f, 0f);
+            door.Build(new Vector2(1f, 3f));
+            door.SetLinks(DoorLogic.And, new[] { plate });
+
+            int deaths = 0;
+            Vector2 diedAt = default;
+            echo.Died += e => { deaths++; diedAt = e.GetComponent<Rigidbody2D>().position; };
+
+            yield return new WaitForFixedUpdate();
+            for (int step = 0; step < frames - 1; step++)
+            {
+                echo.ReplayStep(step);
+                yield return new WaitForFixedUpdate();
+            }
+
+            Assert.IsFalse(door.IsOpen);
+            Assert.IsTrue(echo.IsDead, "the echo walked through a closed door");
+            Assert.AreEqual(1, deaths);
+            // Killed as soon as it overlaps the doorway (door half width 0.5 - inset, echo half width 0.4).
+            Assert.That(diedAt.x, Is.InRange(-0.95f, -0.3f), "killed at the door, not before or after");
+
+            float wait = Echo.DissolveSeconds + 0.2f;
+            for (float t = 0f; t < wait; t += Time.deltaTime) yield return null;
+            Assert.IsTrue(echo.MarkerVisible, "the X marker is shown where the echo died");
+            Assert.AreEqual(1, deaths);
         }
     }
 }

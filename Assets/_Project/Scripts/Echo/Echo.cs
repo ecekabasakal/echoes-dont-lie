@@ -15,13 +15,16 @@ namespace Echoes.Recording
     {
         public const float DissolveSeconds = 0.3f;
         public const float MarkerSize = 0.5f;
+        public const float HeadSurfaceArc = 160f;
 
         Rigidbody2D body;
         BoxCollider2D bodyCollider;
         BoxCollider2D headCollider;
         SpriteRenderer visual;
         SpriteRenderer marker;
+        Transform head;
         Vector2 bodySize;
+        Vector2 lastBodyPosition;
         float dissolveLeft;
 
         public EchoRecording Recording { get; private set; }
@@ -36,12 +39,24 @@ namespace Echoes.Recording
         public int FrameIndex { get; private set; }
         public Vector2 TargetPosition { get; private set; }
 
+        // Velocity of the physics step that just ran (measured from the body), e.g. so a player standing on
+        // a rising head still counts as grounded. Zero after a reset and once dead.
+        public Vector2 Velocity { get; private set; }
+        public Vector2 BodySize => bodySize;
+        public bool MarkerVisible => marker != null && marker.enabled;
+
         public event Action<Echo> Died;
 
+        // Creates the components once; calling it again only applies a new size (e.g. EchoSpawner.Configure
+        // after Prewarm).
         public void Build(Vector2 size, Vector2 offset, float headHeight)
         {
-            if (IsBuilt) return;
-            bodySize = size;
+            if (!IsBuilt) CreateComponents();
+            ApplySize(size, offset, headHeight);
+        }
+
+        void CreateComponents()
+        {
             gameObject.layer = Layers.Echo;
 
             body = gameObject.AddComponent<Rigidbody2D>();
@@ -51,28 +66,38 @@ namespace Echoes.Recording
             body.constraints = RigidbodyConstraints2D.FreezeRotation;
 
             bodyCollider = gameObject.AddComponent<BoxCollider2D>();
-            bodyCollider.size = size;
-            bodyCollider.offset = offset;
 
-            visual = CreateChild("Visual", Layers.Echo, offset).AddComponent<SpriteRenderer>();
+            visual = CreateChild("Visual", Layers.Echo).AddComponent<SpriteRenderer>();
             visual.sprite = EchoSprites.Block;
-            visual.transform.localScale = new Vector3(size.x, size.y, 1f);
 
-            var head = CreateChild("Head", Layers.EchoHead, offset + new Vector2(0f, (size.y - headHeight) * 0.5f));
-            headCollider = head.AddComponent<BoxCollider2D>();
-            headCollider.size = new Vector2(size.x, headHeight);
+            head = CreateChild("Head", Layers.EchoHead).transform;
+            headCollider = head.gameObject.AddComponent<BoxCollider2D>();
             headCollider.usedByEffector = true;
-            var effector = head.AddComponent<PlatformEffector2D>();
+            var effector = head.gameObject.AddComponent<PlatformEffector2D>();
             effector.useOneWay = true;
             effector.useColliderMask = false; // the layer collision matrix decides who stands on heads
-            effector.surfaceArc = 180f;
+            // Less than 180 so a purely sideways contact (normal at 90 degrees) is outside the arc and the
+            // player walks through the head strip sideways (Section 4.3); landing from above still holds.
+            effector.surfaceArc = HeadSurfaceArc;
             effector.useSideFriction = false;
             effector.useSideBounce = false;
 
-            marker = CreateChild("Marker", Layers.Echo, offset).AddComponent<SpriteRenderer>();
+            marker = CreateChild("Marker", Layers.Echo).AddComponent<SpriteRenderer>();
             marker.sprite = EchoSprites.Cross;
             marker.transform.localScale = new Vector3(MarkerSize, MarkerSize, 1f);
             marker.enabled = false;
+        }
+
+        void ApplySize(Vector2 size, Vector2 offset, float headHeight)
+        {
+            bodySize = size;
+            bodyCollider.size = size;
+            bodyCollider.offset = offset;
+            visual.transform.localPosition = offset;
+            if (!IsDead) visual.transform.localScale = new Vector3(size.x, size.y, 1f);
+            head.localPosition = offset + new Vector2(0f, (size.y - headHeight) * 0.5f);
+            headCollider.size = new Vector2(size.x, headHeight);
+            marker.transform.localPosition = offset;
         }
 
         public void Bind(EchoRecording recording, int ageInLoops)
@@ -101,11 +126,13 @@ namespace Echoes.Recording
             visual.transform.localScale = new Vector3(bodySize.x, bodySize.y, 1f);
             marker.enabled = false;
             FrameIndex = 0;
+            Velocity = Vector2.zero;
 
             if (Recording == null || Recording.Count == 0) return;
             var frame = Recording[0];
             transform.position = frame.Position;
             body.position = frame.Position;
+            lastBodyPosition = frame.Position;
             TargetPosition = frame.Position;
             visual.flipX = !frame.FacingRight;
         }
@@ -114,6 +141,9 @@ namespace Echoes.Recording
         public void ReplayStep(int step)
         {
             if (IsDead || Recording == null || Recording.Count == 0) return;
+            Vector2 now = body.position;
+            Velocity = (now - lastBodyPosition) / Time.fixedDeltaTime;
+            lastBodyPosition = now;
             FrameIndex = EchoRecording.ReplayIndex(step, Recording.Count);
             var frame = Recording[FrameIndex];
             TargetPosition = frame.Position;
@@ -127,6 +157,7 @@ namespace Echoes.Recording
         {
             if (IsDead || !IsBuilt || Recording == null) return;
             IsDead = true;
+            Velocity = Vector2.zero;
             bodyCollider.enabled = false;
             headCollider.enabled = false;
             dissolveLeft = DissolveSeconds;
@@ -149,11 +180,10 @@ namespace Echoes.Recording
             visual.transform.localScale = new Vector3(bodySize.x * remaining, bodySize.y * remaining, 1f);
         }
 
-        GameObject CreateChild(string childName, int layer, Vector2 localPosition)
+        GameObject CreateChild(string childName, int layer)
         {
             var child = new GameObject(childName) { layer = layer };
             child.transform.SetParent(transform, false);
-            child.transform.localPosition = localPosition;
             return child;
         }
     }

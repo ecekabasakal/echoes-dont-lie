@@ -16,8 +16,13 @@ namespace Echoes.Loop
     //   3. The source is recorded into frame `Step`, then Step advances.
     // So a loop lasts exactly StepsPerLoop physics steps (15 s = 750 steps at 50 Hz), and a full loop
     // records StepsPerLoop + 1 frames, which is the recording capacity.
+    //
+    // A loop that ends after fewer than MinLoopSteps steps (MinLoopSeconds, decision 2026-12-14) creates
+    // no echo and uses none up, whatever the reason it ended.
     public sealed class LoopController
     {
+        public const float MinLoopSeconds = 0.5f;
+
         readonly Recorder recorder = new Recorder();
         RecordingPool pool;
         List<EchoRecording> echoes;
@@ -39,6 +44,7 @@ namespace Echoes.Loop
         public float StepsPerSecond { get; private set; }
         public int StepsPerLoop { get; private set; }
         public int MaxEchoes { get; private set; }
+        public int MinLoopSteps { get; private set; } // never more than StepsPerLoop, so a timeout always counts
 
         public bool IsRunning { get; private set; }
         public int LoopNumber { get; private set; } // 1-based; 0 before Begin()
@@ -72,6 +78,7 @@ namespace Echoes.Loop
             MaxEchoes = maxEchoes;
             StepsPerSecond = stepsPerSecond;
             StepsPerLoop = Mathf.Max(1, StepsForSeconds(loopSeconds, stepsPerSecond));
+            MinLoopSteps = Mathf.Min(StepsPerLoop, StepsForSeconds(MinLoopSeconds, stepsPerSecond));
 
             pool = new RecordingPool(maxEchoes + 1, StepsPerLoop + 1);
             echoes = new List<EchoRecording>(maxEchoes);
@@ -150,7 +157,7 @@ namespace Echoes.Loop
 
             var finished = recorder.Target;
             bool echoCreated = false;
-            if (echoes.Count < MaxEchoes && finished.Count > 0)
+            if (echoes.Count < MaxEchoes && Step >= MinLoopSteps && finished.Count > 0)
             {
                 finished.RecordedInLoop = LoopNumber;
                 echoes.Add(finished);

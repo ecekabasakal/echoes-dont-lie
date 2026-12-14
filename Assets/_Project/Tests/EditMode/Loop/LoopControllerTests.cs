@@ -37,7 +37,7 @@ namespace Echoes.Tests
         }
 
         // Runs the current loop to its end by the given reason, after `stepsFirst` steps.
-        void PlayLoop(LoopEndReason reason, int stepsFirst = 10)
+        void PlayLoop(LoopEndReason reason, int stepsFirst = 30)
         {
             if (reason == LoopEndReason.Timeout)
             {
@@ -106,7 +106,7 @@ namespace Echoes.Tests
         public void ManualEndTakesEffectOnTheNextStep()
         {
             Create();
-            Steps(10);
+            Steps(30);
             controller.EndLoop(LoopEndReason.Manual);
             Assert.IsTrue(controller.IsEndPending);
             Assert.AreEqual(0, ends.Count);
@@ -116,14 +116,14 @@ namespace Echoes.Tests
             Assert.AreEqual(LoopEndReason.Manual, ends[0].reason);
             Assert.IsTrue(ends[0].echoCreated);
             Assert.AreEqual(2, controller.LoopNumber);
-            Assert.AreEqual(11, controller.Echoes[0].Count, "10 steps + the final state.");
+            Assert.AreEqual(31, controller.Echoes[0].Count, "30 steps + the final state.");
         }
 
         [Test]
         public void DeathEndRecordsTheFinalPosition()
         {
             Create();
-            Steps(20);
+            Steps(30);
             var deathPosition = source.Position;
             controller.EndLoop(LoopEndReason.Death);
             controller.EndLoop(LoopEndReason.Manual); // first request wins
@@ -144,10 +144,10 @@ namespace Echoes.Tests
             var oldestFirstFrame = oldest[1];
             PlayLoop(LoopEndReason.Manual);
             PlayLoop(LoopEndReason.Death);
-            PlayLoop(LoopEndReason.Manual, 3);
+            PlayLoop(LoopEndReason.Manual, 40);
             Assert.AreEqual(4, controller.EchoesUsed);
 
-            PlayLoop(LoopEndReason.Manual, 7);
+            PlayLoop(LoopEndReason.Manual, 45);
             Assert.AreEqual(5, ends.Count);
             Assert.IsFalse(ends[4].echoCreated);
             Assert.AreEqual(LoopEndReason.Manual, ends[4].reason);
@@ -253,6 +253,70 @@ namespace Echoes.Tests
             Assert.IsFalse(controller.IsRunning);
             Assert.AreEqual(1, controller.LoopNumber);
             Assert.AreEqual(1, controller.EchoesUsed);
+        }
+
+        [Test]
+        public void MinimumLoopIsHalfASecond()
+        {
+            Assert.AreEqual(0.5f, LoopController.MinLoopSeconds);
+            Create();
+            Assert.AreEqual(25, controller.MinLoopSteps);
+        }
+
+        [TestCase(LoopEndReason.Manual)]
+        [TestCase(LoopEndReason.Death)]
+        public void LoopEndedAtStep3CreatesNoEchoAndUsesNoneUp(LoopEndReason reason)
+        {
+            Create();
+            PlayLoop(LoopEndReason.Manual, 30); // one real echo first
+            Assert.AreEqual(1, controller.EchoesUsed);
+
+            PlayLoop(reason, 3);
+            Assert.AreEqual(2, ends.Count);
+            Assert.AreEqual(reason, ends[1].reason);
+            Assert.IsFalse(ends[1].echoCreated);
+            Assert.AreEqual(1, controller.EchoesUsed);
+            Assert.AreEqual(3, controller.LoopNumber, "The room still resets into a new loop.");
+            Assert.AreEqual(1, controller.CurrentRecording.Count, "The recording is reused for the new loop.");
+        }
+
+        [Test]
+        public void LoopEndedAtStep24CreatesNoEcho()
+        {
+            Create();
+            PlayLoop(LoopEndReason.Manual, 24);
+            Assert.IsFalse(ends[0].echoCreated);
+            Assert.AreEqual(0, controller.EchoesUsed);
+        }
+
+        [Test]
+        public void LoopEndedAtStep25CreatesAnEcho()
+        {
+            Create();
+            PlayLoop(LoopEndReason.Manual, 25);
+            Assert.IsTrue(ends[0].echoCreated);
+            Assert.AreEqual(1, controller.EchoesUsed);
+            Assert.AreEqual(26, controller.Echoes[0].Count, "25 steps + the final state.");
+        }
+
+        [Test]
+        public void ShortLoopsStillUseTheLimitOnlyWhenLongEnough()
+        {
+            Create(maxEchoes: 1);
+            PlayLoop(LoopEndReason.Manual, 3);
+            PlayLoop(LoopEndReason.Death, 10);
+            Assert.AreEqual(0, controller.EchoesUsed);
+            PlayLoop(LoopEndReason.Manual, 25);
+            Assert.AreEqual(1, controller.EchoesUsed, "Short loops did not use up the only echo.");
+        }
+
+        [Test]
+        public void TimeoutOfALoopShorterThanTheMinimumStillCreatesAnEcho()
+        {
+            Create(seconds: 0.2f); // 10 steps
+            Assert.AreEqual(10, controller.MinLoopSteps);
+            PlayLoop(LoopEndReason.Timeout);
+            Assert.IsTrue(ends[0].echoCreated);
         }
 
         [Test]

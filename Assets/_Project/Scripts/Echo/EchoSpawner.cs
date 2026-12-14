@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using Echoes.Player;
 using UnityEngine;
 
 namespace Echoes.Recording
@@ -6,8 +7,8 @@ namespace Echoes.Recording
     // Owns the pooled Echo objects of a room: one per recording, oldest first.
     public sealed class EchoSpawner : MonoBehaviour
     {
-        // Must match the player's collider (the player agent's values; placeholder until wired).
-        [SerializeField] Vector2 bodySize = new Vector2(1f, 1f);
+        // Matches the player's collider (PlayerController.BodySize, centred).
+        [SerializeField] Vector2 bodySize = PlayerController.BodySize;
         [SerializeField] Vector2 bodyOffset = Vector2.zero;
         [SerializeField] float headHeight = 0.1f;
 
@@ -18,11 +19,15 @@ namespace Echoes.Recording
         public int PooledCount => pool.Count;
         public Echo GetActive(int index) => index < activeCount ? pool[index] : null;
 
+        public Vector2 BodySize => bodySize;
+
+        // Also resizes echoes that were already created by Prewarm.
         public void Configure(Vector2 size, Vector2 offset, float headThickness)
         {
             bodySize = size;
             bodyOffset = offset;
             headHeight = headThickness;
+            for (int i = 0; i < pool.Count; i++) pool[i].Build(bodySize, bodyOffset, headHeight);
         }
 
         // Creates the Echo objects up front (call on room load) so making an echo later allocates nothing.

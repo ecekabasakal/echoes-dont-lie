@@ -24,6 +24,8 @@ namespace Echoes.Player
     public sealed class PlayerMotor
     {
         // Timers count down in dt steps; this absorbs float drift at the exact boundary.
+        // A timer is checked before it is decremented, so a window of W seconds covers W / dt steps after
+        // the step that set it (coyote 0.10 s: a press on the 5th airborne step still jumps).
         const float TimerEpsilon = 1e-4f;
         const float InputDeadzone = 0.01f;
 
@@ -67,10 +69,7 @@ namespace Echoes.Player
             IsGrounded = onGround;
 
             if (onGround) _coyoteTimer = t.coyoteTime;
-            else _coyoteTimer -= dt;
-
             if (input.JumpPressed) _jumpBufferTimer = t.jumpBufferTime;
-            else _jumpBufferTimer -= dt;
 
             // Variable jump height: releasing early cuts the remaining upward velocity once.
             if (velocity.y <= 0f) _canCutJump = false;
@@ -95,6 +94,9 @@ namespace Echoes.Player
                 float gravity = t.Gravity * (velocity.y < 0f ? t.fallMultiplier : 1f);
                 velocity.y = Mathf.Max(velocity.y - gravity * dt, -t.maxFallSpeed);
             }
+
+            if (!onGround) _coyoteTimer -= dt;
+            if (!input.JumpPressed) _jumpBufferTimer -= dt;
 
             float moveX = Mathf.Clamp(input.MoveX, -1f, 1f);
             bool hasInput = Mathf.Abs(moveX) > InputDeadzone;

@@ -60,6 +60,10 @@ namespace Echoes.Tests
         [TearDown]
         public void TearDown() => Object.DestroyImmediate(root);
 
+        static readonly List<Collider2D> None = new List<Collider2D>();
+
+        static List<Collider2D> Inside(params Collider2D[] colliders) => new List<Collider2D>(colliders);
+
         PressurePlate MakePlate(string name)
         {
             var plate = new GameObject(name).AddComponent<PressurePlate>();
@@ -86,7 +90,7 @@ namespace Echoes.Tests
             var echoA = WorldTestUtil.MakeEcho(root.transform, "EchoA");
             var echoB = WorldTestUtil.MakeEcho(root.transform, "EchoB");
             var solid = door.GetComponent<BoxCollider2D>();
-            var none = new List<Collider2D>();
+            var none = None;
 
             Assert.AreEqual(Core.Layers.World, door.gameObject.layer);
             Assert.IsFalse(door.IsOpen);
@@ -95,17 +99,17 @@ namespace Echoes.Tests
 
             a.Refresh(new List<Collider2D> { WorldTestUtil.BodyCollider(echoA) });
             b.Refresh(none);
-            door.Refresh();
+            door.Refresh(None);
             Assert.IsFalse(door.IsOpen, "AND needs both plates");
 
             b.Refresh(new List<Collider2D> { WorldTestUtil.BodyCollider(echoB) });
-            door.Refresh();
+            door.Refresh(None);
             Assert.IsTrue(door.IsOpen);
             Assert.IsFalse(solid.enabled);
 
             echoB.Kill();
             b.Refresh(new List<Collider2D> { WorldTestUtil.BodyCollider(echoB) });
-            door.Refresh();
+            door.Refresh(None);
             Assert.IsFalse(door.IsOpen, "a killed echo releases its plate in the same step");
             Assert.IsTrue(solid.enabled);
         }
@@ -117,7 +121,7 @@ namespace Echoes.Tests
             var door = MakeDoor(DoorLogic.Or, a);
             var echo = WorldTestUtil.MakeEcho(root.transform);
             a.Refresh(new List<Collider2D> { WorldTestUtil.BodyCollider(echo) });
-            door.Refresh();
+            door.Refresh(None);
             Assert.IsTrue(door.IsOpen);
 
             a.ResetToLoopStart();
@@ -141,6 +145,95 @@ namespace Echoes.Tests
             Assert.IsTrue(linked.IsActive);
             Assert.IsTrue(decoy.IsActive);
             AssertSameLook(linked, decoy);
+        }
+
+        [Test]
+        public void OpenDoor_StaysOpenWhileABodyIsInTheDoorway_ThenCloses()
+        {
+            var plate = MakePlate("a");
+            var door = MakeDoor(DoorLogic.And, plate);
+            var presser = WorldTestUtil.MakeEcho(root.transform, "Presser");
+            var walker = WorldTestUtil.MakeEcho(root.transform, "Walker");
+            var player = WorldTestUtil.MakePlayer(root.transform);
+            var solid = door.GetComponent<BoxCollider2D>();
+
+            plate.Refresh(Inside(WorldTestUtil.BodyCollider(presser)));
+            door.Refresh(None);
+            Assert.IsTrue(door.IsOpen);
+
+            // Plate released while an echo is in the doorway: stays open.
+            plate.Refresh(None);
+            door.Refresh(Inside(WorldTestUtil.BodyCollider(walker)));
+            Assert.IsTrue(door.IsOpen, "an echo in the doorway holds the door open");
+            Assert.IsFalse(solid.enabled);
+            Assert.IsFalse(walker.IsDead);
+
+            // The player counts too.
+            door.Refresh(Inside(WorldTestUtil.BodyCollider(player)));
+            Assert.IsTrue(door.IsOpen, "the player in the doorway holds the door open");
+
+            // Doorway empty and logic closed: closes.
+            door.Refresh(None);
+            Assert.IsFalse(door.IsOpen);
+            Assert.IsTrue(solid.enabled);
+        }
+
+        [Test]
+        public void DeadEchoInTheDoorway_DoesNotHoldItOpen()
+        {
+            var plate = MakePlate("a");
+            var door = MakeDoor(DoorLogic.Or, plate);
+            var presser = WorldTestUtil.MakeEcho(root.transform, "Presser");
+            var walker = WorldTestUtil.MakeEcho(root.transform, "Walker");
+            plate.Refresh(Inside(WorldTestUtil.BodyCollider(presser)));
+            door.Refresh(None);
+            Assert.IsTrue(door.IsOpen);
+
+            walker.Kill();
+            plate.Refresh(None);
+            door.Refresh(Inside(WorldTestUtil.BodyCollider(walker)));
+            Assert.IsFalse(door.IsOpen);
+        }
+
+        [Test]
+        public void ClosedDoor_KillsALiveEchoInside_Once()
+        {
+            var plate = MakePlate("a");
+            var door = MakeDoor(DoorLogic.And, plate);
+            var echo = WorldTestUtil.MakeEcho(root.transform);
+            int deaths = 0;
+            echo.Died += _ => deaths++;
+
+            door.Refresh(Inside(WorldTestUtil.BodyCollider(echo)));
+            Assert.IsFalse(door.IsOpen, "an echo inside does not open a closed door");
+            Assert.IsTrue(echo.IsDead);
+            Assert.AreEqual(1, deaths);
+
+            door.Refresh(Inside(WorldTestUtil.BodyCollider(echo)));
+            Assert.AreEqual(1, deaths, "a dead echo is not killed twice");
+        }
+
+        [Test]
+        public void ClosedDoor_LeavesThePlayerAlone()
+        {
+            var door = MakeDoor(DoorLogic.And, MakePlate("a"));
+            var player = WorldTestUtil.MakePlayer(root.transform);
+            door.Refresh(Inside(WorldTestUtil.BodyCollider(player)));
+            Assert.IsFalse(player.IsDead);
+            Assert.IsFalse(door.IsOpen);
+        }
+
+        [Test]
+        public void DoorOpenedByItsPlates_DoesNotKillAnEchoInside()
+        {
+            var plate = MakePlate("a");
+            var door = MakeDoor(DoorLogic.And, plate);
+            var presser = WorldTestUtil.MakeEcho(root.transform, "Presser");
+            var walker = WorldTestUtil.MakeEcho(root.transform, "Walker");
+            plate.Refresh(Inside(WorldTestUtil.BodyCollider(presser)));
+            door.Refresh(Inside(WorldTestUtil.BodyCollider(walker)));
+            Assert.IsTrue(door.IsOpen);
+            Assert.IsFalse(walker.IsDead);
         }
 
         static void AssertSameLook(PressurePlate x, PressurePlate y)

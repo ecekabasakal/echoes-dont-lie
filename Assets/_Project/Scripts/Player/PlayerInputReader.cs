@@ -19,6 +19,13 @@ namespace Echoes.Player
         public float MoveX => _move != null ? _move.ReadValue<float>() : 0f;
         public bool JumpHeld => _jump != null && _jump.IsPressed();
 
+        /// <summary>
+        /// Progress of the "hold C / north button for 1 s" confirmation, for the UI's fill bar:
+        /// 0..1 while held (1 once ClearEchoesHeld fired and the button is still down), 0 otherwise.
+        /// </summary>
+        public float ClearHoldProgress =>
+            _clearEchoes != null && _clearEchoes.IsPressed() ? Mathf.Clamp01(_clearEchoes.GetTimeoutCompletionPercentage()) : 0f;
+
         InputActionMap _map;
         InputAction _move;
         InputAction _jump;

@@ -81,6 +81,14 @@ namespace Echoes.Tests
             Assert.IsFalse(JumpAfterLeavingGround(airborneSteps));
         }
 
+        // The configured 0.10 s is the real window: 5 steps of 20 ms after leaving the ground still jump.
+        [Test]
+        public void CoyoteEdge_PressOnFifthAirborneStepJumps_SixthDoesNot()
+        {
+            Assert.IsTrue(JumpAfterLeavingGround(5), "0.10 s after leaving the ground");
+            Assert.IsFalse(JumpAfterLeavingGround(6), "0.12 s after leaving the ground");
+        }
+
         // Presses jump in the air, then lands n steps (n * 20 ms) later.
         static bool LandingJumpsAfterBufferedPress(int stepsUntilLanding)
         {
@@ -110,6 +118,14 @@ namespace Echoes.Tests
         public void JumpBufferExpires(int stepsUntilLanding)
         {
             Assert.IsFalse(LandingJumpsAfterBufferedPress(stepsUntilLanding));
+        }
+
+        // The configured 0.12 s is the real window: a press 6 steps of 20 ms before landing still jumps.
+        [Test]
+        public void BufferEdge_PressSixStepsBeforeLandingJumps_SevenDoesNot()
+        {
+            Assert.IsTrue(LandingJumpsAfterBufferedPress(6), "pressed 0.12 s before landing");
+            Assert.IsFalse(LandingJumpsAfterBufferedPress(7), "pressed 0.14 s before landing");
         }
 
         static float ApexAfterHoldingFor(int holdSteps)
@@ -218,6 +234,40 @@ namespace Echoes.Tests
                 Assert.AreEqual(a.Vel, b.Vel);
                 Assert.AreEqual(a.Pos, b.Pos);
             }
+        }
+    }
+
+    public class PlayerGroundProbeTests
+    {
+        const float HeadTop = 1f;
+
+        [Test]
+        public void StandingOnTopOfAnEchoHeadIsGround()
+        {
+            Assert.IsTrue(PlayerController.CountsAsEchoHeadGround(HeadTop, 0f, HeadTop));
+            Assert.IsTrue(PlayerController.CountsAsEchoHeadGround(HeadTop + 0.02f, -3f, HeadTop), "falling onto it");
+            Assert.IsTrue(PlayerController.CountsAsEchoHeadGround(HeadTop - 0.04f, 0f, HeadTop), "within the epsilon");
+        }
+
+        [Test]
+        public void FeetInsideTheHeadStripFromTheSideAreNotGround()
+        {
+            // Head strip is 0.1 high: feet at its middle entered from the side.
+            Assert.IsFalse(PlayerController.CountsAsEchoHeadGround(HeadTop - 0.05f - 1e-3f, 0f, HeadTop));
+            Assert.IsFalse(PlayerController.CountsAsEchoHeadGround(HeadTop - 0.08f, -1f, HeadTop));
+        }
+
+        [Test]
+        public void MovingUpThroughAHeadIsNotGround()
+        {
+            Assert.IsFalse(PlayerController.CountsAsEchoHeadGround(HeadTop, 2f, HeadTop));
+        }
+
+        [Test]
+        public void RidingARisingHeadIsGround()
+        {
+            Assert.IsTrue(PlayerController.CountsAsEchoHeadGround(HeadTop, 3f, HeadTop, headVelocityY: 3f));
+            Assert.IsFalse(PlayerController.CountsAsEchoHeadGround(HeadTop, 5f, HeadTop, headVelocityY: 3f));
         }
     }
 }
