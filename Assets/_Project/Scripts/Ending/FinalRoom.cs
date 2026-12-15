@@ -35,7 +35,11 @@ namespace Echoes.Ending
     {
         public const DitherMode FaintPlayerMode = DitherMode.Dots6;
         public const float CameraFollowSpeed = 10f; // tiles per second
-        public const int FigureSortingOrder = -1;
+        // Figures sort by look (one order per material: -9 .. -6), so same-material figures draw consecutively
+        // and 2D batching groups them (about 4 batches instead of one per figure). Above the crack light (-100),
+        // below the player (0).
+        public const int FigureSortingOrderBase = -10;
+        public static int FigureSortingOrderFor(DitherMode mode) => FigureSortingOrderBase + (int)mode;
 
         // Concept-final figure lineup, oldest to newest, left of the spawn (x centers; 3 tiles apart).
         public static readonly float[] WaitingFigureX = { 4.5f, 7.5f, 10.5f, 13.5f };
@@ -72,6 +76,7 @@ namespace Echoes.Ending
         public float CorridorStartX { get; private set; }
         public int FillTotal => fill.Count;
         public int FillVisible => fillShown;
+        public IReadOnlyList<GameObject> FillFigures => fill;
         public IReadOnlyList<Exit> CorridorEnds => exits;
 
         public static FinalRoom Begin(GameManager gameManager)
@@ -170,7 +175,7 @@ namespace Echoes.Ending
             var r = go.AddComponent<SpriteRenderer>();
             r.sprite = EchoSprites.Block;
             r.sharedMaterial = DitherMaterials.For(mode);
-            r.sortingOrder = FigureSortingOrder;
+            r.sortingOrder = FigureSortingOrderFor(mode);
             go.SetActive(false);
             return go;
         }

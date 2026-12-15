@@ -20,6 +20,7 @@
 //           wall-crack forged-plate (3-2: another echo stands on the plate the forged echo left)
 // Events:   first-death first-echo echo-died-on-safe echo-survived-deadly loop-limit room-completed
 //           fake-exit-player fake-exit-echo close-button forged-stepped-off lie-caught
+//           countdown-10 countdown-5 disobey obey (final room 3-4)
 
 // Title screen (not wired yet). Never counted: no echo exists there (draft Q-c).
 [Narrator_Title]
