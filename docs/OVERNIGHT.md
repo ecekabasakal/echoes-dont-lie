@@ -77,3 +77,6 @@ See `docs/QUESTIONS.md`: Q10c (exact date), Q20 (branch pushes), Q22 (hint wordi
 - `gameplay-engineer` finished `feat/audio` (`36f2e0d`): jump, echo created, death, narrator blip, generated in code (no assets; quiet, peaks at or below 0.2 of full scale). Compiled outside Unity; 45 new test cases pass in a standalone runner. Preview WAVs: `Builds/audio-preview/` (not in git).
 - Merged `feat/rooms-ch3` and `feat/audio` into `m2/integration`. Small fix: the summary says "of 1 lie." when there is one lie (`1c73294`).
 - `qa-tester` now running the full Unity check of `m2/integration` (8 rooms) plus the 3-2 trapdoor/forgery and 3-1 CLOSE GAME checks, then a WebGL build.
+
+### 00:40 — style hookup written (not yet run in Unity)
+- `visual-engineer` finished `feat/style-hookup` (`2a1e02f`): background cycle in title and game; dither looks on walls, doors, platforms, hazards and echoes (by age); one flickering lamp per room; title and HUD laid out as in the concept (including "MEMORIES n/m" with echo slots); "EXIT" signs (real and fake identical, tested); crash dialog title bar and button labels. Fonts are set in one place for the later swap. Compiled outside Unity only. It will be merged into `m2/integration` after the running QA pass.
