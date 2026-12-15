@@ -101,8 +101,9 @@ A prominent EXIT `E` on the upper ledge (x 27-28, y 7-9) is a `fake-exit`: whoev
 |---|---|---|---|---|---|---|
 | 3-1 | The Crash | 32 × 14 | 15 s | 3 | 1 | "Touch CLOSE GAME. It is the only way out now." / "Do not touch the error." (both false) |
 | 3-2 | Forged | 32 × 10 | 15 s | 3 | 2 | "Every echo does exactly what you did." (false: echo 1 is forged) |
+| 3-4 | Do Nothing | 48 × 18 | 15 s countdown (no loop) | 0 | 0 | none counted (Q17); story lie "There is no other way out." |
 
-No hazards in 3-1 or 3-2, so there is no lethality to set.
+No hazards in 3-1, 3-2 or 3-4, so there is no lethality to set.
 
 ### 3-1 The Crash
 The fake dialog (15 × 5, x 9-23, y 3-7, after `docs/concept/concept-crash.html`) floats 2 tiles above the floor. Its bottom edge holds REPORT (x 15-17) and CLOSE GAME (x 19-22); the interior is closed, so the buttons can only be touched from below. The title bar (top 8) is the only way to the exit ledge (x 1-7, top 11). Right side: step x 26-27 (top 3), pillar x 28-30 (top 5), ledge x 24-26 (top 7) next to the title bar.
@@ -132,6 +133,17 @@ Forgery: `echo=1 at=2.5 action=step-off dx=1`. Echo 1 walks from `a` (x 1) to x 
 - Believer: re-records the holder thinking they mistimed. Without C the retry is echo 2 and works (caught by the rule). With C it is echo 1 again and fails the same way, until they notice the tell.
 - Cheese checks: `T` is 6 wide (reach 4-5). Through an open `T` the upper floor is 5 up from the corridor: 2 stacked echoes + jump = 5.5 < 6; 3 stacked + a holder would need 4 echoes (max 3).
 - maxEchoes 3: 2 needed + 1 spare.
+
+### 3-4 Do Nothing
+The final room (spec 5.1, LEVEL_FORMAT 6.2). The screen shows x 0-31: floor top 4, left wall x 0 (top 10), the cracked wall `%` at x 29-30 (y 4-9, top 10) on the right, as in `docs/concept/concept-final.html`. Spawn x 16 (the concept's "YOU"); four waiting echo figures (drawn by the game) at x 4.5-13.5. Off-camera beyond the wall: column 31 open, then the corridor x 32-46 (3 tall, ceiling y 7, end wall x 47) with the invisible end `X` at x 46.
+
+The narrator says "THIS TIME, DO NOTHING. JUST WAIT." (top of the screen, the 15 s countdown under it).
+- **Obey:** do nothing for 15 s. The player turns into a faint echo, echoes fill the screen (about 390 figures over 8 s), "You stayed. Someone else will use you.", credits, summary.
+- **Disobey:** move (`Scripts/Ending/FinalChoice.cs`: move or jump input, or the player more than 0.05 tiles from where it stood). The narrator's text glitches and then it is gone, the wall becomes passable, the camera follows. Walk right through the wall and the white corridor (about 5 s) to its end: "You chose.", credits, summary.
+
+- Minimum echoes: 0 (`maxEchoes: 0`; no loop runs here, R and C do nothing).
+- Cheese checks: walls 6 tall (jump 2.5); from column 31 the corridor ceiling top (8) is out of reach (feet at most 6.5).
+- Tell: the crack and the light leaking through it; the narrator's "There is no other way out." is the (uncounted) lie.
 
 ## Requirements on the game (from these rooms)
 - Plates must look the same whether linked or not, and show the pressed state the same way. No wires, colours or icons that show which plate drives which door; otherwise 1-4's lie is visible without testing.

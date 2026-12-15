@@ -10,10 +10,19 @@ namespace Echoes.UI
     // uses up to LineFontSize (the concept's 34 px is for VT323, which is much narrower than the built-in
     // font) and shrinks so the whole line fits on one row.
     //
-    // Show(queue) once per frame. A line's prefixes are built once when it starts, so typing allocates
-    // nothing per frame. The box is visible only while a line is on screen.
+    // Final room (3-4): Layout.FinalInstruction shows the same lines at the top of the screen instead, as in
+    // docs/concept/concept-final.html: "NARRATOR // FINAL INSTRUCTION" (26 px, #E6E6E6) at top 80, the line
+    // under it in the heading font (46 px), centered, wrapping onto a second row; no box. The not-yet-typed
+    // rest of the line is laid out invisibly so words never jump between rows while typing.
+    // Glitch (3-4 disobey): while on, the line flickers between the clean text and corrupted copies (some
+    // characters swapped for #/_|=\ and the row shifted sideways), changing every GlitchStepSeconds.
+    //
+    // Show(queue) once per frame. A line's prefixes (and glitch copies) are built once when it starts, so
+    // typing allocates nothing per frame. The narrator is visible only while a line is on screen.
     public sealed class NarratorBox : MonoBehaviour
     {
+        public enum Layout { Box, FinalInstruction }
+
         public const string Label = "NARRATOR >";
         public static readonly Vector2 BoxPosition = new Vector2(40f, 616f); // left, top
         public static readonly Vector2 BoxSize = new Vector2(1200f, 76f);
@@ -25,24 +34,74 @@ namespace Echoes.UI
         public const int MinLineFontSize = 18;
         public static readonly Color FillColor = new Color(0f, 0f, 0f, 0.35f);
 
+        // Final-room layout (concept-final.html: column centered at top 80, 14 px gap).
+        public const string FinalLabel = "NARRATOR // FINAL INSTRUCTION";
+        public const float FinalTop = 80f;
+        public const int FinalLabelFontSize = 26;
+        public const float FinalLabelHeight = 30f;
+        public const int FinalLineFontSize = 46;
+        public const float FinalLineTop = FinalTop + FinalLabelHeight + 14f;
+        public const float FinalLineWidth = 1000f;
+        public const float FinalLineHeight = 110f; // two rows
+        const string HiddenOpen = "<color=#00000000>";
+        const string HiddenClose = "</color>";
+
+        // Glitch look.
+        public const float GlitchStepSeconds = 0.06f;
+        public const int GlitchVariants = 3;
+        const string GlitchChars = "#/_|=\\";
+        static readonly float[] GlitchShiftPx = { -7f, 5f, -3f };
+
         RectTransform box;
         Text label;
         Text line;
+        RectTransform final;
+        Text finalLabel;
+        Text finalLine;
+        Layout layout = Layout.Box;
+        bool glitch;
+        float lineBaseX;
+
         NarratorLine shownLine;
         int shownChars = -1;
+        int shownVariant = -1;
         string[] prefixes = new string[96];
+        readonly string[][] glitchPrefixes = new string[GlitchVariants][];
 
-        public bool IsVisible => box.gameObject.activeSelf;
-        public string LineText => line.text;
-        public string LabelText => label.text;
+        public Layout CurrentLayout => layout;
+        public bool IsVisible => ActiveRoot.gameObject.activeSelf;
+        public string LineText => ActiveLine.text;
+        public string LabelText => layout == Layout.Box ? label.text : finalLabel.text;
         public int LineFontSizeNow => line.fontSize;
         public RectTransform Box => box;
+        public RectTransform FinalRoot => final;
+
+        // The typed part of the line on screen, without glitch or layout markup ("" when hidden). For tests.
+        public string VisibleText => shownLine != null && shownChars > 0 ? shownLine.Text.Substring(0, shownChars) : "";
+
+        // Which glitch copy is on screen: 0 = clean, 1..GlitchVariants = corrupted, -1 = nothing shown yet.
+        public int ShownVariant => shownVariant;
+
+        RectTransform ActiveRoot => layout == Layout.Box ? box : final;
+        Text ActiveLine => layout == Layout.Box ? line : finalLine;
+
+        public bool Glitch
+        {
+            get => glitch;
+            set
+            {
+                if (glitch == value) return;
+                glitch = value;
+                shownLine = null; // rebuild the line with (or without) its glitch copies
+            }
+        }
 
         public static NarratorBox Create(Transform parent, int sortingOrder = 12)
         {
             var canvas = UIFactory.CreateCanvas("NarratorBox", sortingOrder, parent);
             var view = canvas.gameObject.AddComponent<NarratorBox>();
             view.Build(canvas.transform);
+            view.BuildFinal(canvas.transform);
             return view;
         }
 
@@ -68,8 +127,28 @@ namespace Echoes.UI
             x += labelWidth + Gap;
             line = UIFactory.CreateText("Line", box, "", LineFontSize, TextAnchor.MiddleLeft, UIFactory.BodyFont);
             PlaceInRow(line.rectTransform, x, BoxSize.x - x - Border - Padding);
+            lineBaseX = x;
 
             box.gameObject.SetActive(false);
+        }
+
+        void BuildFinal(Transform root)
+        {
+            final = UIFactory.CreateRect("FinalInstruction", root);
+            UIFactory.Stretch(final);
+
+            finalLabel = UIFactory.CreateText("Label", final, FinalLabel, FinalLabelFontSize, TextAnchor.UpperCenter, UIFactory.BodyFont);
+            finalLabel.color = UIFactory.TextFaintColor;
+            UIFactory.Place(finalLabel.rectTransform, new Vector2(0.5f, 1f), new Vector2(0f, -FinalTop),
+                new Vector2(FinalLineWidth, FinalLabelHeight));
+
+            finalLine = UIFactory.CreateText("Line", final, "", FinalLineFontSize, TextAnchor.UpperCenter, UIFactory.HeadingFont);
+            finalLine.horizontalOverflow = HorizontalWrapMode.Wrap;
+            finalLine.supportRichText = true;
+            UIFactory.Place(finalLine.rectTransform, new Vector2(0.5f, 1f), new Vector2(0f, -FinalLineTop),
+                new Vector2(FinalLineWidth, FinalLineHeight));
+
+            final.gameObject.SetActive(false);
         }
 
         void Edge(string name, Vector2 anchorMin, Vector2 anchorMax, Vector2 size)
@@ -96,37 +175,65 @@ namespace Echoes.UI
 
         public float LineWidth => line.rectTransform.sizeDelta.x;
 
-        // Shows the queue's current line and typed characters (no allocation unless a new line starts).
-        public void Show(NarratorQueue queue)
+        // Box (every room) or FinalInstruction (room 3-4). Switching hides the other layout.
+        public void SetLayout(Layout value)
         {
+            if (layout == value) return;
+            ActiveRoot.gameObject.SetActive(false);
+            layout = value;
+            shownLine = null;
+        }
+
+        public void Show(NarratorQueue queue) => Show(queue, Time.unscaledTime);
+
+        // Shows the queue's current line and typed characters (no allocation unless a new line starts).
+        // `seconds` drives the glitch flicker only.
+        public void Show(NarratorQueue queue, float seconds)
+        {
+            var root = ActiveRoot;
             var current = queue != null ? queue.Current : null;
             if (current == null)
             {
-                if (box.gameObject.activeSelf) box.gameObject.SetActive(false);
+                if (root.gameObject.activeSelf) root.gameObject.SetActive(false);
                 shownLine = null;
                 shownChars = -1;
+                shownVariant = -1;
                 return;
             }
 
-            if (!box.gameObject.activeSelf) box.gameObject.SetActive(true);
+            if (!root.gameObject.activeSelf) root.gameObject.SetActive(true);
             if (current != shownLine)
             {
                 shownLine = current;
                 shownChars = -1;
+                shownVariant = -1;
                 PrepareLine(current.Text);
             }
 
             int visible = Mathf.Clamp(queue.VisibleChars, 0, current.Text.Length);
-            if (visible == shownChars) return;
+            int variant = glitch ? GlitchVariant(seconds) : 0;
+            if (visible == shownChars && variant == shownVariant) return;
             shownChars = visible;
-            line.text = prefixes[visible];
+            var text = ActiveLine;
+            if (variant != shownVariant)
+            {
+                var pos = text.rectTransform.anchoredPosition;
+                pos.x = (layout == Layout.Box ? lineBaseX : 0f) + (variant > 0 ? GlitchShiftPx[variant - 1] : 0f);
+                text.rectTransform.anchoredPosition = pos;
+            }
+            shownVariant = variant;
+            text.text = variant > 0 ? glitchPrefixes[variant - 1][visible] : prefixes[visible];
         }
 
         void PrepareLine(string text)
         {
-            if (prefixes.Length < text.Length + 1) prefixes = new string[text.Length + 1];
-            prefixes[0] = "";
-            for (int i = 1; i <= text.Length; i++) prefixes[i] = text.Substring(0, i);
+            bool hideRest = layout == Layout.FinalInstruction;
+            prefixes = BuildPrefixes(text, prefixes, hideRest);
+            if (glitch)
+                for (int v = 0; v < GlitchVariants; v++)
+                    glitchPrefixes[v] = BuildPrefixes(Corrupt(text, v + 1), glitchPrefixes[v], hideRest, text);
+
+            if (layout != Layout.Box) return;
 
             // Fit the whole line on one row.
             int size = LineFontSize;
@@ -139,6 +246,54 @@ namespace Echoes.UI
                 line.fontSize = size;
             }
             line.text = "";
+        }
+
+        // prefixes[i] = the first i characters; with hideRest the rest follows invisibly (stable wrapping).
+        // `layoutText` is what the hidden rest is cut from (the clean text, so glitch copies wrap the same way).
+        static string[] BuildPrefixes(string text, string[] into, bool hideRest, string layoutText = null)
+        {
+            layoutText = layoutText ?? text;
+            if (into == null || into.Length < text.Length + 1) into = new string[text.Length + 1];
+            for (int i = 0; i <= text.Length; i++)
+            {
+                string shown = text.Substring(0, i);
+                into[i] = hideRest && i < layoutText.Length
+                    ? shown + HiddenOpen + layoutText.Substring(i) + HiddenClose
+                    : shown;
+            }
+            return into;
+        }
+
+        // Which copy the glitch shows at `seconds`: 0 = clean, 1..GlitchVariants = corrupted. A fixed
+        // pseudo-random sequence per GlitchStepSeconds step (deterministic, about a quarter of the steps clean).
+        public static int GlitchVariant(float seconds)
+        {
+            int step = Mathf.FloorToInt(Mathf.Max(0f, seconds) / GlitchStepSeconds);
+            return (int)(Hash((uint)step) % (GlitchVariants + 1));
+        }
+
+        // Corrupted copy `variant` (1..GlitchVariants) of a line: about one non-space character in four is
+        // replaced. Same length as the line; never produces rich-text markup.
+        public static string Corrupt(string text, int variant)
+        {
+            var chars = text.ToCharArray();
+            for (int i = 0; i < chars.Length; i++)
+            {
+                if (chars[i] == ' ') continue;
+                uint h = Hash((uint)(i * 31 + variant * 1013));
+                if (h % 4 == 0) chars[i] = GlitchChars[(int)((h >> 8) % (uint)GlitchChars.Length)];
+            }
+            return new string(chars);
+        }
+
+        static uint Hash(uint x)
+        {
+            x ^= x >> 16;
+            x *= 0x7feb352dU;
+            x ^= x >> 15;
+            x *= 0x846ca68bU;
+            x ^= x >> 16;
+            return x;
         }
     }
 }

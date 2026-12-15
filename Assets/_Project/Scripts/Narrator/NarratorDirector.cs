@@ -16,6 +16,8 @@ namespace Echoes.Narrator
     //   CloseButton.EchoTouched           -> close-button lie caught;  PlayerTouched -> close-button event
     //   ForgedEchoModifier.SteppedOff     -> forged-stepped-off; LeftPlateCovered -> forged-plate lie caught
     //   RoomCompleted() (GameManager)     -> room-completed, replacing whatever is on screen
+    //   Trigger(e) (Ending.FinalRoom)     -> the final room's countdown-10 / countdown-5 / disobey / obey
+    // The final room (3-4) shows its lines at the top of the screen (NarratorBox.Layout.FinalInstruction).
     // A room without a script (no `narrator:` header, or no section for it) has no narrator at all.
     public sealed class NarratorDirector : MonoBehaviour
     {
@@ -77,6 +79,12 @@ namespace Echoes.Narrator
         public void BeginRoom(LoadedRoom loadedRoom, LoopManager loop, PlayerController playerController)
         {
             EndRoom(true);
+            if (box != null)
+            {
+                bool finalRoom = loadedRoom != null && loadedRoom.Definition != null && loadedRoom.Definition.IsFinalRoom;
+                box.SetLayout(finalRoom ? NarratorBox.Layout.FinalInstruction : NarratorBox.Layout.Box);
+                box.Glitch = false;
+            }
             var script = loadedRoom != null ? scripts.Get(loadedRoom.Definition?.NarratorId) : null;
             if (script == null) return;
 
@@ -154,6 +162,10 @@ namespace Echoes.Narrator
             if (room != null) room.Trigger(NarratorEvent.RoomCompleted, true);
             else queue.ClearAll();
         }
+
+        // Speaks a room event's lines (once per visit), e.g. the final room's events. False if the room has no
+        // script or the event already fired.
+        public bool Trigger(NarratorEvent e, bool interrupt = false) => room != null && room.Trigger(e, interrupt);
 
         void OnDestroy() => EndRoom(false);
 
