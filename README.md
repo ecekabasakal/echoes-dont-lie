@@ -33,7 +33,22 @@ A short 2D puzzle-platformer for a university game design course. Every attempt 
 - From the terminal (macOS): `tools/unity-test.sh EditMode` and `tools/unity-test.sh PlayMode`.
 
 ## Building
-Main target: WebGL (played in the browser, published on GitHub Pages). Backup: macOS. Build steps will be written with the first build.
+Main target: WebGL (played in the browser, published on GitHub Pages). Backup: macOS.
+- In the editor: **Tools → Echoes → Build → WebGL** (or **macOS**).
+- From the terminal (close the editor first; only one Unity process can open the project):
+  ```
+  <Unity> -batchmode -quit -projectPath . -executeMethod Echoes.EditorTools.BuildScript.BuildWebGL
+  <Unity> -batchmode -quit -projectPath . -executeMethod Echoes.EditorTools.BuildScript.BuildMacOS
+  ```
+  `<Unity>` is `/Applications/Unity/Hub/Editor/6000.6.9f1/Unity.app/Contents/MacOS/Unity` on macOS. Add `-echoesDev` for a development build.
+- Output (not in git): `Builds/WebGL`, `Builds/macOS/EchoesDontLie.app`. The release WebGL build is Gzip-compressed with the decompression fallback on, so it works on GitHub Pages.
+
+## Playing a local WebGL build
+Browsers won't run a WebGL build from `file://`. Serve the folder and open it:
+```
+python3 -m http.server 8000 --directory Builds/WebGL
+```
+Then open http://localhost:8000. Click the game once so it gets keyboard focus.
 
 ## Docs
 - Spec: [`docs/EchoesDontLie.md`](docs/EchoesDontLie.md) · Plan: [`docs/PLAN.md`](docs/PLAN.md)
