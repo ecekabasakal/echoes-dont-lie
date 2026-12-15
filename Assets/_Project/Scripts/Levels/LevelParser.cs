@@ -597,7 +597,8 @@ namespace Echoes.Levels
                     }
 
                     var parts = Components(list);
-                    bool single = e.Kind == Kind.Plate || e.Kind == Kind.Door || e.Kind == Kind.Platform;
+                    bool single = e.Kind == Kind.Plate || e.Kind == Kind.Door || e.Kind == Kind.Platform
+                        || e.Kind == Kind.CloseButton || e.Kind == Kind.ReportButton;
                     if (single && parts.Count > 1)
                     {
                         Error(CellPos(parts[1][0]),

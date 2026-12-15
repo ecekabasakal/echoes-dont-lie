@@ -38,6 +38,7 @@ namespace Echoes.World
         public BoxCollider2D Solid => solid;
         public BoxCollider2D TouchTrigger => touch;
         public bool PlayerTouchedThisLoop => playerTouched;
+        public LoopManager Loop => loop;
 
         public void Build(Vector2 size)
         {

@@ -532,6 +532,116 @@ namespace Echoes.Tests.Levels
             Assert.AreEqual(13, f.Pos.Line);
         }
 
+        static LevelParseResult ParseForged(string line) => Parse(Minimal(extraBlocks: "forged:\n" + line));
+
+        [Test]
+        public void Forged_MissingRequiredKey_IsError()
+        {
+            ExpectError(ParseForged("echo=2 action=step-off dx=-1"), "needs at=", 13, 1);
+            ExpectError(ParseForged("at=2 action=step-off dx=-1"), "needs echo=", 13, 1);
+            ExpectError(ParseForged("echo=2 at=2 dx=-1"), "needs action=", 13, 1);
+        }
+
+        [Test]
+        public void Forged_StepOffWithoutDx_IsError()
+        {
+            ExpectError(ParseForged("echo=2 at=1 action=step-off"), "action=step-off needs dx=", 13, 1);
+        }
+
+        [Test]
+        public void Forged_UnknownKey_IsError()
+        {
+            ExpectError(ParseForged("echo=2 at=1 action=step-off dx=1 when=3"), "unknown forged: key 'when'", 13, 34);
+        }
+
+        [Test]
+        public void Forged_UnknownAction_IsError()
+        {
+            ExpectError(ParseForged("echo=2 at=1 action=jump dx=1"), "unknown forged action 'jump'", 13, 20);
+        }
+
+        [Test]
+        public void Forged_BadNumbers_AreErrors()
+        {
+            ExpectError(ParseForged("echo=two at=1 action=step-off dx=1"), "echo must be a whole number", 13, 6);
+            ExpectError(ParseForged("echo=2 at=soon action=step-off dx=1"), "at must be a number of seconds", 13, 11);
+            ExpectError(ParseForged("echo=2 at=1 action=step-off dx=left"), "dx must be a number of tiles", 13, 32);
+        }
+
+        [Test]
+        public void Forged_KeyTwiceOrNotKeyValue_IsError()
+        {
+            ExpectError(ParseForged("echo=2 echo=3 at=1 action=step-off dx=1"), "property 'echo' is set twice", 13, 8);
+            ExpectError(ParseForged("echo=2 at=1 step-off dx=1"), "expected 'key=value' in the forged: block", 13, 13);
+        }
+
+        [Test]
+        public void Forged_ValidatorRules_AreErrors()
+        {
+            ExpectError(ParseForged("echo=5 at=1 action=step-off dx=1"), "can never exist: maxEchoes is 4", 13, 1);
+            ExpectError(ParseForged("echo=0 at=1 action=step-off dx=1"), "must be 1 or more", 13, 1);
+            ExpectError(ParseForged("echo=2 at=15 action=step-off dx=1"), "must be from 0 to less than the loop length", 13, 1);
+            ExpectError(ParseForged("echo=2 at=-1 action=step-off dx=1"), "must be from 0 to less than the loop length", 13, 1);
+            ExpectError(ParseForged("echo=2 at=1 action=step-off dx=0"), "non-zero dx", 13, 1);
+            ExpectError(ParseForged("echo=2 at=1 action=step-off dx=1\necho=2 at=3 action=step-off dx=-1"), "echo 2 is forged twice (first on line 13)", 14, 1);
+        }
+
+        [Test]
+        public void ForgedFixture_ParsesWithoutMessages()
+        {
+            var r = Parse(LevelFixtures.ForgedRoom);
+            Assert.IsTrue(r.Success, r.ToString());
+            Assert.IsEmpty(r.Messages, r.ToString());
+            var f = r.Definition.ForgedEchoes.Single();
+            Assert.AreEqual(2, f.EchoNumber);
+            Assert.AreEqual(-1f, f.Dx);
+        }
+
+        // ---------- crash dialog (3-1) ----------
+
+        [Test]
+        public void CrashFixture_MostlyDialog_ParsesWithoutMessages()
+        {
+            var r = Parse(LevelFixtures.CrashRoom);
+            Assert.IsTrue(r.Success, r.ToString());
+            Assert.IsEmpty(r.Messages, r.ToString());
+            var d = r.Definition;
+
+            Assert.AreEqual(2, d.Dialogs.Count);
+            var title = d.Dialogs.Single(x => x.Symbol == 'T');
+            Assert.AreEqual(15, title.Cells.Count);
+            Assert.IsTrue(title.Cells.All(c => c.y == 9 && c.x >= 4 && c.x <= 18));
+            Assert.AreEqual(15 + 8, d.Dialogs.Single(x => x.Symbol == 'F').Cells.Count);
+            Assert.AreEqual(24, d.Tiles.Count(t => t == TileType.Wall), "only the floor is wall");
+            Assert.AreEqual(TileType.Empty, d.GetTile(4, 9), "dialog cells are not wall tiles");
+
+            Assert.AreEqual(2, d.DialogButtons.Count);
+            var close = d.DialogButtons.Single(b => b.IsClose);
+            Assert.AreEqual('C', close.Symbol);
+            Assert.AreEqual(new RectInt(15, 5, 3, 1), close.Rect);
+            var report = d.DialogButtons.Single(b => !b.IsClose);
+            Assert.AreEqual(new RectInt(10, 5, 4, 1), report.Rect);
+        }
+
+        [Test]
+        public void DialogKinds_TakeNoProperties()
+        {
+            ExpectError(Parse(Minimal(row4: "C....", extraLegend: "C close-button lethal=true")), "'close-button' takes no properties", 12, 16);
+        }
+
+        [Test]
+        public void CloseButton_InTwoPlaces_IsError()
+        {
+            ExpectError(Parse(Minimal(row4: "C...C", extraLegend: "C close-button")), "close-button 'C' appears in 2 separate places", 4, 5);
+        }
+
+        [Test]
+        public void Dialog_AnyShape_IsAccepted()
+        {
+            var d = ExpectSuccess(Minimal(row4: "TT.T.", extraLegend: "T dialog"));
+            Assert.AreEqual(3, d.Dialogs.Single().Cells.Count);
+        }
+
         [Test]
         public void Messages_IncludeSourceRoomIdLineAndColumn()
         {

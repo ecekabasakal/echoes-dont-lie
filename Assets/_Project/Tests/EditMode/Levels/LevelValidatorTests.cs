@@ -85,5 +85,57 @@ namespace Echoes.Tests.Levels
             d.DisplayedLoopSeconds = 0f;
             Assert.IsTrue(HasError(d, "displayedLoop must be greater than 0"));
         }
+
+        static ForgedEchoEntry Forged(int echo, float at, float dx, ForgedAction action = ForgedAction.StepOff) =>
+            new ForgedEchoEntry { EchoNumber = echo, AtSeconds = at, Dx = dx, Action = action };
+
+        [Test]
+        public void ValidForgedEcho_HasNoMessages()
+        {
+            var d = ValidRoom();
+            d.ForgedEchoes.Add(Forged(2, 6.5f, -1f));
+            Assert.IsEmpty(LevelValidator.Validate(d, "code"));
+        }
+
+        [Test]
+        public void ForgedEcho_Rules()
+        {
+            var d = ValidRoom(); // loop 15, maxEchoes 4
+            d.ForgedEchoes.Add(Forged(1, 1f, 1f, ForgedAction.Unset));
+            Assert.IsTrue(HasError(d, "has no action"));
+
+            d = ValidRoom();
+            d.ForgedEchoes.Add(Forged(5, 1f, 1f));
+            Assert.IsTrue(HasError(d, "can never exist"));
+
+            d = ValidRoom();
+            d.ForgedEchoes.Add(Forged(0, 1f, 1f));
+            Assert.IsTrue(HasError(d, "must be 1 or more"));
+
+            d = ValidRoom();
+            d.ForgedEchoes.Add(Forged(1, 15f, 1f));
+            Assert.IsTrue(HasError(d, "less than the loop length"));
+
+            d = ValidRoom();
+            d.ForgedEchoes.Add(Forged(1, 1f, 0f));
+            Assert.IsTrue(HasError(d, "non-zero dx"));
+
+            d = ValidRoom();
+            d.ForgedEchoes.Add(Forged(3, 1f, 1f));
+            d.ForgedEchoes.Add(Forged(3, 2f, -1f));
+            Assert.IsTrue(HasError(d, "forged twice"));
+        }
+
+        [Test]
+        public void DialogPartsAndButtons_AreValid()
+        {
+            var d = ValidRoom();
+            var dialog = new DialogDefinition { Symbol = 'T' };
+            dialog.Cells.Add(new Vector2Int(1, 2));
+            dialog.Cells.Add(new Vector2Int(2, 2));
+            d.Dialogs.Add(dialog);
+            d.DialogButtons.Add(new DialogButtonDefinition { Symbol = 'C', Rect = new RectInt(3, 2, 1, 1), IsClose = true });
+            Assert.IsEmpty(LevelValidator.Validate(d, "code"));
+        }
     }
 }

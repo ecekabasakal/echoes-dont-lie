@@ -212,6 +212,70 @@ namespace Echoes.Tests.Levels
         }
 
         [Test]
+        public void CrashRoom_MostlyDialog_BuildsSolidPartsAndButtons()
+        {
+            var def = ParseText(LevelFixtures.CrashRoom);
+            var room = LevelLoader.Build(def, root.transform, loop);
+
+            // T: 1 rect; F: bottom row + two sides = 3 rects; REPORT: 1 block.
+            Assert.AreEqual(5, room.DialogBlocks.Count);
+            Assert.AreEqual(1, room.DialogBlocks.Count(b => b.Part == DialogPart.ReportButton));
+            foreach (var b in room.DialogBlocks)
+            {
+                Assert.AreEqual(Echoes.Core.Layers.World, b.gameObject.layer, b.name);
+                Assert.IsFalse(b.Collider.isTrigger, b.name + " is solid");
+            }
+            var titleBar = room.DialogBlocks.Single(b => b.name == "Dialog T");
+            Assert.AreEqual(new Vector2(11.5f, 9.5f), (Vector2)titleBar.transform.localPosition);
+            Assert.AreEqual(new Vector2(15f, 1f), titleBar.Size);
+
+            Assert.AreEqual(1, room.CloseButtons.Count);
+            var close = room.CloseButtons[0];
+            Assert.AreEqual(new Vector2(16.5f, 5.5f), (Vector2)close.transform.localPosition);
+            Assert.IsFalse(close.Solid.isTrigger);
+            Assert.IsTrue(close.TouchTrigger.isTrigger);
+            Assert.AreSame(loop, close.Loop);
+            Assert.AreEqual(1, room.Resettables.Count, "the close button resets each loop");
+            Assert.IsFalse(loop.Register(close), "registered with the loop");
+
+            Assert.AreEqual(24, room.WallColliders.Sum(c => Mathf.RoundToInt(c.size.x * c.size.y)), "dialog cells are not walls");
+            Assert.IsNull(room.ForgedEchoes);
+
+            room.Unload();
+            Assert.IsNull(close.Loop, "unbound on unload");
+        }
+
+        [Test]
+        public void ForgedRoom_CreatesModifierBoundToTheSpawner()
+        {
+            var spawner = new GameObject("Echoes").AddComponent<Echoes.Recording.EchoSpawner>();
+            spawner.transform.SetParent(root.transform);
+            loop.EchoSpawner = spawner;
+
+            var room = LevelLoader.Build(ParseText(LevelFixtures.ForgedRoom), root.transform, loop);
+            Assert.IsNotNull(room.ForgedEchoes);
+            Assert.IsTrue(room.ForgedEchoes.IsBound);
+            var deviation = room.ForgedEchoes.Deviations.Single();
+            Assert.AreEqual(2, deviation.EchoNumber);
+            Assert.AreEqual(325, deviation.StartStep, "6.5 s at 50 Hz");
+            Assert.AreEqual(-1f, deviation.OffsetX);
+            Assert.AreSame(deviation, spawner.ForgeryFor(2));
+            Assert.IsNull(spawner.ForgeryFor(1));
+
+            room.Unload();
+            Assert.IsNull(spawner.ForgeryFor(2), "unload removes the forgery");
+        }
+
+        [Test]
+        public void ForgedRoom_WithoutLoop_StillBuilds()
+        {
+            var room = LevelLoader.Build(ParseText(LevelFixtures.ForgedRoom), root.transform, null);
+            Assert.IsNotNull(room.ForgedEchoes);
+            Assert.IsFalse(room.ForgedEchoes.IsBound);
+            room.Unload();
+        }
+
+        [Test]
         public void MergeRects_CoversEverySetCellOnce()
         {
             var rng = new System.Random(1234);
