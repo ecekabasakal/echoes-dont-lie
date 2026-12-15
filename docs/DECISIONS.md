@@ -80,3 +80,19 @@ Format: date, decision, who decided, short reason. Newest at the bottom.
 - **Level format choices** for later rooms: new legend kinds for the crash dialog's solid parts and the CLOSE GAME button.
 - **Placeholder looks** (until the style pass): open door = sparse dots; pressed plate = half height; plate pressed by any overlap with the bottom quarter of its tile; spikes = one triangle per tile (flipped on ceilings); striped floor = diagonal stripes; real and fake exits share one doorway frame.
 
+
+## 2026-12-15 — Answers from Ece (re-confirmed, new session)
+
+| # | Topic | Decision | By |
+|---|---|---|---|
+| Q10c | Deadline | Re-stated as "[2026-12-21 / exact date]", which is still a template, so the **exact date stays open**. Planning for **2026-12-21**. No live presentation: the instructor plays alone on their own computer (OS unknown). | Ece |
+| Q4 | Builds | Confirmed: main target WebGL on GitHub Pages (publish only after Ece's OK); backup macOS; no Windows; build #1 is WebGL. | Ece |
+| Q21 | Red floor | **Style E has no red.** 2-1's lie is about the striped floor. The other red-floor mentions in the spec (Sections 3, 4.4, 4.6, 6.3 example) now say striped floor. | Ece |
+| — | Concept labels | Confirmed: "SPIKES: TRUE" and similar are annotations, not in-game text. | Ece |
+| — | Title screen | Confirmed: no OPTIONS (NEW TEST / CONTINUE [NO MEMORY FOUND] / QUIT). | Ece |
+| Q22 (part) | Teaching | The first rooms must teach on screen: **Move, Jump, R = end loop, hold C = clear echoes**. The README gets a short "How to play". (The exact hint wording is still open.) | Ece |
+
+## 2026-12-15 — Claude's own choices
+
+- **`red-floor` hazard visual** stays in the parser (harmless, covered by tests), but no room uses it and no room may (Style E).
+- **Control teaching in build #1** (no change needed): room hints 1-1 Move/Jump, 1-2 plate + R, 1-3 echo's head; plus the always-visible HUD line "R END LOOP · HOLD C CLEAR ECHOES · ESC PAUSE". Wording is placeholder (Q22).
