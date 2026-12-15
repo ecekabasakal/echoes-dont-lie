@@ -23,3 +23,8 @@ See `docs/QUESTIONS.md`: Q10c (exact date), Q20 (branch pushes), Q22 (hint wordi
 ### 21:50 — agents started (max two at once)
 - `gameplay-engineer` on `feat/memory-lies`: finish forged echo (3-2) + crash dialog kinds (3-1). The echo rule for CLOSE GAME stays a switch (Q23).
 - `level-designer` on `feat/rooms-ch2`: rooms 2-1 and 2-3. 2-1 is built without the concept's upper EXIT (blocked part: Q24).
+
+### 21:55 — forged echo + crash dialog written (not yet run in Unity)
+- `gameplay-engineer` finished `feat/memory-lies` (commit `94a5b2f`). It compiled the runtime and EditMode tests outside Unity against the Unity DLLs: 75 parser/validator tests and 4 forged-echo logic tests pass there. Unity run pending.
+- `forged:` syntax: `echo=2 at=6.5 action=step-off dx=-1`. Dialog kinds: `dialog`, `report-button`, `close-button` (player touch ends the loop like a death; echo touch only raises an event until Q23 is answered).
+- `qa-tester` started: rebuild build #1 (dev + release) with the hint fix, then compile and test `feat/memory-lies`.
