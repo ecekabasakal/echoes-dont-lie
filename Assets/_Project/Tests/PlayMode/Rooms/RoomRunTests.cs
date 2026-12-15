@@ -72,7 +72,7 @@ namespace Echoes.Tests
 
         [UnityTest]
         public IEnumerator FullLoopWithNoInput_ResetsAndCreatesAnEcho(
-            [Values("1-1", "1-2", "1-3", "1-4")] string id)
+            [Values("1-1", "1-2", "1-3", "1-4", "2-1", "2-3")] string id)
         {
             yield return StartGame(id);
             var def = game.CurrentDefinition;
