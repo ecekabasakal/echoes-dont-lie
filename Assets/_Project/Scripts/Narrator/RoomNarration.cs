@@ -1,0 +1,83 @@
+using System;
+
+namespace Echoes.Narrator
+{
+    // One visit to one room (pure C#): queues the room's lines, speaks each reactive event at most once, and
+    // catches the room's lies when an echo touches their subject. Created on room load, dropped on unload
+    // (restarting the room is a new visit). The Unity side (NarratorDirector, LieProbe) feeds it events.
+    public sealed class RoomNarration
+    {
+        readonly NarratorQueue queue;
+        readonly LieLedger ledger;
+        readonly bool[] fired = new bool[NarratorEvents.Count];
+
+        public RoomNarration(RoomScript script, NarratorQueue queue, LieLedger ledger)
+        {
+            Script = script ?? throw new ArgumentNullException(nameof(script));
+            this.queue = queue ?? throw new ArgumentNullException(nameof(queue));
+            this.ledger = ledger ?? new LieLedger();
+        }
+
+        public RoomScript Script { get; }
+        public LieLedger Ledger => ledger;
+
+        // (lie, index among the room's lies) when a lie of this room is caught for the first time.
+        public event Action<NarratorLine, int> LieCaught;
+
+        public bool HasFired(NarratorEvent e) => fired[(int)e];
+
+        // Queues the room's lines (after whatever is still on screen) and marks its lies as told.
+        public void Begin()
+        {
+            var lines = Script.Lines;
+            for (int i = 0; i < lines.Count; i++) queue.Enqueue(lines[i]);
+            if (!Script.CountsLies) return;
+            for (int i = 0; i < Script.Lies.Count; i++) ledger.MarkTold(Script.LieKey(i));
+        }
+
+        // The first time `e` happens in this visit its lines are queued (or, with interrupt, replace whatever
+        // is on screen). Returns true if this call was the first time.
+        public bool Trigger(NarratorEvent e, bool interrupt = false)
+        {
+            if (fired[(int)e]) return false;
+            fired[(int)e] = true;
+            var lines = Script.Reactive(e);
+            for (int i = 0; i < lines.Count; i++)
+            {
+                if (i == 0 && interrupt) queue.Interrupt(lines[i]);
+                else queue.Enqueue(lines[i]);
+            }
+            if (interrupt && lines.Count == 0) queue.ClearAll();
+            return true;
+        }
+
+        // True while the room has a counted lie about `subject` that is not caught yet (so callers can skip
+        // physics queries once everything is caught).
+        public bool HasUncaughtLie(string subject)
+        {
+            if (!Script.CountsLies) return false;
+            var lies = Script.Lies;
+            for (int i = 0; i < lies.Count; i++)
+                if (lies[i].Subject == subject && !ledger.IsCaught(Script.LieKey(i))) return true;
+            return false;
+        }
+
+        // A live echo touched `subject`: catches every uncaught counted lie about it. Returns how many.
+        public int EchoTouched(string subject)
+        {
+            if (!Script.CountsLies) return 0;
+            int count = 0;
+            var lies = Script.Lies;
+            for (int i = 0; i < lies.Count; i++)
+            {
+                if (lies[i].Subject != subject || !ledger.MarkCaught(Script.LieKey(i))) continue;
+                count++;
+                LieCaught?.Invoke(lies[i], i);
+            }
+            if (count > 0) Trigger(NarratorEvent.LieCaught);
+            return count;
+        }
+
+        public ClaimSays SaysAbout(string subject) => Script.SaysAbout(subject);
+    }
+}
