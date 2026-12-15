@@ -120,7 +120,7 @@ on fake-exit-echo: Your echo left.
                 if (!e.IsFake) exit = e;
             game.Player.ResetTo(exit.transform.position);
             yield return WaitUntil(() => game.IsEndOfDemo, "the end-of-demo screen");
-            Assert.AreEqual("You caught 1 of 1 lies.", game.EndScreen.NoteText);
+            Assert.AreEqual("You caught 1 of 1 lie.", game.EndScreen.NoteText);
             Assert.IsTrue(game.EndScreen.NoteVisible);
         }
 

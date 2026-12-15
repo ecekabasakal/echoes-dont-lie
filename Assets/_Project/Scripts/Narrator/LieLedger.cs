@@ -52,7 +52,7 @@ namespace Echoes.Narrator
         public string Summary => SummaryText(CaughtCount, ToldCount);
 
         public static string SummaryText(int caughtCount, int toldCount) =>
-            "You caught " + caughtCount + " of " + toldCount + " lies.";
+            "You caught " + caughtCount + " of " + toldCount + (toldCount == 1 ? " lie." : " lies.");
 
         // "<told keys joined by |>\n<caught keys joined by |>"
         public string Serialize()

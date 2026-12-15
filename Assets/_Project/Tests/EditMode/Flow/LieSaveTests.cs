@@ -61,7 +61,7 @@ namespace Echoes.Tests.Flow
             var ledger = new LieLedger();
             Assert.IsNull(GameManager.LiesSummary(ledger));
             ledger.MarkTold("A#0");
-            Assert.AreEqual("You caught 0 of 1 lies.", GameManager.LiesSummary(ledger));
+            Assert.AreEqual("You caught 0 of 1 lie.", GameManager.LiesSummary(ledger));
             ledger.MarkCaught("A#0");
             ledger.MarkTold("B#0");
             Assert.AreEqual("You caught 1 of 2 lies.", GameManager.LiesSummary(ledger));
