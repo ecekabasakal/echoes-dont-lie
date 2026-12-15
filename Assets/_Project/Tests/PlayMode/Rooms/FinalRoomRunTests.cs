@@ -237,6 +237,8 @@ X exit
             game.LoadRoom(1);
             var final = game.Final;
             Assert.IsNotNull(final);
+            // Moves only count once the detector has armed (its reference position is taken then).
+            yield return WaitUntil(() => final.Choice.Armed, "the move detector to arm");
             game.Player.ResetTo(game.Player.Position + new Vector2(1f, 0f)); // disobey: glitch on
             yield return WaitUntil(() => final.Choice.Current == FinalChoice.State.Disobeyed, "the move");
 
