@@ -71,6 +71,7 @@ namespace Echoes.Core
         public FinalRoom Final { get; private set; }
         public bool IsEnding => Final != null && Final.EndingStarted;
         public Camera GameCamera => gameCamera != null ? gameCamera : Camera.main;
+        public DevRoomJump DevJump { get; private set; } // null in release builds
 
         public void SetCatalog(RoomCatalog roomCatalog, Camera cam)
         {
@@ -190,6 +191,7 @@ namespace Echoes.Core
             Narrator = NarratorDirector.Create(transform);
 
             gameObject.AddComponent<Echoes.Audio.GameSfx>().Bind(Player, Loop, Narrator); // sound effects
+            DevJump = DevRoomJump.Attach(this); // editor and development builds only
         }
 
         // Narrator data and the saved lie bookkeeping, once (before the first room).

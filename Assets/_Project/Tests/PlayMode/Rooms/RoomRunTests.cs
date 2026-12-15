@@ -185,6 +185,28 @@ namespace Echoes.Tests
             Assert.AreEqual("1-4", save.CurrentRoomId, "the save keeps the last room after the demo ends");
         }
 
+        [UnityTest]
+        public IEnumerator DevRoomJump_LoadsTheNextAndPreviousRoom_InTheEditor()
+        {
+            yield return StartGame("1-2", "1-4");
+            Assert.IsNotNull(game.DevJump, "the dev room jump exists in the editor");
+            int told = game.Ledger.ToldCount;
+
+            Assert.IsTrue(game.DevJump.Jump(1)); // PageDown
+            Assert.AreEqual(1, game.RoomIndex);
+            Assert.AreEqual("1-4", game.CurrentDefinition.Id);
+            Assert.AreEqual(1, game.Loop.LoopNumber, "loaded fresh");
+            int toldIn14 = game.Ledger.ToldCount;
+            Assert.IsFalse(game.DevJump.Jump(1), "no room after the last one");
+
+            Assert.IsTrue(game.DevJump.Jump(-1)); // PageUp
+            Assert.AreEqual("1-2", game.CurrentDefinition.Id);
+            Assert.IsTrue(game.DevJump.Jump(1));
+            Assert.AreEqual(toldIn14, game.Ledger.ToldCount, "re-entering a room does not count its lies twice");
+            Assert.GreaterOrEqual(toldIn14, told);
+            yield return null;
+        }
+
         IEnumerator EnterExit()
         {
             Exit exit = null;

@@ -123,6 +123,16 @@ X exit
             Assert.IsTrue(game.Final.PlayerIsFaint, "the player becomes a faint echo");
             Assert.IsFalse(game.Player.InputEnabled);
             Assert.Greater(game.Final.FillTotal, 300);
+            // Batching: one sorting order per material, so same-material figures draw consecutively.
+            var orderOf = new Dictionary<Material, int>();
+            foreach (var figure in game.Final.FillFigures)
+            {
+                var r = figure.GetComponent<SpriteRenderer>();
+                if (orderOf.TryGetValue(r.sharedMaterial, out int order)) Assert.AreEqual(order, r.sortingOrder);
+                else orderOf[r.sharedMaterial] = r.sortingOrder;
+            }
+            Assert.AreEqual(4, orderOf.Count, "four echo looks");
+            Assert.AreEqual(4, new HashSet<int>(orderOf.Values).Count, "one order per material");
 
             yield return WaitUntil(() => game.Final.View.EndingTextVisible, "the ending text");
             Assert.AreEqual(game.Final.FillTotal, game.Final.FillVisible, "the screen is full");
@@ -218,6 +228,26 @@ X exit
             Assert.AreEqual(FinalChoice.State.Countdown, game.Final.Choice.Current);
             yield return null;
             Assert.IsTrue(first == null, "and is destroyed");
+        }
+
+        [UnityTest]
+        public IEnumerator DevRoomJump_FromTheFinalRoom_LoadsThePreviousRoom()
+        {
+            yield return StartGame(new List<RoomSource> { new RoomSource("fr", ShortRoom), FileSource("3-4") });
+            game.LoadRoom(1);
+            var final = game.Final;
+            Assert.IsNotNull(final);
+            game.Player.ResetTo(game.Player.Position + new Vector2(1f, 0f)); // disobey: glitch on
+            yield return WaitUntil(() => final.Choice.Current == FinalChoice.State.Disobeyed, "the move");
+
+            Assert.IsTrue(game.DevJump.Jump(-1)); // PageUp
+            Assert.AreEqual(0, game.RoomIndex);
+            Assert.IsNull(game.Final, "the final room is gone");
+            Assert.IsTrue(game.Loop.IsRunning);
+            Assert.IsTrue(game.Hud.gameObject.activeSelf);
+            Assert.AreEqual(NarratorBox.Layout.Box, game.Narrator.Box.CurrentLayout);
+            Assert.IsFalse(game.Narrator.Box.Glitch);
+            yield return null;
         }
     }
 }
