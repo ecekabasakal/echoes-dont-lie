@@ -13,6 +13,7 @@ namespace Echoes.Recording
         [SerializeField] float headHeight = 0.1f;
 
         readonly List<Echo> pool = new List<Echo>(8);
+        readonly List<ForgedDeviation> forgeries = new List<ForgedDeviation>(2);
         int activeCount;
 
         public int ActiveCount => activeCount;
@@ -36,6 +37,22 @@ namespace Echoes.Recording
             while (pool.Count < count) pool.Add(CreateEcho(pool.Count));
         }
 
+        // The room's forged echoes (ForgedEchoModifier). Applied to the echoes at the next Sync; null or
+        // empty = none. Echo number n is the active echo at index n - 1 (recordings are oldest first).
+        public void SetForgeries(IReadOnlyList<ForgedDeviation> deviations)
+        {
+            forgeries.Clear();
+            if (deviations != null)
+                for (int i = 0; i < deviations.Count; i++) forgeries.Add(deviations[i]);
+        }
+
+        public ForgedDeviation ForgeryFor(int echoNumber)
+        {
+            for (int i = 0; i < forgeries.Count; i++)
+                if (forgeries[i].EchoNumber == echoNumber) return forgeries[i];
+            return null;
+        }
+
         // Binds one active Echo per recording and puts all of them back at frame 0.
         public void Sync(IReadOnlyList<EchoRecording> recordings, int currentLoop)
         {
@@ -49,6 +66,7 @@ namespace Echoes.Recording
                     var recording = recordings[i];
                     if (!echo.gameObject.activeSelf) echo.gameObject.SetActive(true);
                     echo.Bind(recording, Mathf.Max(0, currentLoop - recording.RecordedInLoop - 1));
+                    echo.SetForgery(ForgeryFor(i + 1));
                     echo.ResetToLoopStart();
                 }
                 else

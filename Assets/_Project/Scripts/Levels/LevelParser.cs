@@ -19,7 +19,7 @@ namespace Echoes.Levels
 
         public static LevelParseResult Parse(string text, string sourceName) => new Parser(text, sourceName).Run();
 
-        enum Kind { Wall, Spawn, Exit, FakeExit, Plate, Door, Hazard, Platform, CrackedWall }
+        enum Kind { Wall, Spawn, Exit, FakeExit, Plate, Door, Hazard, Platform, CrackedWall, Dialog, CloseButton, ReportButton }
 
         static readonly Dictionary<string, Kind> Kinds = new Dictionary<string, Kind>
         {
@@ -32,9 +32,14 @@ namespace Echoes.Levels
             { "hazard", Kind.Hazard },
             { "platform", Kind.Platform },
             { "cracked-wall", Kind.CrackedWall },
+            { "dialog", Kind.Dialog },
+            { "close-button", Kind.CloseButton },
+            { "report-button", Kind.ReportButton },
         };
 
-        const string KindList = "wall, spawn, exit, fake-exit, plate, door, hazard, platform, cracked-wall";
+        const string KindList = "wall, spawn, exit, fake-exit, plate, door, hazard, platform, cracked-wall, dialog, close-button, report-button";
+
+        public static readonly string[] ForgedKeys = { "echo", "at", "action", "dx" };
 
         static readonly Dictionary<string, HazardVisual> Visuals = new Dictionary<string, HazardVisual>
         {
@@ -469,6 +474,7 @@ namespace Echoes.Levels
             void ParseForgedLine(int i, string raw)
             {
                 var entry = new ForgedEchoEntry { Pos = At(i, FirstNonSpace(raw) + 1) };
+                bool ok = true;
                 foreach (var tok in Tokenize(raw))
                 {
                     int eq = tok.Text.IndexOf('=');
@@ -478,14 +484,54 @@ namespace Echoes.Levels
                         return;
                     }
                     string key = tok.Text.Substring(0, eq);
+                    string value = tok.Text.Substring(eq + 1);
+                    var pos = At(i, tok.Column);
+                    var valuePos = At(i, tok.Column + eq + 1);
+                    if (Array.IndexOf(ForgedKeys, key) < 0)
+                    {
+                        Error(pos, $"unknown forged: key '{key}'. Valid: {string.Join(", ", ForgedKeys)}");
+                        ok = false;
+                        continue;
+                    }
                     if (entry.Values.ContainsKey(key))
                     {
-                        Error(At(i, tok.Column), $"property '{key}' is set twice");
-                        return;
+                        Error(pos, $"property '{key}' is set twice");
+                        ok = false;
+                        continue;
                     }
-                    entry.Values[key] = tok.Text.Substring(eq + 1);
+                    entry.Values[key] = value;
+                    switch (key)
+                    {
+                        case "echo":
+                            if (TryParseInt(value, out int n)) entry.EchoNumber = n;
+                            else { Error(valuePos, $"echo must be a whole number (1 = the first echo made in the room), got '{value}'"); ok = false; }
+                            break;
+                        case "at":
+                            if (TryParseFloat(value, out float at)) entry.AtSeconds = at;
+                            else { Error(valuePos, $"at must be a number of seconds into the loop, got '{value}'"); ok = false; }
+                            break;
+                        case "dx":
+                            if (TryParseFloat(value, out float dx)) entry.Dx = dx;
+                            else { Error(valuePos, $"dx must be a number of tiles (negative = left), got '{value}'"); ok = false; }
+                            break;
+                        case "action":
+                            if (value == "step-off") entry.Action = ForgedAction.StepOff;
+                            else { Error(valuePos, $"unknown forged action '{value}'. Valid: step-off"); ok = false; }
+                            break;
+                    }
                 }
-                def.ForgedEchoes.Add(entry);
+                foreach (var required in new[] { "echo", "at", "action" })
+                    if (!entry.Values.ContainsKey(required))
+                    {
+                        Error(entry.Pos, $"forged: line needs {required}= (e.g. 'echo=2 action=step-off dx=-1 at=6')");
+                        ok = false;
+                    }
+                if (entry.Action == ForgedAction.StepOff && !entry.Values.ContainsKey("dx"))
+                {
+                    Error(entry.Pos, "action=step-off needs dx= (tiles sideways, negative = left)");
+                    ok = false;
+                }
+                if (ok) def.ForgedEchoes.Add(entry);
             }
 
             // ---------- build ----------
@@ -534,6 +580,14 @@ namespace Echoes.Levels
                     if (e.Kind == Kind.Wall) continue;
                     var list = cells[e.Symbol];
 
+                    if (e.Kind == Kind.Dialog)
+                    {
+                        var dlg = new DialogDefinition { Symbol = e.Symbol, LegendPos = e.Pos };
+                        dlg.Cells.AddRange(list);
+                        def.Dialogs.Add(dlg);
+                        continue;
+                    }
+
                     if (e.Kind == Kind.Hazard)
                     {
                         var hz = new HazardDefinition { Symbol = e.Symbol, Visual = e.Visual, Lethality = e.Lethality, LegendPos = e.Pos };
@@ -562,6 +616,8 @@ namespace Echoes.Levels
                             case Kind.FakeExit: def.Exits.Add(new ExitDefinition { Symbol = e.Symbol, Rect = rect, Pos = pos, IsFake = true }); break;
                             case Kind.Plate: def.Plates.Add(new PlateDefinition { Symbol = e.Symbol, Rect = rect, Pos = pos }); break;
                             case Kind.Door: def.Doors.Add(new DoorDefinition { Symbol = e.Symbol, Rect = rect, Pos = pos }); break;
+                            case Kind.CloseButton: def.DialogButtons.Add(new DialogButtonDefinition { Symbol = e.Symbol, Rect = rect, Pos = pos, IsClose = true }); break;
+                            case Kind.ReportButton: def.DialogButtons.Add(new DialogButtonDefinition { Symbol = e.Symbol, Rect = rect, Pos = pos }); break;
                             case Kind.CrackedWall: def.CrackedWalls.Add(new CrackedWallDefinition { Symbol = e.Symbol, Rect = rect, Pos = pos }); break;
                             case Kind.Platform:
                                 def.MovingPlatforms.Add(new MovingPlatformDefinition

@@ -518,16 +518,18 @@ namespace Echoes.Tests.Levels
         }
 
         [Test]
-        public void ForgedBlock_IsParsedAsRawEntries_WithWarning()
+        public void ForgedBlock_IsParsedIntoTypedEntries()
         {
-            var r = Parse(Minimal(extraBlocks: "forged:\necho=2 at=6.5 action=step-off"));
+            var r = Parse(Minimal(extraBlocks: "forged:\necho=2 at=6.5 action=step-off dx=-1"));
             Assert.IsTrue(r.Success, r.ToString());
+            Assert.IsEmpty(r.Warnings);
             var f = r.Definition.ForgedEchoes.Single();
             Assert.AreEqual("2", f.Values["echo"]);
-            Assert.AreEqual("6.5", f.Values["at"]);
-            Assert.AreEqual("step-off", f.Values["action"]);
+            Assert.AreEqual(2, f.EchoNumber);
+            Assert.AreEqual(6.5f, f.AtSeconds);
+            Assert.AreEqual(ForgedAction.StepOff, f.Action);
+            Assert.AreEqual(-1f, f.Dx);
             Assert.AreEqual(13, f.Pos.Line);
-            Assert.IsTrue(r.Warnings.Any(m => m.Text.Contains("not applied yet")));
         }
 
         [Test]
