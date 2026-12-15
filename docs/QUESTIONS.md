@@ -18,6 +18,11 @@ Questions waiting for Ece's answer. Once answered, each one moves to `DECISIONS.
   3. Loop-limit line: (a) when the last allowed echo is created (current, recommended: warns before the wasted loop); (b) when a loop ends and no echo can be made.
   4. Restart room replays the room's intro lines. OK? (recommended: yes)
 - **Q25 addendum — 1-4 catch rule (draft Q-a) now has a real mismatch:** with "any plate" an echo alone on the decoy plate b catches the lie and the narrator says "Hm. It opened." while the door stays shut. Options: (a) caught only when the door is open while only one plate is held (recommended: matches the line and the lesson); (b) caught on the linked plate only; (c) keep "any plate" and change the line.
+- **Q28 Style details** (from the style hookup, branch `feat/style-hookup`; current state first):
+  1. Character figure: spec 7.5 wants a square head over a body (about 24×24 + 32×42 px), but the collider is 1 tile (32×40 px). (a) keep the plain block (current); (b) a small head + body drawn inside the collider (24×12 head, 4 px gap, 32×24 body; recommended: reads as a figure, no gameplay change); (c) a taller sprite than the collider (looks like the concept, but the visual no longer matches what collides).
+  2. Crash dialog frame: the concept has a 4 px border, but the frame cells are a full tile thick. (a) solid white tiles, so you can see where to stand (current, recommended); (b) thin border like the concept.
+  3. Open door: (a) a faint 25% copy of the closed door (current, recommended: you can still see where the door is); (b) the old sparse dots.
+  4. Readability to check in the playtest: an echo from 2 loops ago uses the same 4 px checker as the wall fill (as in the concept), so next to a wall it may look like wall.
 
 ## Open, not blocking yet
 

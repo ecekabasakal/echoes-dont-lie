@@ -80,3 +80,4 @@ See `docs/QUESTIONS.md`: Q10c (exact date), Q20 (branch pushes), Q22 (hint wordi
 
 ### 00:40 — style hookup written (not yet run in Unity)
 - `visual-engineer` finished `feat/style-hookup` (`2a1e02f`): background cycle in title and game; dither looks on walls, doors, platforms, hazards and echoes (by age); one flickering lamp per room; title and HUD laid out as in the concept (including "MEMORIES n/m" with echo slots); "EXIT" signs (real and fake identical, tested); crash dialog title bar and button labels. Fonts are set in one place for the later swap. Compiled outside Unity only. It will be merged into `m2/integration` after the running QA pass.
+- Style questions → Q28 (character figure, dialog frame thickness, open-door look, echo-vs-wall readability). Dither technique logged in DECISIONS.
