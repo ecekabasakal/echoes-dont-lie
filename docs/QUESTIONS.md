@@ -12,6 +12,12 @@ Questions waiting for Ece's answer. Once answered, each one moves to `DECISIONS.
 - **Q24 2-1 upper EXIT** (blocks room 2-1's final layout). The concept's 2-1 shows an EXIT on an upper ledge. Proposal: an unreachable fake exit as set dressing, not a claim and not counted. Options: (a) unreachable set dressing (recommended); (b) reachable fake exit, like 2-3 (it would repeat 2-3's lie); (c) remove it.
 - **Q25 Narrator script v2** (branch `docs/narrator-draft`) needs your approval, plus its questions Q-a (1-4 caught rule), Q-c (title-screen lie uncounted), Q-d (3-1 extra claim "Do not touch the error."), Q-e (3-2 subject timing). Lines go in as draft until approved.
 - **Q26 QUIT on the title screen in the browser.** The title has QUIT in the desktop (macOS) build, but the WebGL build hides it, because a browser page cannot close itself (`Application.Quit` does nothing there). Options: (a) hide it in WebGL (current, recommended: no dead button); (b) show it in WebGL and have it go back to a "you can close this tab" screen.
+- **Q27 Narrator behaviour details** (current behaviour first; none blocks build #2):
+  1. Narrator box when silent: (a) hidden (current, recommended: less clutter); (b) always shown, empty, like the concept screen.
+  2. "Room completed" line: (a) keeps typing over the start of the next room (current, recommended); (b) the next room waits until it finishes; (c) drop these lines.
+  3. Loop-limit line: (a) when the last allowed echo is created (current, recommended: warns before the wasted loop); (b) when a loop ends and no echo can be made.
+  4. Restart room replays the room's intro lines. OK? (recommended: yes)
+- **Q25 addendum — 1-4 catch rule (draft Q-a) now has a real mismatch:** with "any plate" an echo alone on the decoy plate b catches the lie and the narrator says "Hm. It opened." while the door stays shut. Options: (a) caught only when the door is open while only one plate is held (recommended: matches the line and the lesson); (b) caught on the linked plate only; (c) keep "any plate" and change the line.
 
 ## Open, not blocking yet
 
