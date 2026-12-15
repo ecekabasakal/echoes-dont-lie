@@ -99,8 +99,24 @@ namespace Echoes.Levels
                     Warn(mp.LegendPos, $"platform '{mp.Symbol}' never moves (move=0,0)");
             }
 
-            if (def.ForgedEchoes.Count > 0)
-                Warn(def.ForgedEchoes[0].Pos, "forged: block is parsed but not applied yet (ForgedEchoModifier, M2)");
+            // Forged echoes (memory lie, ForgedEchoModifier)
+            var forgedNumbers = new Dictionary<int, SourcePos>();
+            foreach (var f in def.ForgedEchoes)
+            {
+                if (f.Action == ForgedAction.Unset)
+                    Error(f.Pos, "forged echo has no action (action=step-off)");
+                if (f.EchoNumber < 1)
+                    Error(f.Pos, $"forged echo= must be 1 or more (1 = the first echo made in the room), got {f.EchoNumber}");
+                else if (f.EchoNumber > def.MaxEchoes)
+                    Error(f.Pos, $"forged echo={f.EchoNumber} can never exist: maxEchoes is {def.MaxEchoes}");
+                else if (forgedNumbers.TryGetValue(f.EchoNumber, out var first))
+                    Error(f.Pos, $"echo {f.EchoNumber} is forged twice (first on line {first.Line})");
+                else forgedNumbers[f.EchoNumber] = f.Pos;
+                if (!(f.AtSeconds >= 0f) || !(f.AtSeconds < def.LoopSeconds))
+                    Error(f.Pos, $"forged at={f.AtSeconds} must be from 0 to less than the loop length ({def.LoopSeconds} s)");
+                if (f.Action == ForgedAction.StepOff && (f.Dx == 0f || float.IsNaN(f.Dx) || float.IsInfinity(f.Dx)))
+                    Error(f.Pos, "forged step-off needs a non-zero dx= (tiles sideways, negative = left)");
+            }
 
             foreach (var m in messages) m.RoomId = def.Id;
             return messages;
