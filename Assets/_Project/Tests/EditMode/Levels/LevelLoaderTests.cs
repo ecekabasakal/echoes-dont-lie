@@ -267,6 +267,23 @@ namespace Echoes.Tests.Levels
         }
 
         [Test]
+        public void ForgedRoom_InvalidLines_AreSkippedWithOneError_NeverThrow()
+        {
+            var def = ParseText(LevelFixtures.ForgedRoom);
+            // Lines the validator would reject; the loader must cope anyway.
+            def.ForgedEchoes.Add(new ForgedEchoEntry { EchoNumber = 0, AtSeconds = 1f, Action = ForgedAction.StepOff, Dx = 1f });
+            def.ForgedEchoes.Add(new ForgedEchoEntry { EchoNumber = 3, AtSeconds = -2f, Action = ForgedAction.StepOff, Dx = 1f });
+            def.ForgedEchoes.Add(new ForgedEchoEntry { EchoNumber = 3, AtSeconds = 1f, Action = ForgedAction.StepOff, Dx = 0f });
+            def.ForgedEchoes.Add(new ForgedEchoEntry { EchoNumber = 3, AtSeconds = 1f, Action = ForgedAction.Unset, Dx = 1f });
+
+            UnityEngine.TestTools.LogAssert.Expect(LogType.Error, new System.Text.RegularExpressions.Regex("skipped 4 invalid forged"));
+            LoadedRoom room = null;
+            Assert.DoesNotThrow(() => room = LevelLoader.Build(def, root.transform, loop));
+            Assert.AreEqual(1, room.ForgedEchoes.Deviations.Count, "the valid line is kept");
+            Assert.AreEqual(2, room.ForgedEchoes.Deviations[0].EchoNumber);
+        }
+
+        [Test]
         public void ForgedRoom_WithoutLoop_StillBuilds()
         {
             var room = LevelLoader.Build(ParseText(LevelFixtures.ForgedRoom), root.transform, null);

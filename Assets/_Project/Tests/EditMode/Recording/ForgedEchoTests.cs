@@ -117,8 +117,9 @@ namespace Echoes.Tests
                 for (int step = 0; step < steps; step++)
                 {
                     echo.ReplayStep(step);
-                    var frame = recording[EchoRecording.ReplayIndex(step, recording.Count)];
-                    var expected = frame.Position + new Vector2(deviation.OffsetAt(step), 0f);
+                    echo.AdvanceGlitchFrame(); // one rendered frame per fixed step
+                    int index = EchoRecording.ReplayIndex(step, recording.Count);
+                    var expected = recording[index].Position + new Vector2(deviation.OffsetAt(index - 1), 0f);
                     if (run == 0)
                     {
                         Assert.AreEqual(expected, echo.TargetPosition, $"step {step}");
@@ -157,9 +158,89 @@ namespace Echoes.Tests
             Assert.IsTrue(echo.TellGlitchVisible);
             Assert.AreEqual(ForgedDeviation.GlitchShift, visual.localPosition.x, 1e-6f);
             Assert.AreEqual(headLocal, (Vector2)head.localPosition, "the head (and body) never jitter");
+            echo.AdvanceGlitchFrame(); // rendered
             echo.ReplayStep(51);
+            echo.AdvanceGlitchFrame();
             Assert.IsFalse(echo.TellGlitchVisible);
             Assert.AreEqual(0f, visual.localPosition.x, 1e-6f);
+        }
+
+        Echo MakeForgedEcho(int frames, int startStep, float dx)
+        {
+            var echo = MakeEcho();
+            echo.Bind(MakeRecording(frames), 0);
+            echo.SetForgery(new ForgedDeviation(1, startStep, dx, Hz));
+            echo.ResetToLoopStart();
+            return echo;
+        }
+
+        [Test]
+        public void Glitch_StaysForAtLeastOneRenderedFrame_BelowFiftyFps()
+        {
+            var echo = MakeForgedEcho(400, 300, 1f);
+            for (int step = 0; step < 50; step++) { echo.ReplayStep(step); echo.AdvanceGlitchFrame(); }
+            Assert.IsFalse(echo.TellGlitchVisible);
+
+            // A slow frame: three fixed steps (50..52) run before it renders.
+            echo.ReplayStep(50);
+            echo.ReplayStep(51);
+            echo.ReplayStep(52);
+            Assert.IsTrue(echo.TellGlitchVisible, "not cleared by later steps of the same frame");
+            echo.AdvanceGlitchFrame();
+            Assert.IsTrue(echo.TellGlitchVisible, "this frame renders the glitch");
+
+            echo.ReplayStep(53);
+            echo.AdvanceGlitchFrame();
+            Assert.IsFalse(echo.TellGlitchVisible, "cleared on the next frame");
+        }
+
+        [Test]
+        public void Glitch_StaysForAFullFixedStep_AtHighFrameRates()
+        {
+            var echo = MakeForgedEcho(400, 300, 1f);
+            for (int step = 0; step <= 50; step++) echo.ReplayStep(step);
+            for (int frame = 0; frame < 3; frame++)
+            {
+                echo.AdvanceGlitchFrame(); // frames with no fixed step in between
+                Assert.IsTrue(echo.TellGlitchVisible, $"frame {frame}");
+            }
+            echo.ReplayStep(51);
+            echo.AdvanceGlitchFrame();
+            Assert.IsFalse(echo.TellGlitchVisible);
+        }
+
+        [Test]
+        public void FrozenEcho_StaysFrozen_MidWalk()
+        {
+            // 205 frames: the last target is frame 204, reached at step 203, three steps into the walk.
+            var echo = MakeForgedEcho(205, 200, -1f);
+            var recording = echo.Recording;
+            var deviation = echo.Forgery;
+            Vector2 frozenAt = recording[204].Position + new Vector2(deviation.OffsetAt(203), 0f);
+            Assert.AreNotEqual(0f, deviation.OffsetAt(203));
+            Assert.AreNotEqual(deviation.OffsetX, deviation.OffsetAt(203), "stopped mid-walk");
+
+            for (int step = 0; step < 600; step++)
+            {
+                echo.ReplayStep(step);
+                if (step >= 203) Assert.AreEqual(frozenAt, echo.TargetPosition, $"step {step}");
+            }
+        }
+
+        [Test]
+        public void FrozenEcho_RecordingEndsBeforeTheStepOff_NeverDeviates()
+        {
+            var echo = MakeForgedEcho(150, 200, -1f);
+            for (int step = 0; step < 600; step++) echo.ReplayStep(step);
+            Assert.AreEqual(echo.Recording[149].Position, echo.TargetPosition);
+        }
+
+        [Test]
+        public void FrozenEcho_AfterTheStepOff_KeepsItsFullOffset()
+        {
+            var echo = MakeForgedEcho(300, 200, 2f);
+            for (int step = 0; step < 600; step++) echo.ReplayStep(step);
+            Assert.AreEqual(echo.Recording[299].Position + new Vector2(2f, 0f), echo.TargetPosition);
         }
 
         [Test]
@@ -196,7 +277,11 @@ namespace Echoes.Tests
 
             Assert.That(() =>
             {
-                for (int step = 1; step < 400; step++) echo.ReplayStep(step);
+                for (int step = 1; step < 400; step++)
+                {
+                    echo.ReplayStep(step);
+                    echo.AdvanceGlitchFrame();
+                }
                 echo.ResetToLoopStart();
             }, UnityEngine.TestTools.Constraints.Is.Not.AllocatingGCMemory());
         }
@@ -348,6 +433,15 @@ namespace Echoes.Tests
             for (int step = 0; step < 10; step++) rig.Step(step);
             rig.Forged.Kill();
             for (int step = 10; step < 100; step++) rig.Step(step);
+            Assert.AreEqual(0, rig.SteppedOff);
+        }
+
+        [Test]
+        public void Modifier_FrozenBeforeTheStartStep_DoesNotStepOff()
+        {
+            var rig = MakeRig(450); // recordings have 400 frames
+            rig.OnPlate.Add(rig.Body(rig.Forged));
+            for (int step = 0; step < 600; step++) rig.Step(step);
             Assert.AreEqual(0, rig.SteppedOff);
         }
 

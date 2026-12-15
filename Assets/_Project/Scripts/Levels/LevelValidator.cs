@@ -116,6 +116,20 @@ namespace Echoes.Levels
                     Error(f.Pos, $"forged at={f.AtSeconds} must be from 0 to less than the loop length ({def.LoopSeconds} s)");
                 if (f.Action == ForgedAction.StepOff && (f.Dx == 0f || float.IsNaN(f.Dx) || float.IsInfinity(f.Dx)))
                     Error(f.Pos, "forged step-off needs a non-zero dx= (tiles sideways, negative = left)");
+                // The echo's path is unknown here, so only the distance can be checked: a step-off of the room's
+                // width or more always leaves the room. Floor and walls along the way are the designer's job.
+                else if (f.Action == ForgedAction.StepOff && def.Width > 0 && Mathf.Abs(f.Dx) >= def.Width)
+                    Error(f.Pos, $"forged step-off dx={f.Dx} is not inside the {def.Width}-tile-wide room (|dx| must be less than the width)");
+            }
+
+            // Crash dialog: starting next to CLOSE GAME would reset the room at once.
+            foreach (var b in def.DialogButtons)
+            {
+                if (!b.IsClose) continue;
+                var near = new RectInt(b.Rect.xMin - 1, b.Rect.yMin - 1, b.Rect.width + 2, b.Rect.height + 2);
+                foreach (var s in def.Spawns)
+                    if (near.Overlaps(s.Rect))
+                        Error(s.Pos, $"spawn '{s.Symbol}' touches close-button '{b.Symbol}' (at {b.Pos}); the room would reset as soon as it starts");
             }
 
             foreach (var m in messages) m.RoomId = def.Id;

@@ -52,6 +52,10 @@ namespace Echoes.Tests
             Assert.AreEqual(Layers.Trigger, button.TouchTrigger.gameObject.layer);
             Assert.Greater(button.TouchTrigger.size.x, button.Solid.size.x);
             Assert.Greater(button.TouchTrigger.size.y, button.Solid.size.y, "standing on it touches it");
+
+            var touch = button.TouchTrigger;
+            Assert.AreEqual(0.5f + CloseButton.TouchMarginTop, touch.offset.y + touch.size.y * 0.5f, 1e-5f, "top edge");
+            Assert.AreEqual(-0.5f - CloseButton.TouchMargin, touch.offset.y - touch.size.y * 0.5f, 1e-5f, "bottom edge");
         }
 
         [Test]

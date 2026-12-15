@@ -53,8 +53,14 @@ namespace Echoes.Recording
         public ForgedDeviation Forgery { get; private set; }
         public bool IsForged => Forgery != null;
 
-        // True during a fixed step in which the forged echo's visual is shifted (the tell).
+        // True while the forged echo's visual is shifted (the tell). Switched on by a glitch step
+        // (ForgedDeviation.IsGlitchStep) and kept on until at least one frame has been rendered with it AND a
+        // later fixed step has run, so it is visible at any frame rate (below 50 fps several fixed steps can
+        // run before one render). The schedule is step-based; only how long it stays on screen depends on
+        // rendering. Visual only: the body never jitters.
         public bool TellGlitchVisible { get; private set; }
+        bool glitchRendered;
+        bool glitchStepPassed;
 
         public event Action<Echo> Died;
 
@@ -177,9 +183,18 @@ namespace Echoes.Recording
             bool facingRight = frame.FacingRight;
             if (Forgery != null)
             {
-                target.x += Forgery.OffsetAt(step);
-                if (Forgery.IsWalking(step)) facingRight = Forgery.FacingRightWhileWalking;
-                SetGlitch(ForgedDeviation.IsGlitchStep(step));
+                // The deviation follows the recording's clock: once the recording has ended the echo is frozen
+                // (Section 4.3), so the offset is the one of the last recorded step (FrameIndex - 1; -1 = none).
+                int deviationStep = FrameIndex - 1;
+                target.x += Forgery.OffsetAt(deviationStep);
+                if (Forgery.IsWalking(deviationStep)) facingRight = Forgery.FacingRightWhileWalking;
+                if (ForgedDeviation.IsGlitchStep(step))
+                {
+                    SetGlitch(true);
+                    glitchRendered = false;
+                    glitchStepPassed = false;
+                }
+                else if (TellGlitchVisible) glitchStepPassed = true;
             }
             TargetPosition = target;
             body.MovePosition(target);
@@ -209,6 +224,18 @@ namespace Echoes.Recording
             SetGlitch(false);
             dissolveLeft = DissolveSeconds;
             Died?.Invoke(this);
+        }
+
+        void LateUpdate() => AdvanceGlitchFrame();
+
+        // Once per rendered frame (LateUpdate, before rendering); public so EditMode tests can play frames.
+        // The first call after a glitch step lets that frame render the glitch; a later call clears it once
+        // a fixed step has also passed.
+        public void AdvanceGlitchFrame()
+        {
+            if (!TellGlitchVisible) return;
+            if (glitchRendered && glitchStepPassed) SetGlitch(false);
+            else glitchRendered = true;
         }
 
         // Placeholder dissolve (M1): flicker + shrink, then the marker. Visual only.

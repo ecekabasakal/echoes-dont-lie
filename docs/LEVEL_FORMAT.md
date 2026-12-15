@@ -107,9 +107,11 @@ forged:
 echo=2 at=6.5 action=step-off dx=-1
 ```
 
-**`step-off`:** from `at`, the echo walks `dx` tiles sideways at the player's walking speed (6 tiles/s, so 1 tile takes 9 steps), facing the way it walks, then keeps that offset for the rest of the loop (it still follows any later recorded movement, shifted by `dx`). Only x changes: the recorded height is kept, so put floor under the spot it walks to and no wall in the way (echo bodies are kinematic and would pass through it). It is applied whatever the echo is doing at that moment, including after its recording has ended (frozen echo). A dead echo does not deviate.
+**`step-off`:** from `at`, the echo walks `dx` tiles sideways at the player's walking speed (6 tiles/s, so 1 tile takes 9 steps), facing the way it walks, then keeps that offset for the rest of the loop (it still follows any later recorded movement, shifted by `dx`). It is applied whatever the echo is doing at that moment. The deviation runs on the recording's clock: an echo whose recording has ended is frozen (spec 4.3), so if the recording ends before `at` it never steps off, and if it ends during the walk it stops there. A dead echo does not deviate.
 
-**The tell** (spec 4.6, 7.3), always on for a forged echo, from loop start: its visual jumps 1/8 tile sideways for exactly one physics step every 2 s (at 1 s, 3 s, 5 s, ...; the body never jitters), and its dither pattern is offset by (1, 0) pixels.
+**Rule for level designers** (only partly checked by the validator, which cannot know the recorded path): only x changes and the recorded height is kept, and echo bodies are kinematic, so they pass through walls and float over gaps. Where the forged echo is expected to stand at `at` (normally its plate), the end position (`dx` tiles away) must have **floor at the same height**, and there must be **no wall in between**. The validator only checks that |`dx`| is less than the room width.
+
+**The tell** (spec 4.6, 7.3), always on for a forged echo, from loop start: every 2 s (at 1 s, 3 s, 5 s, ...; a fixed step schedule) its visual jumps 1/8 tile sideways, for one physics step but at least one rendered frame, so it stays visible below 50 fps (the body never jitters), and its dither pattern is offset by (1, 0) pixels.
 
 **Caught** (decision 2026-12-14): the lie counts as caught when, after the forged echo has stepped off the plate it was standing on at `at`, another live echo stands on that plate. `ForgedEchoModifier` raises `SteppedOff` and `LeftPlateCovered` for the narrator and the lie tracker.
 
@@ -130,6 +132,8 @@ R report-button
 C close-button
 ```
 
+The spawn must not touch the close button (not even diagonally): the room would reset at once (validator error).
+
 Touching CLOSE GAME: the player resets the room (loop ends with reason `Death`, no quit). An echo touching it only raises `CloseButton.EchoTouched`; whether it should reset the room too is open (QUESTIONS Q23) and is one switch in code, `CloseButton.EchoTouchResetsRoom` (default `false`).
 
 ## 7. Errors and warnings
@@ -147,7 +151,7 @@ Levels/2-1.txt [room 2-1] (4,1): error: unknown header key 'mxEchoes'. Valid key
 - Hazards: missing `visual=` or `lethal=`, unknown visual, `lethal` other than `true`/`false`.
 - Shapes: object not a filled rectangle; plate/door/platform/close-button/report-button symbol in more than one place.
 - `forged:` lines: not `key=value`, unknown key, key twice, missing `echo=`/`at=`/`action=`, bad number, unknown action, `step-off` without `dx=`.
-- Rules: not exactly one spawn; spawn larger than one tile; no real `exit`; `loop` ≤ 0; `displayedLoop` ≤ 0; `maxEchoes` < 0; door without links; link to something that isn't a plate; link line for a symbol that isn't a door; mixed `&`/`|`; platform `period` ≤ 0; platform start or end (start + `move`) outside the grid; forged `echo` < 1, above `maxEchoes` or forged twice; forged `at` outside 0 ≤ `at` < `loop`; forged `dx` = 0.
+- Rules: not exactly one spawn; spawn larger than one tile; no real `exit`; `loop` ≤ 0; `displayedLoop` ≤ 0; `maxEchoes` < 0; door without links; link to something that isn't a plate; link line for a symbol that isn't a door; mixed `&`/`|`; platform `period` ≤ 0; platform start or end (start + `move`) outside the grid; forged `echo` < 1, above `maxEchoes` or forged twice; forged `at` outside 0 ≤ `at` < `loop`; forged `dx` = 0 or \|`dx`\| ≥ room width; spawn touching (next to, also diagonally, or on) a `close-button`.
 
 **Warnings** (the room loads):
 - Legend symbol not used in the grid; plate not linked to any door; platform with `move=0,0`; `loop` above 120 s; `maxEchoes` above 16.

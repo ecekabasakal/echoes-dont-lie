@@ -127,6 +127,37 @@ namespace Echoes.Tests.Levels
         }
 
         [Test]
+        public void ForgedStepOff_WiderThanTheRoom_IsError()
+        {
+            var d = ValidRoom(); // 5 wide
+            d.ForgedEchoes.Add(Forged(1, 1f, -5f));
+            Assert.IsTrue(HasError(d, "is not inside the 5-tile-wide room"));
+
+            d = ValidRoom();
+            d.ForgedEchoes.Add(Forged(1, 1f, 4.5f));
+            Assert.IsEmpty(LevelValidator.Validate(d, "code"));
+        }
+
+        [Test]
+        public void SpawnTouchingTheCloseButton_IsError(
+            [Values(1, 0)] int dx, [Values(1, 0, -1)] int dy)
+        {
+            var d = ValidRoom(); // spawn at (0, 1)
+            if (dx == 0 && dy == 0) dx = 1;
+            d.DialogButtons.Add(new DialogButtonDefinition { Symbol = 'C', Rect = new RectInt(dx, 1 + dy, 1, 1), IsClose = true });
+            Assert.IsTrue(HasError(d, "touches close-button 'C'"), $"button at {dx},{1 + dy}");
+        }
+
+        [Test]
+        public void SpawnTwoTilesFromTheCloseButton_IsValid_AndReportButtonNeverCounts()
+        {
+            var d = ValidRoom();
+            d.DialogButtons.Add(new DialogButtonDefinition { Symbol = 'C', Rect = new RectInt(2, 1, 2, 1), IsClose = true });
+            d.DialogButtons.Add(new DialogButtonDefinition { Symbol = 'R', Rect = new RectInt(1, 1, 1, 1) });
+            Assert.IsEmpty(LevelValidator.Validate(d, "code"));
+        }
+
+        [Test]
         public void DialogPartsAndButtons_AreValid()
         {
             var d = ValidRoom();

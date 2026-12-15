@@ -9,7 +9,8 @@ namespace Echoes.World
 {
     // The fake crash dialog's CLOSE GAME button (room 3-1, legend kind 'close-button'). Solid like a wall
     // (layer World) and pressed by touching it (decision 2026-12-14: no mouse): a trigger slightly larger
-    // than the block (TouchMargin on every side) catches standing on it or walking into it.
+    // than the block (TouchMargin at the sides and bottom, TouchMarginTop on top) catches walking into it
+    // and, while TouchMarginTop > 0, standing on it.
     //
     // Player touches it: PlayerTouched, then the loop ends like a death (LoopEndReason.Death), so a recording
     // longer than the minimum still becomes an echo. Application.Quit is never called (Section 5, 3-1).
@@ -19,6 +20,11 @@ namespace Echoes.World
     public sealed class CloseButton : MonoBehaviour, IResettable
     {
         public const float TouchMargin = 0.05f;
+
+        // How far the touch area reaches above the button. > 0: standing on CLOSE GAME presses it (current
+        // behavior); 0 would make it a platform you can stand on and press only from the sides/below
+        // (open question to Ece, QA finding 4).
+        public const float TouchMarginTop = TouchMargin;
 
         // Open question to Ece: does an echo touching CLOSE GAME reset the room too? Default: no.
         public static bool EchoTouchResetsRoom = false;
@@ -52,7 +58,8 @@ namespace Echoes.World
             go.transform.SetParent(transform, false);
             touch = go.AddComponent<BoxCollider2D>();
             touch.isTrigger = true;
-            touch.size = size + new Vector2(2f * TouchMargin, 2f * TouchMargin);
+            touch.size = size + new Vector2(2f * TouchMargin, TouchMargin + TouchMarginTop);
+            touch.offset = new Vector2(0f, (TouchMarginTop - TouchMargin) * 0.5f);
 
             WorldSprites.AddTiledVisual(transform, WorldSprites.Solid, size, Layers.World);
         }

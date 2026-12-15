@@ -11,7 +11,8 @@ namespace Echoes.Recording
     //
     // The deviation and the tell themselves live in Echo.ReplayStep (EchoSpawner hands each echo its
     // ForgedDeviation at every loop start). This component only watches:
-    //  - SteppedOff(forged echo, plate it was standing on or null) at the deviation's start step, if alive.
+    //  - SteppedOff(forged echo, plate it was standing on or null) at the deviation's start step, if alive
+    //    and its recording has not ended before it.
     //  - LeftPlateCovered(forged echo, plate, other echo) the first step after that in which the forged echo
     //    is off the plate and another live echo stands on it (decision 2026-12-14: that is how this lie is
     //    caught). Nothing fires for a forged echo that was not on a plate at the start step.
@@ -99,7 +100,8 @@ namespace Echoes.Recording
 
                 if (steppedOff[d] == null)
                 {
-                    if (step != f.StartStep || echo.IsDead) continue;
+                    // On the recording's clock (Echo.ReplayStep): an echo frozen before the start step never steps off.
+                    if (echo.FrameIndex - 1 != f.StartStep || echo.IsDead) continue;
                     steppedOff[d] = echo;
                     leftPlate[d] = PlateUnder(echo);
                     SteppedOff?.Invoke(echo, leftPlate[d]);

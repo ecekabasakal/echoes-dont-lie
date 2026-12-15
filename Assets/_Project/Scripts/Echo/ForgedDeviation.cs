@@ -8,11 +8,15 @@ namespace Echoes.Recording
     // fixed step, so every replay of the forged echo is identical.
     //
     // step-off: from StartStep the echo walks OffsetX tiles sideways at walking speed, then keeps that
-    // offset for the rest of the loop (still following any later recorded movement, shifted). Only x
-    // changes: the recorded y is kept, so the level must have floor at the same height where it ends up.
+    // offset for the rest of the loop (still following any later recorded movement, shifted). The offset
+    // runs on the recording's clock (Echo.ReplayStep): an echo whose recording has ended is frozen, so it
+    // stops wherever its offset was at its last recorded step. Only x changes: the recorded y is kept, and
+    // echo bodies are kinematic (they pass through walls), so the level must have floor at the same height
+    // where it ends up and no wall in between (docs/LEVEL_FORMAT.md; the validator checks |dx| < width).
     //
-    // The tell (Section 4.6 / 7.3), also deterministic: a one-step sideways glitch of the visual every
-    // GlitchPeriodSteps, and the dither pattern shifted by DitherOffset.
+    // The tell (Section 4.6 / 7.3), also deterministic: a sideways glitch of the visual starting at every
+    // glitch step (every GlitchPeriodSteps; held on screen for at least one rendered frame by Echo), and the
+    // dither pattern shifted by DitherOffset.
     public sealed class ForgedDeviation
     {
         // Same as the player's default PlayerTuning.moveSpeed, so the step-off looks like a normal walk.
@@ -22,11 +26,16 @@ namespace Echoes.Recording
         public const int GlitchPeriodSteps = 100;
         public const int GlitchPhaseSteps = 50;
 
-        // Visual-only sideways jump during a glitch step, in tiles (5 px at 40 px per tile). The body (plates,
+        // Visual-only sideways jump during a glitch, in tiles (5 px at 40 px per tile). The body (plates,
         // head) never jitters.
         public const float GlitchShift = 0.125f;
 
         public static readonly Vector2Int DitherOffset = new Vector2Int(1, 0);
+
+        // True when the constructor would accept these values (LevelLoader skips invalid forged lines).
+        public static bool IsValid(int echoNumber, int startStep, float offsetX, float stepsPerSecond) =>
+            echoNumber >= 1 && startStep >= 0 && offsetX != 0f && !float.IsNaN(offsetX) && !float.IsInfinity(offsetX)
+            && stepsPerSecond > 0f;
 
         public ForgedDeviation(int echoNumber, int startStep, float offsetX, float stepsPerSecond)
         {

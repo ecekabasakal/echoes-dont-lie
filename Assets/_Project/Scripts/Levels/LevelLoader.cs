@@ -120,10 +120,23 @@ namespace Echoes.Levels
 
             if (def.ForgedEchoes.Count > 0)
             {
+                // Never throws on bad data: invalid lines (the validator reports them) are skipped with one error.
                 var deviations = new List<ForgedDeviation>(def.ForgedEchoes.Count);
+                int skipped = 0;
                 foreach (var f in def.ForgedEchoes)
-                    deviations.Add(new ForgedDeviation(f.EchoNumber,
-                        ForgedDeviation.StepForSeconds(f.AtSeconds, BuildInfo.PhysicsHz), f.Dx, BuildInfo.PhysicsHz));
+                {
+                    int startStep = f.AtSeconds >= 0f && !float.IsNaN(f.AtSeconds)
+                        ? ForgedDeviation.StepForSeconds(f.AtSeconds, BuildInfo.PhysicsHz) : -1;
+                    if (f.Action != ForgedAction.StepOff
+                        || !ForgedDeviation.IsValid(f.EchoNumber, startStep, f.Dx, BuildInfo.PhysicsHz))
+                    {
+                        skipped++;
+                        continue;
+                    }
+                    deviations.Add(new ForgedDeviation(f.EchoNumber, startStep, f.Dx, BuildInfo.PhysicsHz));
+                }
+                if (skipped > 0)
+                    Debug.LogError($"[Echoes] Room {def.Id}: skipped {skipped} invalid forged: line(s); validate the level file for details.");
                 var go = new GameObject("ForgedEchoes");
                 go.transform.SetParent(room.Root, false);
                 room.ForgedEchoes = go.AddComponent<ForgedEchoModifier>();
