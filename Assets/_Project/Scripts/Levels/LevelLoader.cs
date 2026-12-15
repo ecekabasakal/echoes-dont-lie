@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using Echoes.Core;
 using Echoes.Loop;
+using Echoes.Recording;
 using Echoes.World;
 using UnityEngine;
 
@@ -85,6 +86,62 @@ namespace Echoes.Levels
                 wall.Build(cw.Rect.size);
                 room.CrackedWalls.Add(wall);
                 room.AddResettable(wall);
+            }
+
+            // Crash dialog (room 3-1): solid parts merged into rects like walls, then the buttons.
+            foreach (var dlg in def.Dialogs)
+            {
+                var cells = new HashSet<Vector2Int>(dlg.Cells);
+                foreach (var rect in MergeRects(def.Width, def.Height, (x, y) => cells.Contains(new Vector2Int(x, y))))
+                {
+                    var block = Create<DialogBlock>(room, "Dialog " + dlg.Symbol, rect);
+                    block.Build(rect.size, DialogPart.Frame);
+                    room.DialogBlocks.Add(block);
+                }
+            }
+
+            foreach (var b in def.DialogButtons)
+            {
+                if (b.IsClose)
+                {
+                    var button = Create<CloseButton>(room, "CloseButton " + b.Symbol, b.Rect);
+                    button.Build(b.Rect.size);
+                    button.Bind(loop);
+                    room.CloseButtons.Add(button);
+                    room.AddResettable(button);
+                }
+                else
+                {
+                    var block = Create<DialogBlock>(room, "ReportButton " + b.Symbol, b.Rect);
+                    block.Build(b.Rect.size, DialogPart.ReportButton);
+                    room.DialogBlocks.Add(block);
+                }
+            }
+
+            if (def.ForgedEchoes.Count > 0)
+            {
+                // Never throws on bad data: invalid lines (the validator reports them) are skipped with one error.
+                var deviations = new List<ForgedDeviation>(def.ForgedEchoes.Count);
+                int skipped = 0;
+                foreach (var f in def.ForgedEchoes)
+                {
+                    int startStep = f.AtSeconds >= 0f && !float.IsNaN(f.AtSeconds)
+                        ? ForgedDeviation.StepForSeconds(f.AtSeconds, BuildInfo.PhysicsHz) : -1;
+                    if (f.Action != ForgedAction.StepOff
+                        || !ForgedDeviation.IsValid(f.EchoNumber, startStep, f.Dx, BuildInfo.PhysicsHz))
+                    {
+                        skipped++;
+                        continue;
+                    }
+                    deviations.Add(new ForgedDeviation(f.EchoNumber, startStep, f.Dx, BuildInfo.PhysicsHz));
+                }
+                if (skipped > 0)
+                    Debug.LogError($"[Echoes] Room {def.Id}: skipped {skipped} invalid forged: line(s); validate the level file for details.");
+                var go = new GameObject("ForgedEchoes");
+                go.transform.SetParent(room.Root, false);
+                room.ForgedEchoes = go.AddComponent<ForgedEchoModifier>();
+                room.ForgedEchoes.Bind(loop != null ? loop.Controller : null, loop != null ? loop.EchoSpawner : null,
+                    deviations, room.Plates);
             }
 
             return room;
@@ -172,6 +229,11 @@ namespace Echoes.Levels
         public readonly List<Hazard> Hazards = new List<Hazard>();
         public readonly List<MovingPlatform> Platforms = new List<MovingPlatform>();
         public readonly List<CrackedWall> CrackedWalls = new List<CrackedWall>();
+        public readonly List<DialogBlock> DialogBlocks = new List<DialogBlock>();
+        public readonly List<CloseButton> CloseButtons = new List<CloseButton>();
+
+        // Null when the room has no forged: block. Events for the narrator / lie tracker.
+        public ForgedEchoModifier ForgedEchoes { get; internal set; }
 
         public IReadOnlyList<IResettable> Resettables => resettables;
 
@@ -198,6 +260,9 @@ namespace Echoes.Levels
                 foreach (var r in resettables) loop.Unregister(r);
             foreach (var p in Platforms)
                 if (p != null) p.Unbind();
+            foreach (var b in CloseButtons)
+                if (b != null) b.Bind(null);
+            if (ForgedEchoes != null) ForgedEchoes.Unbind();
             resettables.Clear();
             loop = null;
 

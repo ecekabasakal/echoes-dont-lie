@@ -1,5 +1,6 @@
 using System;
 using Echoes.Core;
+using Echoes.Style;
 using UnityEngine;
 
 namespace Echoes.Recording
@@ -24,6 +25,7 @@ namespace Echoes.Recording
         SpriteRenderer marker;
         Transform head;
         Vector2 bodySize;
+        Vector2 visualOffset;
         Vector2 lastBodyPosition;
         float dissolveLeft;
 
@@ -44,6 +46,21 @@ namespace Echoes.Recording
         public Vector2 Velocity { get; private set; }
         public Vector2 BodySize => bodySize;
         public bool MarkerVisible => marker != null && marker.enabled;
+        public Rigidbody2D Body => body;
+        public SpriteRenderer Visual => visual;
+
+        // Set by EchoSpawner when this echo is the forged one (room data, ForgedEchoModifier); null otherwise.
+        public ForgedDeviation Forgery { get; private set; }
+        public bool IsForged => Forgery != null;
+
+        // True while the forged echo's visual is shifted (the tell). Switched on by a glitch step
+        // (ForgedDeviation.IsGlitchStep) and kept on until at least one frame has been rendered with it AND a
+        // later fixed step has run, so it is visible at any frame rate (below 50 fps several fixed steps can
+        // run before one render). The schedule is step-based; only how long it stays on screen depends on
+        // rendering. Visual only: the body never jitters.
+        public bool TellGlitchVisible { get; private set; }
+        bool glitchRendered;
+        bool glitchStepPassed;
 
         public event Action<Echo> Died;
 
@@ -93,6 +110,7 @@ namespace Echoes.Recording
             bodySize = size;
             bodyCollider.size = size;
             bodyCollider.offset = offset;
+            visualOffset = offset;
             visual.transform.localPosition = offset;
             if (!IsDead) visual.transform.localScale = new Vector3(size.x, size.y, 1f);
             head.localPosition = offset + new Vector2(0f, (size.y - headHeight) * 0.5f);
@@ -112,6 +130,20 @@ namespace Echoes.Recording
         {
             Recording = null;
             AgeInLoops = 0;
+            SetForgery(null);
+        }
+
+        // Makes this echo forged (or normal again with null). The stored recording is not touched; the
+        // deviation is applied in ReplayStep. The misaligned dither is a per-renderer property, harmless
+        // while the visual does not use the dither material yet.
+        public void SetForgery(ForgedDeviation deviation)
+        {
+            bool changed = (Forgery != null) != (deviation != null);
+            Forgery = deviation;
+            if (!IsBuilt) return;
+            if (changed)
+                DitherMaterials.SetPatternOffset(visual, deviation != null ? ForgedDeviation.DitherOffset : Vector2Int.zero);
+            if (deviation == null) SetGlitch(false);
         }
 
         // Back to frame 0, alive, at the start of every loop.
@@ -124,6 +156,7 @@ namespace Echoes.Recording
             headCollider.enabled = true;
             visual.enabled = true;
             visual.transform.localScale = new Vector3(bodySize.x, bodySize.y, 1f);
+            SetGlitch(false);
             marker.enabled = false;
             FrameIndex = 0;
             Velocity = Vector2.zero;
@@ -146,9 +179,33 @@ namespace Echoes.Recording
             lastBodyPosition = now;
             FrameIndex = EchoRecording.ReplayIndex(step, Recording.Count);
             var frame = Recording[FrameIndex];
-            TargetPosition = frame.Position;
-            body.MovePosition(frame.Position);
-            visual.flipX = !frame.FacingRight;
+            Vector2 target = frame.Position;
+            bool facingRight = frame.FacingRight;
+            if (Forgery != null)
+            {
+                // The deviation follows the recording's clock: once the recording has ended the echo is frozen
+                // (Section 4.3), so the offset is the one of the last recorded step (FrameIndex - 1; -1 = none).
+                int deviationStep = FrameIndex - 1;
+                target.x += Forgery.OffsetAt(deviationStep);
+                if (Forgery.IsWalking(deviationStep)) facingRight = Forgery.FacingRightWhileWalking;
+                if (ForgedDeviation.IsGlitchStep(step))
+                {
+                    SetGlitch(true);
+                    glitchRendered = false;
+                    glitchStepPassed = false;
+                }
+                else if (TellGlitchVisible) glitchStepPassed = true;
+            }
+            TargetPosition = target;
+            body.MovePosition(target);
+            visual.flipX = !facingRight;
+        }
+
+        void SetGlitch(bool on)
+        {
+            if (TellGlitchVisible == on) return;
+            TellGlitchVisible = on;
+            visual.transform.localPosition = visualOffset + (on ? new Vector2(ForgedDeviation.GlitchShift, 0f) : Vector2.zero);
         }
 
         // Lethal hazard or closed door: stop, dissolve, leave an "X" until the loop ends. The body stops
@@ -164,8 +221,21 @@ namespace Echoes.Recording
             body.MovePosition(body.position);
             bodyCollider.enabled = false;
             headCollider.enabled = false;
+            SetGlitch(false);
             dissolveLeft = DissolveSeconds;
             Died?.Invoke(this);
+        }
+
+        void LateUpdate() => AdvanceGlitchFrame();
+
+        // Once per rendered frame (LateUpdate, before rendering); public so EditMode tests can play frames.
+        // The first call after a glitch step lets that frame render the glitch; a later call clears it once
+        // a fixed step has also passed.
+        public void AdvanceGlitchFrame()
+        {
+            if (!TellGlitchVisible) return;
+            if (glitchRendered && glitchStepPassed) SetGlitch(false);
+            else glitchRendered = true;
         }
 
         // Placeholder dissolve (M1): flicker + shrink, then the marker. Visual only.

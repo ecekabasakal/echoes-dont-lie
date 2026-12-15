@@ -11,7 +11,7 @@ Reference for room files (`Assets/_Project/Data/Levels/*.txt`). Parser: `Echoes.
 ---
 <grid>            ASCII rows, all the same width
 ---
-<blocks>          legend: (required), links: (if there are doors), forged: (M2)
+<blocks>          legend: (required), links: (if there are doors), forged: (forged echoes, room 3-2)
 ```
 
 - Text is UTF-8; `\n` or `\r\n` line endings both work.
@@ -47,8 +47,9 @@ How symbols become objects:
 |---|---|
 | `wall` | Any shape; each cell is a solid tile. |
 | `spawn` | Each cell is one spawn. The room must have **exactly one**. |
+| `dialog` | Any shape; each cell is solid like a wall (crash dialog parts, room 3-1). Several `dialog` symbols are allowed. |
 | `exit`, `fake-exit`, `cracked-wall` | Each connected block of the symbol (4-neighbour) is one object and must be a filled rectangle. The same symbol may appear in several places (several objects). |
-| `plate`, `door`, `platform` | The symbol is the object's **name** (used by `links:`), so it must form **one** filled rectangle. Use another symbol for another plate/door/platform. |
+| `plate`, `door`, `platform`, `close-button`, `report-button` | The symbol is the object's **name** (used by `links:` for plates and doors), so it must form **one** filled rectangle. Use another symbol for another one. |
 | `hazard` | Any shape; all cells of the symbol share its visual and lethality. Hazards are not solid (trigger tiles). |
 
 ## 4. `legend:` block (required)
@@ -66,6 +67,9 @@ One entry per line: `<symbol> <kind> [key=value ...]` (no spaces around `=`, pro
 | `hazard` | `visual=red-floor\|spikes\|striped-floor` **and** `lethal=true\|false`, both required |
 | `platform` | `move=dx,dy` (whole tiles from its grid position to the other end point, y up) **and** `period=<seconds>` (one full start → end → start cycle; > 0). The cycle restarts at the start of every loop. |
 | `cracked-wall` | none — the final room's breakable/passable wall (M3) |
+| `dialog` | none — a solid part of the fake crash dialog (room 3-1): title bar, frame. Solid like a wall; drawn as dialog, not as wall. |
+| `close-button` | none — the dialog's CLOSE GAME button. Solid (a platform) and **pressed by touching it**: when the player touches it the loop ends like a death (a recording of at least 0.5 s still becomes an echo). It never quits the game. An echo touching it does not end the loop (see Section 6.1). |
+| `report-button` | none — the dialog's REPORT button. Solid, does nothing. |
 
 Visual and lethality are independent: `R hazard visual=red-floor lethal=false` and `^ hazard visual=spikes lethal=false` are both valid. Use two symbols if a room needs the same look with different lethality.
 
@@ -87,14 +91,50 @@ B = c | d
 C = e
 ```
 
-## 6. `forged:` block (reserved, M2)
+## 6. `forged:` block (forged echoes, room 3-2)
 
-For forged echoes (room 3-2). Each line is a list of `key=value` pairs, stored as raw entries in `LevelDefinition.ForgedEchoes`; the parser only checks the `key=value` shape. Which keys exist (e.g. which echo, when, what deviation) is decided with `ForgedEchoModifier` in M2. Until then a file with a `forged:` block parses with a warning ("not applied yet").
+A **forged echo** (memory lie, spec 4.6) replays the player's recording but deviates from it at a scripted moment. The stored recording is never changed; the deviation is added at replay time and is the same in every loop. One line per forged echo, `key=value` pairs in any order (no spaces around `=`):
+
+| Key | Required | Meaning |
+|---|---|---|
+| `echo` | yes | Which echo is forged: `1` = the first echo made in the room, `2` = the second, ... Counting starts again from 1 after the echoes are cleared (hold C). 1 to `maxEchoes`; each number at most once. |
+| `at` | yes | Seconds into the loop when the deviation starts (0 ≤ `at` < `loop`). Rounded to the nearest physics step (50 Hz). |
+| `action` | yes | What it does. Only `step-off` exists. |
+| `dx` | for `step-off` | Tiles sideways (signed, non-zero; negative = left). |
 
 ```
 forged:
-echo=2 at=6.5 action=step-off
+echo=2 at=6.5 action=step-off dx=-1
 ```
+
+**`step-off`:** from `at`, the echo walks `dx` tiles sideways at the player's walking speed (6 tiles/s, so 1 tile takes 9 steps), facing the way it walks, then keeps that offset for the rest of the loop (it still follows any later recorded movement, shifted by `dx`). It is applied whatever the echo is doing at that moment. The deviation runs on the recording's clock: an echo whose recording has ended is frozen (spec 4.3), so if the recording ends before `at` it never steps off, and if it ends during the walk it stops there. A dead echo does not deviate.
+
+**Rule for level designers** (only partly checked by the validator, which cannot know the recorded path): only x changes and the recorded height is kept, and echo bodies are kinematic, so they pass through walls and float over gaps. Where the forged echo is expected to stand at `at` (normally its plate), the end position (`dx` tiles away) must have **floor at the same height**, and there must be **no wall in between**. The validator only checks that |`dx`| is less than the room width.
+
+**The tell** (spec 4.6, 7.3), always on for a forged echo, from loop start: every 2 s (at 1 s, 3 s, 5 s, ...; a fixed step schedule) its visual jumps 1/8 tile sideways, for one physics step but at least one rendered frame, so it stays visible below 50 fps (the body never jitters), and its dither pattern is offset by (1, 0) pixels.
+
+**Caught** (decision 2026-12-14): the lie counts as caught when, after the forged echo has stepped off the plate it was standing on at `at`, another live echo stands on that plate. `ForgedEchoModifier` raises `SteppedOff` and `LeftPlateCovered` for the narrator and the lie tracker.
+
+### 6.1 Crash dialog (room 3-1)
+
+The dialog's solid parts use `dialog`, the buttons `close-button` and `report-button` (Section 4). Example (the dialog is 15 tiles wide, as in the concept: 600 px at 40 px per tile):
+
+```
+....TTTTTTTTTTTTTTT.....
+....F.............F.....
+....F.....RRRR.CCCF.....
+....FFFFFFFFFFFFFFF.....
+---
+legend:
+T dialog
+F dialog
+R report-button
+C close-button
+```
+
+The spawn must not touch the close button (not even diagonally): the room would reset at once (validator error).
+
+Touching CLOSE GAME: the player resets the room (loop ends with reason `Death`, no quit). An echo touching it only raises `CloseButton.EchoTouched`; whether it should reset the room too is open (QUESTIONS Q23) and is one switch in code, `CloseButton.EchoTouchResetsRoom` (default `false`).
 
 ## 7. Errors and warnings
 
@@ -109,11 +149,12 @@ Levels/2-1.txt [room 2-1] (4,1): error: unknown header key 'mxEchoes'. Valid key
 **Errors** (the room won't load):
 - Syntax: missing `---`, header line without `:`, unknown/duplicate/empty header key, required key missing (`id`, `title`), bad number (`loop`, `displayedLoop`, `maxEchoes`, `period`, `move`), empty grid, blank line or whitespace in the grid, uneven rows, symbol not in the legend, unknown block, block twice, legend symbol longer than one character / redefined / `.`, unknown kind, unknown or duplicate property, property on a kind that takes none.
 - Hazards: missing `visual=` or `lethal=`, unknown visual, `lethal` other than `true`/`false`.
-- Shapes: object not a filled rectangle; plate/door/platform symbol in more than one place.
-- Rules: not exactly one spawn; spawn larger than one tile; no real `exit`; `loop` ≤ 0; `displayedLoop` ≤ 0; `maxEchoes` < 0; door without links; link to something that isn't a plate; link line for a symbol that isn't a door; mixed `&`/`|`; platform `period` ≤ 0; platform start or end (start + `move`) outside the grid.
+- Shapes: object not a filled rectangle; plate/door/platform/close-button/report-button symbol in more than one place.
+- `forged:` lines: not `key=value`, unknown key, key twice, missing `echo=`/`at=`/`action=`, bad number, unknown action, `step-off` without `dx=`.
+- Rules: not exactly one spawn; spawn larger than one tile; no real `exit`; `loop` ≤ 0; `displayedLoop` ≤ 0; `maxEchoes` < 0; door without links; link to something that isn't a plate; link line for a symbol that isn't a door; mixed `&`/`|`; platform `period` ≤ 0; platform start or end (start + `move`) outside the grid; forged `echo` < 1, above `maxEchoes` or forged twice; forged `at` outside 0 ≤ `at` < `loop`; forged `dx` = 0 or \|`dx`\| ≥ room width; spawn touching (next to, also diagonally, or on) a `close-button`.
 
 **Warnings** (the room loads):
-- Legend symbol not used in the grid; plate not linked to any door; platform with `move=0,0`; `forged:` block present (not applied until M2); `loop` above 120 s; `maxEchoes` above 16.
+- Legend symbol not used in the grid; plate not linked to any door; platform with `move=0,0`; `loop` above 120 s; `maxEchoes` above 16.
 
 ## 8. Complete example
 
@@ -168,9 +209,7 @@ What it parses to (x, y from the bottom-left):
 
 These later-room needs are not in the format yet. They will be added as new optional keys, kinds or blocks, so existing files stay valid:
 - Room 2-4 "Well Done" (fake ROOM COMPLETE screen, then the room reloads with one change).
-- Room 3-1 "The Crash" (dialog title bar and buttons as platforms; CLOSE GAME resets the room).
 - Room 3-3 "Fading" (echoes older than 2 loops decay).
-- `forged:` keys (Section 6).
 
 ## 10. Room order
 

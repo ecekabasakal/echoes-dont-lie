@@ -81,11 +81,32 @@ namespace Echoes.Levels
         public Vector2Int End => Rect.position + Offset;
     }
 
-    // M2 placeholder: one line of the forged: block, kept as raw key=value pairs until ForgedEchoModifier exists.
+    // Crash dialog (room 3-1). 'dialog': solid parts of any shape (title bar, frame), like walls.
+    public sealed class DialogDefinition
+    {
+        public char Symbol;
+        public readonly List<Vector2Int> Cells = new List<Vector2Int>();
+        public SourcePos LegendPos;
+    }
+
+    // 'close-button' (solid, touching it ends the loop) or 'report-button' (solid, does nothing).
+    public sealed class DialogButtonDefinition : PlacedObject
+    {
+        public bool IsClose;
+    }
+
+    public enum ForgedAction { Unset, StepOff }
+
+    // One line of the forged: block (ForgedEchoModifier). Values keeps the raw key=value text.
     public sealed class ForgedEchoEntry
     {
         public readonly Dictionary<string, string> Values = new Dictionary<string, string>();
         public SourcePos Pos;
+
+        public int EchoNumber;      // echo=N: the Nth echo made in the room (1 = oldest), counted again after C
+        public float AtSeconds;     // at=seconds into the loop when the deviation starts
+        public ForgedAction Action; // action=step-off
+        public float Dx;            // dx=tiles sideways (signed, non-zero) for step-off
     }
 
     public sealed class LevelDefinition
@@ -113,6 +134,8 @@ namespace Echoes.Levels
         public readonly List<HazardDefinition> Hazards = new List<HazardDefinition>();
         public readonly List<MovingPlatformDefinition> MovingPlatforms = new List<MovingPlatformDefinition>();
         public readonly List<CrackedWallDefinition> CrackedWalls = new List<CrackedWallDefinition>();
+        public readonly List<DialogDefinition> Dialogs = new List<DialogDefinition>();
+        public readonly List<DialogButtonDefinition> DialogButtons = new List<DialogButtonDefinition>();
         public readonly List<ForgedEchoEntry> ForgedEchoes = new List<ForgedEchoEntry>();
 
         // Where each header key was written; missing keys use their default.
