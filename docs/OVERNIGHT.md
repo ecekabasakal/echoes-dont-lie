@@ -91,3 +91,8 @@ See `docs/QUESTIONS.md`: Q10c (exact date), Q20 (branch pushes), Q22 (hint wordi
 - `qa-tester` on styled `m2/integration`: compile 0 warnings; 8 rooms valid; **EditMode 483/483, PlayMode 26/26**; WebGL dev build OK. Review: no gameplay change from the style work; real and lying hazards and exits use identical visuals; no per-frame allocations; colour space is Gamma, so the background hex colours show exactly.
 - Checked in headless Chrome: the title screen matches the concept layout (tagline, title, subtitle, menu, echo-age figures, dithered floor); room 1-1 shows dithered walls, the lamp cone, the EXIT sign, the HUD and the narrator box; no console errors.
 - Small fix: the lamp head covered the 1-1 hint text, so the hint now sits just below it (`fix(ui)` on `m2/integration`). Will be checked in the next build.
+
+### 01:10 — final room and endings written; merged
+- `gameplay-engineer` finished `feat/ending` (`0dec19b`): 3-4 with the 15 s countdown and a conservative "moving" detector; obey (player becomes a faint echo, about 390 echoes fill the screen over 8 s, "You stayed. Someone else will use you.", credits, summary); disobey (glitched narrator, the wall opens, the camera follows into a white corridor off-camera to the right, "You chose.", credits, summary). The save is cleared at the summary. 3-4 adds nothing to the lie totals. The flow now goes 3-2 → 3-4 (no end-of-demo screen). Compiled outside Unity; 51 pure EditMode tests pass there.
+- Questions → Q29 (R/C in 3-4, pacing, concept labels, corridor look, 3-2's cut line, countdown start, "moving" definition, credits wording).
+- Merged into `m2/integration` (`f1cdc04`). `qa-tester` running the full Unity check and WebGL build.

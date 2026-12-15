@@ -23,6 +23,15 @@ Questions waiting for Ece's answer. Once answered, each one moves to `DECISIONS.
   2. Crash dialog frame: the concept has a 4 px border, but the frame cells are a full tile thick. (a) solid white tiles, so you can see where to stand (current, recommended); (b) thin border like the concept.
   3. Open door: (a) a faint 25% copy of the closed door (current, recommended: you can still see where the door is); (b) the old sparse dots.
   4. Readability to check in the playtest: an echo from 2 loops ago uses the same 4 px checker as the wall fill (as in the concept), so next to a wall it may look like wall.
+- **Q29 Final room and endings** (branch `feat/ending`, merged into `m2/integration`; current behaviour first):
+  1. R / C in 3-4: (a) do nothing and don't count as moving (current, recommended); (b) count as disobeying; (c) R restarts the countdown.
+  2. Ending pacing: (a) ending text 5 s and credits 6 s advance by themselves, the summary waits for BACK TO TITLE (current, recommended); (b) every screen waits for a key.
+  3. The concept's "EVERY VERSION OF YOU THAT WAITED" / "YOU" labels: (a) annotations, only the 4 waiting figures are shown (current, recommended); (b) show them in-game.
+  4. The "white corridor": (a) solid white floor and ceiling over the cycling background (current, recommended); (b) also fade the screen to white at its end.
+  5. 3-2's "room completed" line gets cut off when 3-4 loads: (a) cut (current); (b) start 3-4's countdown only after it finishes (recommended); (c) drop the line.
+  6. Countdown starts: (a) when the room loads, as in the concept (current, recommended); (b) after the instruction has finished typing.
+  7. "Moving" = left/right input above 0.2, a jump press, or the player shifted more than 0.05 tiles. The detector arms once keys are released (or after 0.5 s), so a key still held from 3-2 doesn't count. OK?
+  8. Credits wording (also README credits): now only "ECHOES DON'T LIE" / "A game by Ece Kabasakal" (+ font line once the fonts are in). What should the credits say?
 
 ## Open, not blocking yet
 
