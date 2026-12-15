@@ -56,3 +56,8 @@ See `docs/QUESTIONS.md`: Q10c (exact date), Q20 (branch pushes), Q22 (hint wordi
 
 ### 22:50 — rooms 3-1 and 3-2 started
 - `level-designer` on new branch `feat/rooms-ch3` (from `m2/integration`). 3-1 is designed so its solution works under every answer to Q23 (it never needs standing on CLOSE GAME or an echo touching it).
+
+### 23:05 — m2 + narrator green; build #2 preview
+- `qa-tester` on `m2/integration` with the narrator: compile 0 warnings, levels valid, **EditMode 422/422, PlayMode 21/21** (the room smoke test now reads `Data/RoomOrder.txt`, so new rooms are never skipped). Review: no allocations while typing, no double events or double-counted lies, the caught count is saved, the narrator box and controls line don't overlap, the fake exit matches the decision, no file IO in WebGL.
+- WebGL dev **preview of build #2** (rooms 1-1…2-3 with narrator): `.claude/worktrees/m2/Builds/WebGL`. Checked in headless Chrome: the narrator box types its lines as in the concept, no console errors. Not for the playtest yet (build #1 is).
+- Started `visual-engineer` on `feat/style-hookup` (from `m2/integration`): hook the existing dither/background/lamp into the game, concept layout for title/HUD, labels for the crash dialog and the EXIT signs. Built-in font until the font license check.
