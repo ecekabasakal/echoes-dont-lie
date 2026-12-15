@@ -35,3 +35,8 @@ See `docs/QUESTIONS.md`: Q10c (exact date), Q20 (branch pushes), Q22 (hint wordi
 - Concerns to playtest: 2-3's lift can only be boarded within about ±0.5 s of 4 s; both rooms rely on the full jump staying between about 2.05 and 3 tiles.
 - `feat/narrator` brought up to date by merges (m1/integration fast-forward + `feat/memory-lies`), then `gameplay-engineer` started on the narrator system, lie count and fake exit.
 - To check at the next Unity run / build #2: in 2-3, a player standing on an echo directly under the lift (x 5–7) touches the lift's underside at its low point. The intended solution avoids it (echo at x 8), but the game must not crush or push the body there.
+
+### 22:15 — build #1 rebuilt and re-checked
+- `qa-tester` on `m1/integration`: **EditMode 283/283, PlayMode 13/13**; WebGL dev build (`Builds/WebGL`, 114 MB) and release build (`Builds/WebGL-release`, 14 MB, gzip) both 0 errors / 0 warnings. The old builds were moved to the scratchpad, not deleted.
+- Re-checked in headless Chrome: the hint now reads "A/D OR ARROW KEYS MOVE · SPACE JUMP"; Esc opens PAUSED (RESUME / RESTART ROOM / QUIT); no console errors (one Unity deprecation warning about `JS_FileSystem_Sync`, harmless).
+- `feat/memory-lies` in Unity: compiles with 0 warnings, **EditMode 324/324, PlayMode 13/13**. Meta files committed (`0006230`). Unity's re-import also rewrote `Assets/UniversalRenderPipelineGlobalSettings.asset` in that worktree: left uncommitted on purpose.
