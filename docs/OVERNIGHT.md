@@ -64,3 +64,9 @@ See `docs/QUESTIONS.md`: Q10c (exact date), Q20 (branch pushes), Q22 (hint wordi
 
 ### 23:20 — usage limit hit, resumed
 - Both running agents (rooms 3-1/3-2, style hookup) stopped at the 5-hour usage limit at about 22:20 before writing any files. Resumed after the reset at 23:20.
+
+### 00:25 — rooms 3-1 and 3-2 written (not yet run in Unity)
+- `level-designer` on `feat/rooms-ch3` (`c774518`). Both rooms parse and validate with 0 errors (real parser/validator compiled with dotnet). Solvability worked out on paper.
+- 3-1 (min 1 echo): the dialog floats above the floor; the route goes up to the title bar; CLOSE GAME hangs over the obvious path, so a full jump under it resets the room. The solution never touches it, so it works under every Q23 answer. Under Q23 (b), a player who touches it would get an echo that resets the room every loop until they hold C.
+- 3-2 (min 2 echoes): plate `a` opens door `A` and a sideways 6-tile trapdoor in the upper floor, so the holder must leave the plate in time. The forgery makes echo 1 step off at 2.5 s; an honest echo 2 covers the plate (and catches the lie). Why the trapdoor: an echo that ends its recording on the plate freezes and never steps off, so a one-plate room would let the 1-2 habit dodge the forgery. To playtest: the sideways door has never been used before.
+- Narrator draft lines that never fire: 3-2 "first death" (no hazards in 3-2). Goes into the script review (Q25).
