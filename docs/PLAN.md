@@ -1,5 +1,11 @@
 # Plan — Echoes Don't Lie
 
+> **Status 2026-12-15 (paused by Ece).** Nothing is pushed since PR #1; all work is on local branches.
+> **Done:** M0; repo recreated without Claude attribution; M1 code (player, loop/echo, world objects, level format + loader, game flow, start/end screens, HUD, hold-C bar, build script) and style base (dither shader, background cycle, lamp) — merged on `m1/integration`, EditMode 283/283, PlayMode 13/13, 0 warnings. **WebGL build #1** (rooms 1-1…1-4, graybox) in `Builds/WebGL` (dev) and `Builds/WebGL-release` (14.5 MB, gzip). Narrator script draft v2 on `docs/narrator-draft` (not approved).
+> **In progress (unfinished, not compiled):** `feat/memory-lies` (WIP commit: forged echo 3-2, crash dialog 3-1). Not started yet: `feat/narrator` (narrator system, lie count, fake exit), `feat/rooms-ch2` (rooms 2-1, 2-3; decision so far: 2-1's upper EXIT is an unreachable fake exit as set dressing, to confirm with Ece).
+> **Next:** Ece playtests build #1 (`python3 -m http.server 8000 --directory Builds/WebGL`, open http://localhost:8000); resume the three branches above (max two agents at once because of usage limits); then rooms 3-1/3-2, style hookup, build #2.
+> **Open questions for Ece:** exact hand-in date; standing OK to push branches; red floor elsewhere in the spec; control-hint wording; 3-1 CLOSE GAME rule for echoes; title lie uncounted; 2-1 upper EXIT.
+
 Status: **7-day plan approved 2026-12-14.** Solo project (Ece). The spec is `docs/EchoesDontLie.md`; decisions in `docs/DECISIONS.md`.
 **Hand-in: 2026-12-21 (exact date to be confirmed by Ece).** No live presentation: the instructor plays the game alone on their own computer (OS unknown).
 Unity 6000.6.9f1 · URP 2D · new Input System · **main target: WebGL on GitHub Pages** (published only after Ece's OK) · backup: macOS build · no Windows build.
