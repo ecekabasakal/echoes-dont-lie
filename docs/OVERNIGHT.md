@@ -45,3 +45,10 @@ See `docs/QUESTIONS.md`: Q10c (exact date), Q20 (branch pushes), Q22 (hint wordi
 ### 22:25 — memory fixes, m2 integration branch
 - QA fixes on `feat/memory-lies` committed (`65350b5`), compiled outside Unity against the Unity DLLs (0 errors, 0 warnings). The CLOSE GAME top touch margin is now one named constant, so Q23's "standing on it" answer is a one-line change.
 - New local branch `m2/integration` (worktree `.claude/worktrees/m2`) = `m1/integration` + `feat/memory-lies` + `feat/rooms-ch2`. `qa-tester` is compiling, validating levels, regenerating the room catalog and running all tests there. `m1/integration` stays as build #1.
+
+### 22:40 — m2 integration tested; narrator merged
+- `qa-tester` on `m2/integration` (memory + rooms 2-x): compile 0 warnings; levels 6/6 valid (only the expected 1-4 warning); **EditMode 339/339; PlayMode 16/16**. The room smoke test had a hardcoded room list and skipped 2-1/2-3; QA added them, and both rooms run a loop with no errors.
+- 2-3 lift over an echo-standing player: no crush, no teleport, no death; a 0.03-tile overlap for one physics step (fine now; would become a squeeze if the lift went lower).
+- Unity's first import in each worktree rewrites `Assets/UniversalRenderPipelineGlobalSettings.asset` (empties the runtime settings list). Never committed; the main folder is unaffected.
+- `gameplay-engineer` finished the narrator system on `feat/narrator` (`ccac7a9`): one data file `Data/Narrator/Resources/EchoesNarrator.txt` (header "DRAFT — lines not approved"), typewriter 45 chars/s, reactive events, lie ledger, "You caught X of Y lies." on the end screen (saved), fake exit. Compiled outside Unity only.
+- Merged into `m2/integration` (`2e77c49`, clean). `qa-tester` now runs the tests there and makes a WebGL preview of build #2.
