@@ -3,6 +3,8 @@ using System.Collections.Generic;
 using Echoes.Core;
 using Echoes.Loop;
 using Echoes.Recording;
+using Echoes.Style;
+using Echoes.UI;
 using UnityEngine;
 
 namespace Echoes.World
@@ -61,8 +63,13 @@ namespace Echoes.World
             touch.size = size + new Vector2(2f * TouchMargin, TouchMargin + TouchMarginTop);
             touch.offset = new Vector2(0f, (TouchMarginTop - TouchMargin) * 0.5f);
 
+            // Concept: solid white button, dark label.
             WorldSprites.AddTiledVisual(transform, WorldSprites.Solid, size, Layers.World);
+            WorldLabel.Create(transform, "Label", Label, Vector2.zero, size, CrashDialogLook.ButtonFontSize,
+                UIFactory.HeadingFont, UIFactory.InkOnWhiteColor, TextAnchor.MiddleCenter, layer: Layers.World);
         }
+
+        public const string Label = "CLOSE GAME";
 
         public void Bind(LoopManager loopManager) => loop = loopManager;
 

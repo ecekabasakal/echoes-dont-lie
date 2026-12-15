@@ -6,12 +6,14 @@ using UnityEngine.UI;
 
 namespace Echoes.UI
 {
-    // A vertical keyboard/gamepad menu (temporary look until the style pass): the selected entry is drawn
-    // inverted (white box, background-colored text) as on the title concept. Disabled entries are dimmed and
-    // skipped by navigation. Up/down/submit come from the Input System UI module; no mouse needed.
+    // A vertical keyboard/gamepad menu, styled like the title concept: entries 44 px tall, 4 px apart, labels in
+    // the heading font, 16 px left padding; the selected entry is drawn inverted (white box, text in the live
+    // background color). Disabled entries are dimmed and skipped by navigation. Up/down/submit come from the
+    // Input System UI module; no mouse needed.
     public sealed class MenuView : MonoBehaviour
     {
         public const float ItemHeight = 44f;
+        public const float ItemGap = 4f;
         public const int FontSize = 22;
 
         readonly List<MenuEntry> items = new List<MenuEntry>();
@@ -34,9 +36,9 @@ namespace Echoes.UI
         {
             var rt = UIFactory.CreateRect("Item " + label, list);
             rt.anchorMin = rt.anchorMax = rt.pivot = new Vector2(0f, 1f);
-            rt.anchoredPosition = new Vector2(0f, -items.Count * ItemHeight);
+            rt.anchoredPosition = new Vector2(0f, -items.Count * (ItemHeight + ItemGap));
             rt.sizeDelta = new Vector2(width, ItemHeight);
-            list.sizeDelta = new Vector2(width, (items.Count + 1) * ItemHeight);
+            list.sizeDelta = new Vector2(width, (items.Count + 1) * (ItemHeight + ItemGap) - ItemGap);
 
             var bg = rt.gameObject.AddComponent<Image>();
             var button = rt.gameObject.AddComponent<Button>();
@@ -45,14 +47,14 @@ namespace Echoes.UI
             button.interactable = interactable;
             if (onSubmit != null) button.onClick.AddListener(() => onSubmit());
 
-            var labelText = UIFactory.CreateText("Label", rt, label, FontSize, TextAnchor.MiddleLeft);
+            var labelText = UIFactory.CreateText("Label", rt, label, FontSize, TextAnchor.MiddleLeft, UIFactory.HeadingFont);
             UIFactory.Stretch(labelText.rectTransform);
             labelText.rectTransform.offsetMin = new Vector2(16f, 0f);
 
             Text noteText = null;
             if (!string.IsNullOrEmpty(note))
             {
-                noteText = UIFactory.CreateText("Note", rt, note, FontSize, TextAnchor.MiddleRight);
+                noteText = UIFactory.CreateText("Note", rt, note, FontSize, TextAnchor.MiddleRight, UIFactory.BodyFont);
                 UIFactory.Stretch(noteText.rectTransform);
                 noteText.rectTransform.offsetMax = new Vector2(-16f, 0f);
             }

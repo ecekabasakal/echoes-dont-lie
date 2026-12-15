@@ -61,12 +61,12 @@ namespace Echoes.UI
             Edge("Right", new Vector2(1f, 0f), new Vector2(1f, 1f), new Vector2(Border, 0f));
 
             float x = Border + Padding;
-            label = UIFactory.CreateText("Label", box, Label, LabelFontSize, TextAnchor.MiddleLeft);
+            label = UIFactory.CreateText("Label", box, Label, LabelFontSize, TextAnchor.MiddleLeft, UIFactory.HeadingFont);
             float labelWidth = Mathf.Ceil(label.preferredWidth);
             PlaceInRow(label.rectTransform, x, labelWidth);
 
             x += labelWidth + Gap;
-            line = UIFactory.CreateText("Line", box, "", LineFontSize, TextAnchor.MiddleLeft);
+            line = UIFactory.CreateText("Line", box, "", LineFontSize, TextAnchor.MiddleLeft, UIFactory.BodyFont);
             PlaceInRow(line.rectTransform, x, BoxSize.x - x - Border - Padding);
 
             box.gameObject.SetActive(false);

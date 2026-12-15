@@ -1,16 +1,19 @@
+using Echoes.Style;
 using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.UI;
 
 namespace Echoes.UI
 {
-    // One entry of a MenuView. Selected = inverted (white box, background-colored text).
+    // One entry of a MenuView. Selected = inverted (white box, text in the live background color, as the
+    // concept's color: {{bg}}); it follows the cycling background, updating only when the visible color changes.
     public sealed class MenuEntry : MonoBehaviour, ISelectHandler, IDeselectHandler
     {
         Image background;
         Text label;
         Text note;
         bool selected;
+        Color32 shownInk;
 
         public Button Button { get; private set; }
         public string Label => label.text;
@@ -45,10 +48,20 @@ namespace Echoes.UI
         void Refresh()
         {
             if (background == null) return;
-            bool on = selected && Button.interactable;
+            bool on = IsInverted;
+            shownInk = BackgroundCycler.Current;
             background.color = on ? UIFactory.TextColor : Color.clear;
-            label.color = on ? UIFactory.BackgroundColor : Button.interactable ? UIFactory.TextColor : UIFactory.TextDimColor;
-            if (note != null) note.color = on ? UIFactory.BackgroundColor : UIFactory.TextDimColor;
+            label.color = on ? (Color)shownInk : Button.interactable ? UIFactory.TextColor : UIFactory.TextDimColor;
+            if (note != null) note.color = on ? (Color)shownInk : UIFactory.TextDimColor;
+        }
+
+        bool IsInverted => selected && Button.interactable;
+
+        void LateUpdate()
+        {
+            if (!IsInverted) return;
+            Color32 ink = BackgroundCycler.Current;
+            if (ink.r != shownInk.r || ink.g != shownInk.g || ink.b != shownInk.b) Refresh();
         }
     }
 }
