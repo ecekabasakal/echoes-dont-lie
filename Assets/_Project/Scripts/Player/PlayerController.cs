@@ -28,6 +28,7 @@ namespace Echoes.Player
         [SerializeField] PlayerTuning tuning = new PlayerTuning();
 
         public event Action Died;
+        public event Action Jumped; // fired in FixedUpdate on the step a jump starts
 
         public Vector2 Position => _rb != null ? _rb.position : (Vector2)transform.position;
         public Vector2 Velocity { get; private set; }
@@ -125,6 +126,7 @@ namespace Echoes.Player
             Velocity = velocity;
             IsGrounded = _motor.IsGrounded;
             JumpedThisStep = _motor.JumpedThisStep;
+            if (JumpedThisStep) Jumped?.Invoke();
             if (input.MoveX > FacingDeadzone) FacingRight = true;
             else if (input.MoveX < -FacingDeadzone) FacingRight = false;
         }

@@ -175,6 +175,8 @@ namespace Echoes.Core
             EndScreen.Add(BackToTitleLabel, QuitToTitle);
 
             Narrator = NarratorDirector.Create(transform);
+
+            gameObject.AddComponent<Echoes.Audio.GameSfx>().Bind(Player, Loop, Narrator); // sound effects
         }
 
         // Narrator data and the saved lie bookkeeping, once (before the first room).
