@@ -96,3 +96,9 @@ See `docs/QUESTIONS.md`: Q10c (exact date), Q20 (branch pushes), Q22 (hint wordi
 - `gameplay-engineer` finished `feat/ending` (`0dec19b`): 3-4 with the 15 s countdown and a conservative "moving" detector; obey (player becomes a faint echo, about 390 echoes fill the screen over 8 s, "You stayed. Someone else will use you.", credits, summary); disobey (glitched narrator, the wall opens, the camera follows into a white corridor off-camera to the right, "You chose.", credits, summary). The save is cleared at the summary. 3-4 adds nothing to the lie totals. The flow now goes 3-2 → 3-4 (no end-of-demo screen). Compiled outside Unity; 51 pure EditMode tests pass there.
 - Questions → Q29 (R/C in 3-4, pacing, concept labels, corridor look, 3-2's cut line, countdown start, "moving" definition, credits wording).
 - Merged into `m2/integration` (`f1cdc04`). `qa-tester` running the full Unity check and WebGL build.
+
+### 01:25 — all 9 rooms + endings green
+- `qa-tester` on `m2/integration` (all 9 rooms + endings): compile 0 warnings; 9 rooms valid; **EditMode 524/524; PlayMode 32/32** (one new test compared typed text too early; test-only fix). WebGL dev build OK (115 MB; dither shader compiled for GLES3, 0 warnings).
+- Ending review vs spec 5.1: both flows match; no soft-locks (pause/restart work until the ending starts, the ending screens advance by themselves and the summary has BACK TO TITLE); 3-4 adds no lies; the save is cleared at the summary. Risk: the obey screen's ~392 echo figures use 4 materials in random order, so up to several hundred draw calls in WebGL → being fixed.
+- Re-checked in Chrome: the 1-1 hint now sits clear of the lamp; no console errors.
+- Started `gameplay-engineer` on `feat/dev-tools`: the planned debug room-jump keys (PgUp/PgDn, development builds only; F-keys avoided because browsers use them), grouped obey-fill materials for batching, narrator header comment.
