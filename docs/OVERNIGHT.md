@@ -34,3 +34,4 @@ See `docs/QUESTIONS.md`: Q10c (exact date), Q20 (branch pushes), Q22 (hint wordi
 - 2-1: the only place an echo can stand to climb the block before the exit is on the striped floor, so the player must test it. 2-1's left ledge is empty (Q24).
 - Concerns to playtest: 2-3's lift can only be boarded within about ±0.5 s of 4 s; both rooms rely on the full jump staying between about 2.05 and 3 tiles.
 - `feat/narrator` brought up to date by merges (m1/integration fast-forward + `feat/memory-lies`), then `gameplay-engineer` started on the narrator system, lie count and fake exit.
+- To check at the next Unity run / build #2: in 2-3, a player standing on an echo directly under the lift (x 5–7) touches the lift's underside at its low point. The intended solution avoids it (echo at x 8), but the game must not crush or push the body there.
