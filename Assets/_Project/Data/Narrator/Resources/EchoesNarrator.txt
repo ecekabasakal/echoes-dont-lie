@@ -1,0 +1,119 @@
+// DRAFT — lines not approved.
+// Every line below comes from docs/NARRATOR_SCRIPT.md (draft v2, 2026-12-14) and is a placeholder until Ece
+// approves the script (spec 4.5, QUESTIONS Q25). Change lines here, never in code.
+//
+// FORMAT (parser: Scripts/Narrator/NarratorScript.cs, NarratorScriptParser; tests: Tests/EditMode/Narrator)
+//   [<script id>]          starts a room's script. The id is the room file's `narrator:` header value.
+//   say: <text>            a spoken line that is not a claim (isClaim = false).
+//   claim <true|false> <subject> [deadly|safe]: <text>
+//                          a claim (isClaim = true) with its hidden isTrue flag and the room object it is about.
+//                          deadly / safe (hazard subjects only): what the claim says about that hazard, for
+//                          the echo-died-on-safe and echo-survived-deadly reactions.
+//   on <event>: <text>     a reactive line, spoken once per room visit, the first time <event> happens.
+//                          Several lines for one event are spoken in order.
+//   lies: not-counted      this room's false claims never count toward "You caught X of Y lies."
+// say and claim lines are spoken in file order when the room starts. Keep lines under ~70 characters.
+// Lines starting with // are comments; blank lines are ignored.
+//
+// A LIE is a `claim false` line. It is caught when a live echo touches its subject.
+// Subjects: exit fake-exit door plate striped-floor spikes moving-platform crash-dialog close-button
+//           wall-crack forged-plate (3-2: another echo stands on the plate the forged echo left)
+// Events:   first-death first-echo echo-died-on-safe echo-survived-deadly loop-limit room-completed
+//           fake-exit-player fake-exit-echo close-button forged-stepped-off lie-caught
+
+// Title screen (not wired yet). Never counted: no echo exists there (draft Q-c).
+[Narrator_Title]
+say: Every option on this screen is real. Trust me.
+
+// ---------- Chapter 1 "Trust" ----------
+
+// 1-1 Wake. No lie.
+[Narrator_1_1]
+say: Good. You are awake.
+say: I will explain the rules of each room. Listen closely.
+say: Move left and right. Jump when you need to.
+claim true exit: Reach the exit. That is the whole room.
+on room-completed: Well done. You follow instructions. I like that.
+
+// 1-2 One Plate. No lie.
+[Narrator_1_2]
+say: Each attempt lasts a few seconds. Then you start again.
+say: Your last attempt stays behind. We call it an echo.
+claim true plate: That plate opens that door.
+claim true door: The door stays open only while the plate is held down.
+say: Press R to end a loop early.
+on first-echo: That is you, a moment ago. It repeats you exactly.
+on loop-limit: No more echoes. Hold C to clear them and begin again.
+on room-completed: See? Your past is useful. Keep it close.
+
+// 1-3 Stand On Me. No lie.
+[Narrator_1_3]
+say: That ledge is too high for you. Do not take it personally.
+say: You cannot jump that high alone.
+say: Your echo is solid on top. Only on top.
+on first-echo: Now wait under the ledge. Then use yourself as a step.
+on loop-limit: All your echoes are used. Hold C to start fresh.
+on room-completed: You stood on your own head. Not everyone can say that.
+
+// 1-4 Two Plates? First lie: the door needs only one plate. Caught when an echo stands on a plate (draft Q-a).
+[Narrator_1_4]
+say: Two plates this time. Some doors are greedy.
+claim false plate: This door needs two plates. One will not do.
+on first-echo: One plate. Now the other one.
+on lie-caught: Hm. It opened. I must have counted twice.
+on loop-limit: You used them all. Was the second one worth it?
+on room-completed: One plate, then. A small mistake. Let us not dwell on it.
+
+// ---------- Chapter 2 "Interface" ----------
+
+// 2-1 Striped Floor. Lie: the striped floor is not lethal. The ceiling spikes are real and never mentioned.
+[Narrator_2_1]
+say: This room has one rule. Please respect it.
+claim false striped-floor deadly: The striped floor kills on contact. Do not step on it.
+on first-death: The ceiling? I did not mention the ceiling.
+on first-echo: An echo. You could send it somewhere unpleasant.
+on echo-survived-deadly: The striped floor kills on contact. Your memory is wrong.
+on loop-limit: No echoes left. Now you have to believe something.
+on room-completed: You crossed the stripes. I am sure they were deadly once.
+
+// 2-3 Exit, Trust Me. Lie: the EXIT on the upper ledge is fake. Caught when an echo enters it.
+[Narrator_2_3]
+say: There is the exit. Up on the ledge. Big letters, easy to read.
+claim false fake-exit: That is the exit. The sign says so.
+claim true moving-platform: The platform moves on a fixed path. Every loop.
+on fake-exit-player: You left. And yet, here you are again.
+on fake-exit-echo: Your echo left. It went somewhere better, I am sure.
+on first-death: Careful. The exit will still be there.
+on loop-limit: No echoes left. The sign is still very clear.
+on room-completed: That was a door too. I never said it was the only one.
+
+// ---------- Chapter 3 "Memory" ----------
+
+// 3-1 The Crash. Lie: CLOSE GAME is not the way out (caught when an echo touches it; rule for echoes open, Q23).
+// The crash-dialog claim is a proposal (draft Q-d); drop that line if rejected.
+[Narrator_3_1]
+say: This chapter is about memory. Yours, mostly.
+say: Oh no. The game crashed. Nothing to see here. Please close it.
+claim false close-button: Touch CLOSE GAME. It is the only way out now.
+claim false crash-dialog: Do not touch the error. It is not part of the room.
+on close-button: You are still here. How strange. Try again.
+on first-echo: Please do not stand on the error message.
+on loop-limit: No echoes left. Closing the game is still an option.
+on room-completed: You climbed out of a crash. I will note that.
+
+// 3-2 Forged. Lie: one echo is forged. Caught when another echo stands on the plate the forged echo left.
+[Narrator_3_2]
+say: Your echoes are you. They cannot lie. Not like me.
+claim false forged-plate: Every echo does exactly what you did. Nothing more.
+on forged-stepped-off: It stepped off. You did that. Do you not remember?
+on first-death: You fell. Your echo did not push you. Why would it?
+on loop-limit: No echoes left. At least they are all yours.
+on room-completed: So now you watch yourself. Good. Keep watching.
+
+// 3-4 Do Nothing. Never counted (decision Q17). The timed lines (10 s / 5 s left) and the obey / disobey
+// lines need events from the final room (M3) and are not here yet.
+[Narrator_3_4]
+lies: not-counted
+say: THIS TIME, DO NOTHING. JUST WAIT.
+say: Stay still until the timer ends. That is all.
+say: There is no other way out. There never was.

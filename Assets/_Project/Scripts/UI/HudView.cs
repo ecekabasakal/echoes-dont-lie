@@ -12,18 +12,22 @@ namespace Echoes.UI
     //   top right: "MEMORIES 2/4" (hidden when the room allows no echoes)
     //   under it:  hold-C fill bar (only while C is held and a progress source exists)
     //   top of the room: the room's hint lines (level header 'hint:')
-    //   bottom:    the always-visible controls line
+    //   bottom:    the always-visible controls line, under the narrator box (UI/NarratorBox)
     // Texts are rebuilt only when a shown value changes (no per-frame allocations).
     public sealed class HudView : MonoBehaviour
     {
         public const string ControlsLine = "R END LOOP · HOLD C CLEAR ECHOES · ESC PAUSE";
         public const float PixelsPerTile = 40f; // 1280x720 reference / 32x18-tile view
+        public const int ControlsFontSize = 16;
+        public const float ControlsBottom = 4f;
+        public const float ControlsHeight = 22f;
 
         LoopManager loop;
         Text seconds;
         Text loopLabel;
         Text echoes;
         Text hint;
+        Text controls;
         RectTransform clearBar;
         Image clearFill;
 
@@ -42,6 +46,7 @@ namespace Echoes.UI
         public string HintText => hint.text;
         public bool HintVisible => hint.gameObject.activeSelf;
         public bool ClearBarVisible => clearBar.gameObject.activeSelf;
+        public RectTransform ControlsRect => controls.rectTransform;
 
         public static HudView Create(Transform parent, LoopManager loopManager)
         {
@@ -80,9 +85,10 @@ namespace Echoes.UI
             hint.rectTransform.pivot = new Vector2(0.5f, 1f);
             hint.gameObject.SetActive(false);
 
-            var controls = UIFactory.CreateText("Controls", root, ControlsLine, 20, TextAnchor.LowerCenter);
+            // Below the narrator box (NarratorBox: bottom edge 28 px above the screen bottom), so they never overlap.
+            controls = UIFactory.CreateText("Controls", root, ControlsLine, ControlsFontSize, TextAnchor.LowerCenter);
             controls.color = UIFactory.TextDimColor;
-            UIFactory.Place(controls.rectTransform, new Vector2(0.5f, 0f), new Vector2(0f, 12f), new Vector2(1200f, 30f));
+            UIFactory.Place(controls.rectTransform, new Vector2(0.5f, 0f), new Vector2(0f, ControlsBottom), new Vector2(1200f, ControlsHeight));
         }
 
         // Shows the room's hint just below its top wall. The camera is centered on the room and shows

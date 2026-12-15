@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using Echoes.Levels;
 using Echoes.Loop;
+using Echoes.Narrator;
 using Echoes.Player;
 using Echoes.Recording;
 using Echoes.UI;
@@ -13,6 +14,10 @@ namespace Echoes.Core
     //
     // Room flow: LoadRoom(i) builds the room and starts loop 1. When the player reaches a real exit the loop
     // stops and, on the next Update, the next room loads (or the end-of-demo screen shows).
+    //
+    // Narrator (NarratorDirector): data from Resources/EchoesNarrator.txt (or ConfigureNarrator). Each room
+    // load starts a narration for the room's `narrator:` script; the room-completed line keeps playing into
+    // the next room. The lie bookkeeping (LieLedger) is saved with the progress and shown on the end screen.
     public sealed class GameManager : MonoBehaviour
     {
         public const string EndOfDemoHeading = "END OF DEMO";
@@ -30,6 +35,9 @@ namespace Echoes.Core
         RoomSequence sequence;
         SaveData save = SaveData.Default;
         bool configured;
+        NarratorScriptSet narratorScripts;
+        LieLedger ledger;
+        bool keepNarratorLine;
 
         Transform roomParent;
         LoadedRoom room;
@@ -44,6 +52,8 @@ namespace Echoes.Core
         public HudView Hud { get; private set; }
         public OverlayScreen PauseScreen { get; private set; }
         public OverlayScreen EndScreen { get; private set; }
+        public NarratorDirector Narrator { get; private set; }
+        public LieLedger Ledger => ledger;
 
         public int RoomIndex { get; private set; } = -1;
         public int RoomCount => rooms.Count;
@@ -67,6 +77,16 @@ namespace Echoes.Core
             ParseRooms(sources);
         }
 
+        // Tests and tools: use this narrator data instead of Resources/EchoesNarrator.txt (null or "" = no
+        // narrator). Call before LoadRoom.
+        public void ConfigureNarrator(string text)
+        {
+            narratorScripts = string.IsNullOrEmpty(text)
+                ? NarratorScriptSet.Empty
+                : NarratorDirector.LoadScripts(text, "narrator (configured)");
+            if (Narrator != null) Narrator.SetScripts(narratorScripts);
+        }
+
         void Awake()
         {
             BuildRig();
@@ -75,6 +95,7 @@ namespace Echoes.Core
         void Start()
         {
             if (!configured) ParseRooms(catalog != null ? catalog.ToSources() : new List<RoomSource>());
+            EnsureNarrator();
             if (!autoStart) return;
 
             if (rooms.Count == 0)
@@ -152,7 +173,22 @@ namespace Echoes.Core
 
             EndScreen = OverlayScreen.Create(transform, "EndOfDemo", EndOfDemoHeading, UIFactory.BackgroundColor, 30);
             EndScreen.Add(BackToTitleLabel, QuitToTitle);
+
+            Narrator = NarratorDirector.Create(transform);
         }
+
+        // Narrator data and the saved lie bookkeeping, once (before the first room).
+        void EnsureNarrator()
+        {
+            if (narratorScripts == null) narratorScripts = NarratorDirector.LoadFromResources();
+            Narrator.SetScripts(narratorScripts);
+            if (ledger != null) return;
+            ledger = LieLedger.Deserialize(save != null ? save.Lies : null);
+            ledger.Changed += SaveLies;
+            Narrator.SetLedger(ledger);
+        }
+
+        void SaveLies() => save?.SaveLies(ledger.Serialize());
 
         public void LoadRoom(int index)
         {
@@ -171,7 +207,10 @@ namespace Echoes.Core
             RoomIndex = index;
             room = LevelLoader.Build(def, roomParent, Loop);
             foreach (var exit in room.Exits)
-                if (!exit.IsFake) exit.RoomCompleted += OnRoomCompleted;
+            {
+                if (exit.IsFake) exit.Bind(Loop);
+                else exit.RoomCompleted += OnRoomCompleted;
+            }
 
             var state = room.CreateRoomState();
             Player.gameObject.SetActive(true);
@@ -182,6 +221,8 @@ namespace Echoes.Core
             Bridge.InputBlocked = true;
             enableInputInFrames = 2;
             Loop.StartRoom(state);
+            EnsureNarrator();
+            Narrator.BeginRoom(room, Loop, Player);
 
             FrameCamera(def);
             Hud.gameObject.SetActive(true);
@@ -192,8 +233,14 @@ namespace Echoes.Core
         void UnloadRoom()
         {
             if (room == null) return;
+            if (Narrator != null) Narrator.EndRoom(keepNarratorLine);
+            keepNarratorLine = false;
             foreach (var exit in room.Exits)
-                if (exit != null) exit.RoomCompleted -= OnRoomCompleted;
+            {
+                if (exit == null) continue;
+                exit.RoomCompleted -= OnRoomCompleted;
+                exit.Bind(null);
+            }
             if (Loop != null) Loop.StopRoom();
             room.Unload();
             room = null;
@@ -205,6 +252,8 @@ namespace Echoes.Core
             Loop.StopRoom();
             Player.InputEnabled = false;
             Bridge.InputBlocked = true;
+            Narrator.RoomCompleted();
+            keepNarratorLine = true; // the room-completed line plays on into the next room
             advancePending = true; // switch rooms in Update, outside the physics callback
         }
 
@@ -227,10 +276,16 @@ namespace Echoes.Core
         {
             SetPaused(false);
             UnloadRoom();
+            Narrator.EndRoom(false);
             Player.gameObject.SetActive(false);
             Hud.gameObject.SetActive(false);
+            EndScreen.SetNote(LiesSummary(ledger));
             EndScreen.Show();
         }
+
+        // "You caught X of Y lies." once the narrator has told at least one lie; otherwise nothing.
+        public static string LiesSummary(LieLedger lies) =>
+            lies != null && lies.ToldCount > 0 ? lies.Summary : null;
 
         void FrameCamera(LevelDefinition def)
         {
