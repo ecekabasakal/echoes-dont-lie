@@ -23,6 +23,10 @@ namespace Echoes.Tests
         GameManager game;
         SaveData save;
 
+        // Every room in the play order (Data/RoomOrder.txt), so a new room is never skipped.
+        static IEnumerable<string> RoomOrderIds() =>
+            RoomOrder.ParseIds(File.ReadAllText(Path.Combine(Application.dataPath, "_Project/Data/RoomOrder.txt")));
+
         static RoomSource Source(string id)
         {
             string path = Path.Combine(Application.dataPath, "_Project/Data/Levels", id + ".txt");
@@ -72,7 +76,7 @@ namespace Echoes.Tests
 
         [UnityTest]
         public IEnumerator FullLoopWithNoInput_ResetsAndCreatesAnEcho(
-            [Values("1-1", "1-2", "1-3", "1-4", "2-1", "2-3")] string id)
+            [ValueSource(nameof(RoomOrderIds))] string id)
         {
             yield return StartGame(id);
             var def = game.CurrentDefinition;
@@ -93,6 +97,10 @@ namespace Echoes.Tests
             Assert.AreEqual(spawn.y, game.Player.Position.y, 0.1f, "player back at the spawn");
             Assert.AreEqual(id, save.CurrentRoomId, "progress saved");
         }
+
+        [Test]
+        public void RoomOrder_IsNotEmpty() =>
+            Assert.Greater(new List<string>(RoomOrderIds()).Count, 0, "no rooms in Data/RoomOrder.txt: the room smoke test ran nothing");
 
         [UnityTest]
         public IEnumerator EndLoopKey_EndsTheLoopAndRecordsAnEcho()
