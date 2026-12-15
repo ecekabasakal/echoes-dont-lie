@@ -28,3 +28,9 @@ See `docs/QUESTIONS.md`: Q10c (exact date), Q20 (branch pushes), Q22 (hint wordi
 - `gameplay-engineer` finished `feat/memory-lies` (commit `94a5b2f`). It compiled the runtime and EditMode tests outside Unity against the Unity DLLs: 75 parser/validator tests and 4 forged-echo logic tests pass there. Unity run pending.
 - `forged:` syntax: `echo=2 at=6.5 action=step-off dx=-1`. Dialog kinds: `dialog`, `report-button`, `close-button` (player touch ends the loop like a death; echo touch only raises an event until Q23 is answered).
 - `qa-tester` started: rebuild build #1 (dev + release) with the hint fix, then compile and test `feat/memory-lies`.
+
+### 22:00 — rooms 2-1 and 2-3 written (not yet run in Unity)
+- `level-designer` finished `feat/rooms-ch2` (commit `33ea6c6`). Both rooms parse with 0 errors (parser compiled with dotnet outside Unity); solvability checked by hand with timings. Minimum 1 echo each, max 3.
+- 2-1: the only place an echo can stand to climb the block before the exit is on the striped floor, so the player must test it. 2-1's left ledge is empty (Q24).
+- Concerns to playtest: 2-3's lift can only be boarded within about ±0.5 s of 4 s; both rooms rely on the full jump staying between about 2.05 and 3 tiles.
+- `feat/narrator` brought up to date by merges (m1/integration fast-forward + `feat/memory-lies`), then `gameplay-engineer` started on the narrator system, lie count and fake exit.
