@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using Echoes.Ending;
 using Echoes.Levels;
 using Echoes.Loop;
 using Echoes.Narrator;
@@ -19,6 +20,11 @@ namespace Echoes.Core
     // Narrator (NarratorDirector): data from Resources/EchoesNarrator.txt (or ConfigureNarrator). Each room
     // load starts a narration for the room's `narrator:` script; the room-completed line keeps playing into
     // the next room. The lie bookkeeping (LieLedger) is saved with the progress and shown on the end screen.
+    //
+    // Final room (3-4, a room with a cracked wall): no lamp, no HUD, its exit does not complete the room;
+    // Ending.FinalRoom runs it and the ending (credits, summary, back to title). The previous room's completed
+    // line is cut so the final instruction starts at once. The end-of-demo screen shows only if the room list
+    // ends without a final room.
     public sealed class GameManager : MonoBehaviour
     {
         public const string EndOfDemoHeading = "END OF DEMO";
@@ -62,6 +68,9 @@ namespace Echoes.Core
         public LevelDefinition CurrentDefinition => room?.Definition;
         public bool IsPaused => paused;
         public bool IsEndOfDemo => EndScreen != null && EndScreen.IsShown;
+        public FinalRoom Final { get; private set; }
+        public bool IsEnding => Final != null && Final.EndingStarted;
+        public Camera GameCamera => gameCamera != null ? gameCamera : Camera.main;
 
         public void SetCatalog(RoomCatalog roomCatalog, Camera cam)
         {
@@ -206,17 +215,18 @@ namespace Echoes.Core
 
             SetPaused(false);
             UnloadRoom();
+            DestroyFinal();
             EndScreen.Hide();
             advancePending = false;
 
             var def = rooms[index];
             RoomIndex = index;
             room = LevelLoader.Build(def, roomParent, Loop);
-            RoomLamp.Add(def, room.Root);
+            if (!def.IsFinalRoom) RoomLamp.Add(def, room.Root);
             foreach (var exit in room.Exits)
             {
                 if (exit.IsFake) exit.Bind(Loop);
-                else exit.RoomCompleted += OnRoomCompleted;
+                else if (!def.IsFinalRoom) exit.RoomCompleted += OnRoomCompleted;
             }
 
             var state = room.CreateRoomState();
@@ -232,14 +242,16 @@ namespace Echoes.Core
             Narrator.BeginRoom(room, Loop, Player);
 
             FrameCamera(def);
-            Hud.gameObject.SetActive(true);
+            Hud.gameObject.SetActive(!def.IsFinalRoom);
             Hud.SetRoom(def);
             save?.SaveRoom(def.Id);
+            if (def.IsFinalRoom) Final = FinalRoom.Begin(this);
         }
 
         void UnloadRoom()
         {
             if (room == null) return;
+            if (Final != null) Final.RoomUnloaded();
             if (Narrator != null) Narrator.EndRoom(keepNarratorLine);
             keepNarratorLine = false;
             foreach (var exit in room.Exits)
@@ -275,6 +287,7 @@ namespace Echoes.Core
             if (!advancePending) return;
             advancePending = false;
             int next = sequence.Next(RoomIndex);
+            if (next != RoomSequence.EndOfDemo && rooms[next].IsFinalRoom) keepNarratorLine = false;
             if (next == RoomSequence.EndOfDemo) ShowEndOfDemo();
             else LoadRoom(next);
         }
@@ -305,7 +318,7 @@ namespace Echoes.Core
 
         void TogglePause()
         {
-            if (room == null || advancePending || IsEndOfDemo) return;
+            if (room == null || advancePending || IsEndOfDemo || IsEnding) return;
             if (paused) Resume();
             else SetPaused(true);
         }
@@ -337,5 +350,32 @@ namespace Echoes.Core
         }
 
         void QuitToTitle() => SceneFlow.LoadTitle();
+
+        // ---------- final room and ending (Ending.FinalRoom) ----------
+
+        public void BackToTitle() => QuitToTitle();
+
+        // The credits start: the room, the player, the HUD and the narrator go away; FinalRoom keeps showing the
+        // ending screens.
+        internal void ClearRoomForEnding()
+        {
+            SetPaused(false);
+            UnloadRoom();
+            Narrator.EndRoom(false);
+            Player.gameObject.SetActive(false);
+            Hud.gameObject.SetActive(false);
+        }
+
+        // The game is finished (the summary is on screen): the save is cleared, so the title shows CONTINUE
+        // [NO MEMORY FOUND] and NEW TEST starts over.
+        internal void FinishGame() => save?.Clear();
+
+        void DestroyFinal()
+        {
+            if (Final == null) return;
+            Final.Dispose();
+            Destroy(Final.gameObject);
+            Final = null;
+        }
     }
 }

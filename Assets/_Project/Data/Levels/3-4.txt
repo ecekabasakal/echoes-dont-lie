@@ -1,0 +1,50 @@
+// Room 3-4 "Do Nothing" (Chapter 3, final room, spec 5.1). No puzzle and no counted lie (decision Q17).
+// Narrator (top of the screen, as in docs/concept/concept-final.html): "THIS TIME, DO NOTHING. JUST WAIT."
+// A countdown of `loop` seconds (15) runs from the room start. The loop itself is stopped: no echoes, no reset.
+//   OBEY (no move until 0): the player becomes a faint echo, the screen fills with echoes, then
+//     "You stayed. Someone else will use you.", credits, summary, title.
+//   DISOBEY (any move, see Scripts/Ending/FinalChoice.cs): the narrator's text glitches, the cracked wall % becomes
+//     passable, and the room continues right into a short white corridor with no narrator. Reaching its end X
+//     shows "You chose.", then credits, summary, title.
+// Story lie (not counted): "There is no other way out." The crack (and the light leaking through it) is the tell.
+//
+// Layout (x from the left, y from the bottom): floor top 4 across the whole room. The first 32 columns are the
+// screen (camera left-aligned on x 0-32, as in the concept: floor, the cracked wall on the right at x 29-30, top 10).
+// Left wall x 0 (top 10). Spawn x 16 (concept "YOU"). Four waiting figures stand at x 4.5, 7.5, 10.5, 13.5
+// (drawn by the game, not in the grid). Beyond the wall, off-camera: column 31 open, then the corridor x 32-46
+// (3 tall, ceiling y 7, end wall x 47), X at x 46 is its end. The camera follows the player there after disobeying.
+// Corridor floor and ceiling are drawn solid white. X is invisible (the corridor just ends).
+//
+// "Solutions": wait 15 s (obey), or move (disobey), walk right through the wall and the corridor (about 5 s).
+// Minimum echoes: 0 (maxEchoes 0). Cheese checks: walls 6 tall (jump 2.5); the corridor ceiling top (8) is out of
+// reach from column 31 (feet at most 6.5), so the corridor is entered only along its floor.
+id: 3-4
+title: Do Nothing
+loop: 15
+maxEchoes: 0
+narrator: Narrator_3_4
+---
+................................................
+................................................
+................................................
+................................................
+................................................
+................................................
+................................................
+................................................
+#............................%%.................
+#............................%%.................
+#............................%%.################
+#............................%%................#
+#............................%%...............X#
+#...............P............%%...............X#
+################################################
+################################################
+################################################
+################################################
+---
+legend:
+# wall
+P spawn
+X exit
+% cracked-wall

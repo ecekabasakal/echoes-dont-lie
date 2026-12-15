@@ -144,6 +144,10 @@ namespace Echoes.Levels
         // Valid only after a successful parse (exactly one spawn).
         public Vector2Int Spawn => Spawns[0].Cell;
 
+        // The final room (3-4, spec 5.1) is the room with a cracked wall: the wall crack is used only there
+        // (spec 4.4). The game runs it with Ending.FinalRoom instead of the loop.
+        public bool IsFinalRoom => CrackedWalls.Count > 0;
+
         public bool InBounds(int x, int y) => x >= 0 && y >= 0 && x < Width && y < Height;
 
         public bool InBounds(RectInt r) => r.width > 0 && r.height > 0 && InBounds(r.xMin, r.yMin) && InBounds(r.xMax - 1, r.yMax - 1);

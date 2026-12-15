@@ -110,10 +110,17 @@ on first-death: You fell. Your echo did not push you. Why would it?
 on loop-limit: No echoes left. At least they are all yours.
 on room-completed: So now you watch yourself. Good. Keep watching.
 
-// 3-4 Do Nothing. Never counted (decision Q17). The timed lines (10 s / 5 s left) and the obey / disobey
-// lines need events from the final room (M3) and are not here yet.
+// 3-4 Do Nothing. Never counted (decision Q17). Shown at the top of the screen with the countdown under it
+// (concept-final). Events (Ending.FinalRoom): countdown-10 / countdown-5 = seconds left, only while the player has
+// not moved; disobey = the player moved (the lines play glitched, then the narrator is gone for good);
+// obey = the countdown reached 0. Lines from docs/NARRATOR_SCRIPT.md (draft v2).
 [Narrator_3_4]
 lies: not-counted
 say: THIS TIME, DO NOTHING. JUST WAIT.
 say: Stay still until the timer ends. That is all.
 say: There is no other way out. There never was.
+on countdown-10: Good. Stay just like that.
+on countdown-5: Almost. You are doing very well.
+on disobey: Do n... do not...
+on disobey: Sta... stay. Stay. St...
+on obey: Thank you. You will be very useful.

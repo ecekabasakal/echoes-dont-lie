@@ -80,6 +80,14 @@ namespace Echoes.Tests
         {
             yield return StartGame(id);
             var def = game.CurrentDefinition;
+            if (def.IsFinalRoom)
+            {
+                // 3-4 has no loop (Ending.FinalRoom runs it; FinalRoomRunTests).
+                Assert.IsNotNull(game.Final);
+                Assert.IsFalse(game.Loop.IsRunning);
+                Assert.AreEqual(id, save.CurrentRoomId, "progress saved");
+                yield break;
+            }
             Vector2 spawn = LevelLoader.SpawnPosition(def);
             Assert.AreEqual(1, game.Loop.LoopNumber);
             Assert.AreEqual(def.MaxEchoes > 0, game.Hud.EchoesVisible, "echo counter hidden only when the room allows none");

@@ -66,7 +66,7 @@ One entry per line: `<symbol> <kind> [key=value ...]` (no spaces around `=`, pro
 | `door` | none — logic and plates come from `links:` |
 | `hazard` | `visual=red-floor\|spikes\|striped-floor` **and** `lethal=true\|false`, both required |
 | `platform` | `move=dx,dy` (whole tiles from its grid position to the other end point, y up) **and** `period=<seconds>` (one full start → end → start cycle; > 0). The cycle restarts at the start of every loop. |
-| `cracked-wall` | none — the final room's breakable/passable wall (M3) |
+| `cracked-wall` | none — the final room's wall crack (spec 4.4). Solid until the player disobeys, then passable (it stays visible). **A room with a `cracked-wall` is the final room** (Section 6.2). |
 | `dialog` | none — a solid part of the fake crash dialog (room 3-1): title bar, frame. Solid like a wall; drawn as dialog, not as wall. |
 | `close-button` | none — the dialog's CLOSE GAME button. Solid (a platform) and **pressed by touching it**: when the player touches it the loop ends like a death (a recording of at least 0.5 s still becomes an echo). It never quits the game. An echo touching it does not end the loop (see Section 6.1). |
 | `report-button` | none — the dialog's REPORT button. Solid, does nothing. |
@@ -135,6 +135,18 @@ C close-button
 The spawn must not touch the close button (not even diagonally): the room would reset at once (validator error).
 
 Touching CLOSE GAME: the player resets the room (loop ends with reason `Death`, no quit). An echo touching it only raises `CloseButton.EchoTouched`; whether it should reset the room too is open (QUESTIONS Q23) and is one switch in code, `CloseButton.EchoTouchResetsRoom` (default `false`).
+
+## 6.2 Final room (room 3-4)
+
+A room with a `cracked-wall` is run as the final room (spec 5.1) by `Echoes.Ending.FinalRoom`, not by the loop:
+
+- `loop` is the length of the "do nothing" countdown (15 s). The loop itself is stopped: no echoes are made (use `maxEchoes: 0`), the room never resets, R and C do nothing. Esc pauses (the countdown stops).
+- The real `exit` is the end of the corridor behind the cracked wall. It is drawn invisible and only ends the game after the player disobeyed (it can't be reached before: the wall is solid). It does not complete the room or load another one.
+- No ceiling lamp, no HUD. Every wall cell right of the cracked wall (x ≥ its right edge) is drawn solid white (the white corridor). Light leaks through the crack (a flickering cone on the wall's left face, from the floor up 4.5 tiles).
+- Four waiting echo figures stand left of the spawn at x 4.5, 7.5, 10.5, 13.5 on the spawn's floor (concept-final); they are drawn by the game, not written in the grid.
+- The camera is left-aligned on the room (x 0 to the view width, 32 tiles); after the player disobeys it follows them to the right. Keep the cracked wall and the spawn within x 0-31 and the corridor's end beyond it.
+- When the player obeys, echo figures fill the columns around the spawn (from the nearest walls on the spawn's floor up to the cracked wall), floor to screen top.
+- The narrator script should use `lies: not-counted` (decision Q17) and the events `countdown-10`, `countdown-5`, `disobey`, `obey` (narrator data file).
 
 ## 7. Errors and warnings
 
@@ -213,4 +225,4 @@ These later-room needs are not in the format yet. They will be added as new opti
 
 ## 10. Room order
 
-`Assets/_Project/Data/RoomOrder.txt` lists the room ids the game plays, one per line (`//` comments allowed). The game reads them from `Data/RoomCatalog.asset`, which is generated from that file by `Tools/Echoes/Generate Scenes`, `Tools/Echoes/Validate All Levels` and the build script. After the last listed room the game shows "end of demo".
+`Assets/_Project/Data/RoomOrder.txt` lists the room ids the game plays, one per line (`//` comments allowed). The game reads them from `Data/RoomCatalog.asset`, which is generated from that file by `Tools/Echoes/Generate Scenes`, `Tools/Echoes/Validate All Levels` and the build script. After the last listed room the game shows "end of demo", unless the last room is the final room (3-4), which ends with the credits and the summary instead.

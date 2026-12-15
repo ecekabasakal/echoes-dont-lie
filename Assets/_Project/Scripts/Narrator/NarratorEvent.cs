@@ -17,6 +17,10 @@ namespace Echoes.Narrator
         CloseButton,         // the player touched CLOSE GAME (room 3-1)
         ForgedSteppedOff,    // the forged echo stepped off its plate (room 3-2)
         LieCaught,           // a lie of this room was caught (an echo touched its subject)
+        Countdown10,         // final room (3-4): 10 s left and the player has not moved
+        Countdown5,          // final room (3-4): 5 s left and the player has not moved
+        Disobey,             // final room (3-4): the player moved (lines play glitched, then the narrator is gone)
+        Obey,                // final room (3-4): the countdown reached 0 without a move
     }
 
     public static class NarratorEvents
@@ -37,6 +41,10 @@ namespace Echoes.Narrator
             "close-button",
             "forged-stepped-off",
             "lie-caught",
+            "countdown-10",
+            "countdown-5",
+            "disobey",
+            "obey",
         };
 
         public static string NameOf(NarratorEvent e) => names[(int)e];
