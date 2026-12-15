@@ -2,6 +2,8 @@ using System;
 using Echoes.Core;
 using Echoes.Loop;
 using Echoes.Recording;
+using Echoes.Style;
+using Echoes.UI;
 using UnityEngine;
 
 namespace Echoes.World
@@ -40,10 +42,21 @@ namespace Echoes.World
             trigger.isTrigger = true;
             trigger.size = size;
 
+            BuildVisual(transform, size);
+        }
+
+        public const string SignText = "EXIT";
+        public const int SignFontSize = 16;
+
+        // Concept doorway: 4 px white frame on the left, top and right, "EXIT" centered inside. Real and fake
+        // exits are built by this one method from the size only, so they can never look different.
+        static void BuildVisual(Transform parent, Vector2 size)
+        {
             var go = new GameObject("Visual") { layer = Layers.Trigger };
-            go.transform.SetParent(transform, false);
-            go.transform.localScale = new Vector3(size.x, size.y, 1f);
-            go.AddComponent<SpriteRenderer>().sprite = WorldSprites.Exit;
+            go.transform.SetParent(parent, false);
+            WorldSprites.AddFrame(go.transform, size, WorldSprites.ExitFrameUnits, true, Layers.Trigger);
+            WorldLabel.Create(go.transform, "Sign", SignText, Vector2.zero, size, SignFontSize,
+                UIFactory.HeadingFont, UIFactory.TextColor, TextAnchor.MiddleCenter, layer: Layers.Trigger);
         }
 
         public void Bind(LoopManager loopManager) => loop = loopManager;

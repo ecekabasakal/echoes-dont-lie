@@ -4,6 +4,7 @@ using Echoes.Loop;
 using Echoes.Narrator;
 using Echoes.Player;
 using Echoes.Recording;
+using Echoes.Style;
 using Echoes.UI;
 using UnityEngine;
 
@@ -94,6 +95,7 @@ namespace Echoes.Core
 
         void Start()
         {
+            BackgroundCycler.Ensure(gameCamera != null ? gameCamera : Camera.main);
             if (!configured) ParseRooms(catalog != null ? catalog.ToSources() : new List<RoomSource>());
             EnsureNarrator();
             if (!autoStart) return;
@@ -146,6 +148,7 @@ namespace Echoes.Core
             var spawnerGo = new GameObject("Echoes");
             spawnerGo.transform.SetParent(loopGo.transform, false);
             Loop.EchoSpawner = spawnerGo.AddComponent<EchoSpawner>();
+            spawnerGo.AddComponent<EchoLookSync>(); // Style E: echo dither by age
 
             var playerGo = new GameObject("Player") { layer = Layers.Player };
             playerGo.SetActive(false);
@@ -171,7 +174,8 @@ namespace Echoes.Core
             PauseScreen.Add(RestartRoomLabel, RestartRoom);
             PauseScreen.Add(QuitLabel, QuitToTitle);
 
-            EndScreen = OverlayScreen.Create(transform, "EndOfDemo", EndOfDemoHeading, UIFactory.BackgroundColor, 30);
+            // Clear: the cycling camera background shows through (the room and player are gone by then).
+            EndScreen = OverlayScreen.Create(transform, "EndOfDemo", EndOfDemoHeading, Color.clear, 30);
             EndScreen.Add(BackToTitleLabel, QuitToTitle);
 
             Narrator = NarratorDirector.Create(transform);
@@ -206,6 +210,7 @@ namespace Echoes.Core
             var def = rooms[index];
             RoomIndex = index;
             room = LevelLoader.Build(def, roomParent, Loop);
+            RoomLamp.Add(def, room.Root);
             foreach (var exit in room.Exits)
             {
                 if (exit.IsFake) exit.Bind(Loop);

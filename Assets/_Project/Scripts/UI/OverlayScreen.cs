@@ -3,8 +3,8 @@ using UnityEngine;
 
 namespace Echoes.UI
 {
-    // A full-screen overlay with a heading, an optional note line under it, and a menu (temporary look until
-    // the style pass). Used for the pause menu and the "end of demo" screen. Hidden until Show().
+    // A full-screen overlay with a heading, an optional note line under it, and a menu (Style E fonts and menu;
+    // no concept screen for it). Used for the pause menu and the "end of demo" screen. Hidden until Show().
     public sealed class OverlayScreen : MonoBehaviour
     {
         UnityEngine.UI.Text note;
@@ -20,7 +20,7 @@ namespace Echoes.UI
             var screen = canvas.gameObject.AddComponent<OverlayScreen>();
             UIFactory.CreatePanel("Background", canvas.transform, background);
 
-            var title = UIFactory.CreateText("Heading", canvas.transform, heading, 56, TextAnchor.MiddleCenter);
+            var title = UIFactory.CreateText("Heading", canvas.transform, heading, 56, TextAnchor.MiddleCenter, UIFactory.HeadingFont);
             UIFactory.Place(title.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0f, 120f), new Vector2(1000f, 80f));
 
             screen.note = UIFactory.CreateText("Note", canvas.transform, "", 28, TextAnchor.MiddleCenter);

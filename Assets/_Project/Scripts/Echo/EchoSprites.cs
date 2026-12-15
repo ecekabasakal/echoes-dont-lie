@@ -2,26 +2,25 @@ using UnityEngine;
 
 namespace Echoes.Recording
 {
-    // Placeholder graybox sprites drawn in code (white only, Section 7.1). Created once and cached.
+    // Echo sprites drawn in code (white only, Section 7.1). Created once and cached.
     public static class EchoSprites
     {
         static Sprite block;
         static Sprite cross;
 
-        // 1x1 unit white 50% checker (the "echo, last loop" look from Section 7.3, as a texture for M1).
-        public static Sprite Block => block != null ? block : block = CreateChecker();
+        // 1x1 unit opaque shape mask. The pattern (dither by age, Section 7.3) comes from the Echoes/Dither
+        // material that Style.EchoLookSync puts on the renderer.
+        public static Sprite Block => block != null ? block : block = CreateSolid();
 
         // 1x1 unit white "X" marker left where an echo died.
         public static Sprite Cross => cross != null ? cross : cross = CreateCross();
 
-        static Sprite CreateChecker()
+        static Sprite CreateSolid()
         {
-            const int size = 8;
-            var tex = NewTexture("EchoChecker", size);
+            const int size = 4;
+            var tex = NewTexture("EchoShape", size);
             var pixels = new Color32[size * size];
-            for (int y = 0; y < size; y++)
-                for (int x = 0; x < size; x++)
-                    pixels[y * size + x] = ((x + y) & 1) == 0 ? new Color32(255, 255, 255, 255) : new Color32(0, 0, 0, 0);
+            for (int i = 0; i < pixels.Length; i++) pixels[i] = new Color32(255, 255, 255, 255);
             return Finish(tex, pixels, size);
         }
 

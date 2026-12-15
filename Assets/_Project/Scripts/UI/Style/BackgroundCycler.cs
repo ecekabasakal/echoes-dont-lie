@@ -24,6 +24,18 @@ namespace Echoes.Style
 
         Camera cam;
 
+        // The color the background shows now (last applied by any cycler; indigo before the first). UI that
+        // draws "background-colored" text (the selected menu entry) reads it.
+        public static Color Current { get; private set; } = Indigo;
+
+        // Adds a cycler to the camera unless it has one. Null camera: nothing.
+        public static BackgroundCycler Ensure(Camera camera)
+        {
+            if (camera == null) return null;
+            var cycler = camera.GetComponent<BackgroundCycler>();
+            return cycler != null ? cycler : camera.gameObject.AddComponent<BackgroundCycler>();
+        }
+
         public PaletteLock Lock
         {
             get => paletteLock;
@@ -73,7 +85,9 @@ namespace Echoes.Style
         {
             if (cam == null) return;
             float t = Application.isPlaying ? Time.unscaledTime + timeOffset : timeOffset;
-            cam.backgroundColor = Evaluate(paletteLock, t);
+            var c = Evaluate(paletteLock, t);
+            cam.backgroundColor = c;
+            Current = c;
         }
     }
 }

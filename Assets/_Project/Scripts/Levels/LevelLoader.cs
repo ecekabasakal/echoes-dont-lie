@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using Echoes.Core;
 using Echoes.Loop;
 using Echoes.Recording;
+using Echoes.Style;
 using Echoes.World;
 using UnityEngine;
 
@@ -118,6 +119,8 @@ namespace Echoes.Levels
                 }
             }
 
+            if (def.Dialogs.Count > 0) CrashDialogLook.Build(def, room.Root);
+
             if (def.ForgedEchoes.Count > 0)
             {
                 // Never throws on bad data: invalid lines (the validator reports them) are skipped with one error.
@@ -198,10 +201,25 @@ namespace Echoes.Levels
                 go.transform.localPosition = Center(rect);
                 var box = go.AddComponent<BoxCollider2D>();
                 box.size = rect.size;
-                WorldSprites.AddTiledVisual(go.transform, WorldSprites.Solid, rect.size, Layers.World);
+                WorldSprites.AddWallFill(go.transform, rect.size, Layers.World);
                 room.WallColliders.Add(box);
             }
+
+            // Style E: a 4 px white edge on every wall top that is open to the room (not on the outer border).
+            for (int y = 0; y < def.Height - 1; y++)
+            {
+                for (int x = 0; x < def.Width; x++)
+                {
+                    if (!OpenTop(def, x, y)) continue;
+                    int x0 = x;
+                    while (x < def.Width && OpenTop(def, x, y)) x++;
+                    WorldSprites.AddTopEdge(walls.transform, x0, x, y + 1, Layers.World);
+                }
+            }
         }
+
+        static bool OpenTop(LevelDefinition def, int x, int y) =>
+            def.GetTile(x, y) == TileType.Wall && def.GetTile(x, y + 1) != TileType.Wall;
 
         static T Create<T>(LoadedRoom room, string name, RectInt rect) where T : Component
         {
