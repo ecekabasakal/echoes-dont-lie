@@ -72,3 +72,8 @@ See `docs/QUESTIONS.md`: Q10c (exact date), Q20 (branch pushes), Q22 (hint wordi
 - Narrator draft lines that never fire: 3-2 "first death" (no hazards in 3-2). Goes into the script review (Q25).
 - 3-1 is 14 tiles tall (not 18), so the dialog sits a bit higher on screen than in the concept; CLOSE GAME can only be touched from below.
 - Started `gameplay-engineer` on `feat/audio` (from `m2/integration`): the 4 approved generated sounds (jump, echo created, death, narrator blip).
+
+### 00:35 — sounds done; everything except style merged into m2
+- `gameplay-engineer` finished `feat/audio` (`36f2e0d`): jump, echo created, death, narrator blip, generated in code (no assets; quiet, peaks at or below 0.2 of full scale). Compiled outside Unity; 45 new test cases pass in a standalone runner. Preview WAVs: `Builds/audio-preview/` (not in git).
+- Merged `feat/rooms-ch3` and `feat/audio` into `m2/integration`. Small fix: the summary says "of 1 lie." when there is one lie (`1c73294`).
+- `qa-tester` now running the full Unity check of `m2/integration` (8 rooms) plus the 3-2 trapdoor/forgery and 3-1 CLOSE GAME checks, then a WebGL build.
