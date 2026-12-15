@@ -53,3 +53,6 @@ See `docs/QUESTIONS.md`: Q10c (exact date), Q20 (branch pushes), Q22 (hint wordi
 - `gameplay-engineer` finished the narrator system on `feat/narrator` (`ccac7a9`): one data file `Data/Narrator/Resources/EchoesNarrator.txt` (header "DRAFT — lines not approved"), typewriter 45 chars/s, reactive events, lie ledger, "You caught X of Y lies." on the end screen (saved), fake exit. Compiled outside Unity only.
 - Merged into `m2/integration` (`2e77c49`, clean). `qa-tester` now runs the tests there and makes a WebGL preview of build #2.
 - Narrator details: fake exit uses the echo death effect (no separate vanish effect yet); the player entering a fake exit ends the loop as "manual", so the loop still becomes an echo. HUD controls line moved below the narrator box (font 20 → 16). New questions Q27 (box when silent, completed-line timing, loop-limit timing, intro on restart) and a Q25 addendum (1-4 catch rule mismatch).
+
+### 22:50 — rooms 3-1 and 3-2 started
+- `level-designer` on new branch `feat/rooms-ch3` (from `m2/integration`). 3-1 is designed so its solution works under every answer to Q23 (it never needs standing on CLOSE GAME or an echo touching it).
