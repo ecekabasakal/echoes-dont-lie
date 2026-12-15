@@ -34,7 +34,7 @@ namespace Echoes.Tests.Flow
         [Test]
         public void AvailableInTheEditor()
         {
-            // Release builds compile IsAvailable to false (UNITY_EDITOR / DEVELOPMENT_BUILD); tests run in the editor.
+            // Release builds compile IsAvailable to false (UNITY_EDITOR / DEBUG); tests run in the editor.
             Assert.IsTrue(DevRoomJump.IsAvailable);
         }
     }
