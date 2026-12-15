@@ -107,3 +107,7 @@ See `docs/QUESTIONS.md`: Q10c (exact date), Q20 (branch pushes), Q22 (hint wordi
 - `feat/dev-tools` (`5efd8e7`) merged into `m2/integration`: **PgUp/PgDn = previous/next room in development builds only** (compile-time guard; a small "DEV: PgUp/PgDn room" label shows in the corner); the obey-ending figures are grouped by material (about 4 batches instead of hundreds); narrator header updated. Side effect, dev only: jumping sets the CONTINUE point.
 - README on `m2/integration`: build instructions, how to play a local WebGL build, status line.
 - `qa-tester` running tests + a release build (checking the dev label is absent) + a dev build.
+
+### 02:00 — release build check
+- `qa-tester`: **EditMode 529/529, PlayMode 34/34** (one more test-timing fix). Release WebGL build 14 MB (gzip), dev build 115 MB. In the release build the room-jump code is compiled to "never attach", so it can't run. Both player builds had one new warning: `DEVELOPMENT_BUILD` is deprecated in Unity 6.6 → replaced with `DEBUG` (`6f4ed7b`). Rebuilding both to confirm 0 warnings.
+- GDD draft written to `docs/GDD.md` on `m2/integration` (`e00b1ef`): Fullerton table, room table, design decisions, open items. Marked "DRAFT — not reviewed"; TODOs: playtime, playthrough results, credits wording, and one assumed reason (Q17) for Ece to confirm.
