@@ -2,7 +2,7 @@
 
 A short 2D puzzle-platformer for a university game design course. Every attempt at a room lasts a few seconds; when the loop ends, your attempt comes back as an **echo** that replays exactly what you did. A narrator explains each room's rules — but the narrator lies. Your echoes are the only honest witness.
 
-> Status: **in development** (hand-in planned for 2026-12-21). Not playable yet.
+> Status: **in development** (hand-in planned for 2026-12-21). All 9 rooms and both endings are playable in development builds; the narrator script and some details still wait for approval.
 
 ## How to play
 - Reach the exit of each room. Each attempt (a **loop**) lasts a few seconds.
