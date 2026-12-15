@@ -159,7 +159,8 @@ X exit
             Assert.IsTrue(wall.IsPassable);
             Assert.IsFalse(wall.GetComponent<BoxCollider2D>().enabled, "the wall is passable");
             Assert.IsTrue(game.Narrator.Box.Glitch);
-            yield return WaitUntil(() => game.Narrator.Box.VisibleText.Length > 0, "the glitched line");
+            // Wait for enough typed characters to compare (batchmode frames are fast: 1 char after the first one).
+            yield return WaitUntil(() => game.Narrator.Box.VisibleText.Length >= 4, "the glitched line");
             StringAssert.StartsWith("Do n", game.Narrator.Box.VisibleText);
             Assert.IsFalse(final.EndingStarted);
 
