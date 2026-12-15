@@ -41,3 +41,7 @@ See `docs/QUESTIONS.md`: Q10c (exact date), Q20 (branch pushes), Q22 (hint wordi
 - Re-checked in headless Chrome: the hint now reads "A/D OR ARROW KEYS MOVE · SPACE JUMP"; Esc opens PAUSED (RESUME / RESTART ROOM / QUIT); no console errors (one Unity deprecation warning about `JS_FileSystem_Sync`, harmless).
 - `feat/memory-lies` in Unity: compiles with 0 warnings, **EditMode 324/324, PlayMode 13/13**. Meta files committed (`0006230`). Unity's re-import also rewrote `Assets/UniversalRenderPipelineGlobalSettings.asset` in that worktree: left uncommitted on purpose.
 - QA review of `feat/memory-lies`, no blockers. Sent back for fixes: the forged glitch must be visible below 50 fps; a forged echo must stay frozen after its recording ends; validator checks for the step-off and for a spawn next to CLOSE GAME; the loader must not throw on bad `forged:` lines. One finding is a design question: standing on CLOSE GAME currently resets the room. Added it to Q23.
+
+### 22:25 — memory fixes, m2 integration branch
+- QA fixes on `feat/memory-lies` committed (`65350b5`), compiled outside Unity against the Unity DLLs (0 errors, 0 warnings). The CLOSE GAME top touch margin is now one named constant, so Q23's "standing on it" answer is a one-line change.
+- New local branch `m2/integration` (worktree `.claude/worktrees/m2`) = `m1/integration` + `feat/memory-lies` + `feat/rooms-ch2`. `qa-tester` is compiling, validating levels, regenerating the room catalog and running all tests there. `m1/integration` stays as build #1.
