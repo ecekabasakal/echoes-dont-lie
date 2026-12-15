@@ -132,7 +132,8 @@ namespace Echoes.UI
             }
             hint.text = string.Join("\n", lines);
             float topInside = (roomHeightTiles * 0.5f - 1f) * PixelsPerTile; // bottom edge of the top wall row
-            hint.rectTransform.anchoredPosition = new Vector2(0f, topInside - 12f);
+            // Below the ceiling lamp's head (Style.LampFlicker.HeadHeightPx), which hangs at the room's middle column.
+            hint.rectTransform.anchoredPosition = new Vector2(0f, topInside - (LampFlicker.HeadHeightPx + 10f));
         }
 
         void Update() => Refresh();
