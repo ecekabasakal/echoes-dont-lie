@@ -102,3 +102,8 @@ See `docs/QUESTIONS.md`: Q10c (exact date), Q20 (branch pushes), Q22 (hint wordi
 - Ending review vs spec 5.1: both flows match; no soft-locks (pause/restart work until the ending starts, the ending screens advance by themselves and the summary has BACK TO TITLE); 3-4 adds no lies; the save is cleared at the summary. Risk: the obey screen's ~392 echo figures use 4 materials in random order, so up to several hundred draw calls in WebGL → being fixed.
 - Re-checked in Chrome: the 1-1 hint now sits clear of the lamp; no console errors.
 - Started `gameplay-engineer` on `feat/dev-tools`: the planned debug room-jump keys (PgUp/PgDn, development builds only; F-keys avoided because browsers use them), grouped obey-fill materials for batching, narrator header comment.
+
+### 01:45 — dev tools merged
+- `feat/dev-tools` (`5efd8e7`) merged into `m2/integration`: **PgUp/PgDn = previous/next room in development builds only** (compile-time guard; a small "DEV: PgUp/PgDn room" label shows in the corner); the obey-ending figures are grouped by material (about 4 batches instead of hundreds); narrator header updated. Side effect, dev only: jumping sets the CONTINUE point.
+- README on `m2/integration`: build instructions, how to play a local WebGL build, status line.
+- `qa-tester` running tests + a release build (checking the dev label is absent) + a dev build.
