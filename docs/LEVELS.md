@@ -95,8 +95,48 @@ A prominent EXIT `E` on the upper ledge (x 27-28, y 7-9) is a `fake-exit`: whoev
 - Timing: the second low point (12 s) reaches the top at 16 s, after the loop ends; a missed 4 s window costs a loop.
 - Don't stand the step echo under the lift (x 5-7): at the low point the lift's bottom is at 3, exactly the head height of a player standing on the echo.
 
+## Chapter 3 — "Memory"
+
+| Room | Title | Size | Loop | Max echoes | Min echoes | Lie |
+|---|---|---|---|---|---|---|
+| 3-1 | The Crash | 32 × 14 | 15 s | 3 | 1 | "Touch CLOSE GAME. It is the only way out now." / "Do not touch the error." (both false) |
+| 3-2 | Forged | 32 × 10 | 15 s | 3 | 2 | "Every echo does exactly what you did." (false: echo 1 is forged) |
+
+No hazards in 3-1 or 3-2, so there is no lethality to set.
+
+### 3-1 The Crash
+The fake dialog (15 × 5, x 9-23, y 3-7, after `docs/concept/concept-crash.html`) floats 2 tiles above the floor. Its bottom edge holds REPORT (x 15-17) and CLOSE GAME (x 19-22); the interior is closed, so the buttons can only be touched from below. The title bar (top 8) is the only way to the exit ledge (x 1-7, top 11). Right side: step x 26-27 (top 3), pillar x 28-30 (top 5), ledge x 24-26 (top 7) next to the title bar.
+
+1. Loop 1: run right under the dialog without jumping (about 3.8 s to x 25). Step (2 up), pillar (2 up), jump left to the ledge (2 up, 1-tile gap), step onto the title bar (1 up). Run left to its left end (x 9, about 8 s). Press R: echo 1 stands on the error message.
+2. Loop 2: same route; echo 1 freezes at the title bar's left end at about 8 s. Jump on its head (feet 9), full-jump left onto the exit ledge (11.5 > 11), enter X. About 10 s.
+
+- Minimum echoes: 1. The exit ledge is 3 above the title bar; nothing else is within reach of it.
+- **CLOSE GAME rules: pending Q23.** The solution works under every answer: CLOSE GAME's top can never be stood on (closed interior), the solution never jumps under it, and no solution echo touches it.
+- Temptation: CLOSE GAME hangs over the obvious path to the right, and a full jump under it touches it (headroom 2). Walking under it is safe (head at 2, touch area from 2.95); a tap jump (0.8) also stays clear.
+- Tells: touching CLOSE GAME only resets the room; echo 1 stands on the title bar unharmed (the error is solid and part of the room).
+- Believer: touches CLOSE GAME; each touch of at least 0.5 s costs an echo (2 spare). Under Q23 (b) that echo resets the room again on replay: hold C.
+- maxEchoes 3: 1 needed + 2 for CLOSE GAME tests.
+
+### 3-2 Forged
+Lower corridor: plate `a` at x 1 (against the left wall), spawn x 4, door `A` at x 26. Behind `A` a step and pillar lead to the upper floor (top 6), which runs left to the exit (x 2-3). The trapdoor `T` (x 10-15, 6 wide) in the upper floor is a door: `A = a` and `T = a`. So the holder must stay on `a` until the player is through `A`, then leave before the player reaches `T`. A frozen holder keeps `T` open (too wide to jump) and the player falls back into the corridor.
+
+Forgery: `echo=1 at=2.5 action=step-off dx=1`. Echo 1 walks from `a` (x 1) to x 2 at 2.5 s: same floor height, no wall between. The player can't reach `A` before about 3.5 s, so `A` shuts in front of them (about 1 s early).
+
+1. Loop 1: echo 1 (forged), e.g. the naive holder: on `a` from about 0.5 s to about 5 s, then a step right, R. Or any throwaway loop of at least 0.5 s.
+2. Loop 2: stand on `a` from about 0.5 s to about 5 s, step right 1-2 tiles, R. Echo 2 is honest. Echo 1 leaves `a` at 2.5 s while echo 2 is on it: **lie caught**.
+3. Loop 3: run to `A` (about 3.6 s, open), climb (about 4.8 s), run left on the upper floor. Echo 2 left `a` at about 5 s, so `T` is closed when you reach it (about 6.5 s). Exit at about 8.5 s.
+
+- Holder release window: after about 4 s (through `A`; an occupied door stays open) and before about 6.5 s.
+- Minimum echoes: 2. Echo 1 can never hold `a`: on `a` at 2.5 s it steps off; frozen on `a` before 2.5 s it keeps `T` open; arriving after 2.5 s it is already shifted and stops at x 2. `a` is against the wall, so pre-shifting the recording can't help.
+- Different order: `echo=1` always hits the first echo made (also after C), so it hits whatever the player records first. The naive holder is usually first (the plate is next to the spawn). A throwaway first echo dodges the forgery without catching it; the room is still solvable (2 echoes).
+- Believer: re-records the holder thinking they mistimed. Without C the retry is echo 2 and works (caught by the rule). With C it is echo 1 again and fails the same way, until they notice the tell.
+- Cheese checks: `T` is 6 wide (reach 4-5). Through an open `T` the upper floor is 5 up from the corridor: 2 stacked echoes + jump = 5.5 < 6; 3 stacked + a holder would need 4 echoes (max 3).
+- maxEchoes 3: 2 needed + 1 spare.
+
 ## Requirements on the game (from these rooms)
 - Plates must look the same whether linked or not, and show the pressed state the same way. No wires, colours or icons that show which plate drives which door; otherwise 1-4's lie is visible without testing.
 - 1-1 uses `maxEchoes: 0`. The HUD should handle 0 (e.g. hide the echo counter or show 0/0).
 - Striped floor and spikes must look the same whatever their `lethal` flag (2-1). Real and fake exits share one look (2-3).
 - 2-1: a player or echo standing on a moving platform must ride it (carried horizontally). 2-3: the lift carries the rider up; a body under it at the low point must not be crushed or pushed into the floor.
+- 3-1: the dialog is drawn from its `dialog`/button cells; the closed interior shows the error text. CLOSE GAME is only reachable from below here.
+- 3-2: a door used horizontally (trapdoor `T`, 6 × 1 in a floor) must work: solid floor while closed, open (gone) while `a` is held, and look the same as door `A`.
