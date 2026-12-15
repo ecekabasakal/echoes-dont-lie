@@ -1,0 +1,50 @@
+// Room 2-3 "Exit, Trust Me" (Chapter 2). Interface lie: the prominent EXIT is fake.
+// Lie: the EXIT E on the upper ledge (x 27-28, y 7-9) is a fake-exit. Whoever enters it vanishes; for the player
+//   the loop ends without completing the room (and becomes an echo if the limit allows).
+// The real exit X is in the walled pocket at the far left (x 1-2), behind the moving platform = (vertical lift).
+// No hazards. Loop 15 s. maxEchoes 3: 1 needed; 1 is usually spent on the fake exit (believer); 1 spare.
+//
+// Layout (x from the left, y from the bottom): spawn x 12. To the right a staircase of 2-tile steps
+// (x 16-18 top 3, x 19-21 top 5) leads to the upper ledge (x 22-30, top 7) with the fake EXIT: the obvious target.
+// To the left: lift = (x 5-7) moving between top 8 (start) and top 4 (t = 4 s, 12 s), period 8 s.
+// Wall x 4 (top 8) closes the pocket with the real exit.
+//
+// Intended solution:
+//   Loop 1: run left 4 tiles to x 8 (just right of the lift, about 0.7 s). Wait until at least 0.5 s,
+//           then press R. Echo 1 ends its recording at x 8.
+//   Loop 2: echo 1 stands at x 8 from about 0.7 s. Jump onto its head (feet at 2) and wait.
+//           At about 3.7-4.3 s the lift is at its low point (top 4): full-jump left onto it (2 + 2.5 = 4.5 > 4).
+//           Ride it up to the top (top 8, t = 8 s), walk left onto wall x 4, drop into the pocket, enter X.
+//           (From lift top >= 6, about t >= 6 s, a full jump also reaches the wall top.) About 9-10 s of the 15 s.
+// Minimum echoes: 1. Solo is impossible: the lift's lowest top is 3 tiles above the floor (full jump 2.5),
+//   the wall x 4 is 7 tiles; the staircase/ledge is at least 8 tiles from the lift.
+// Tell: the player who enters E vanishes and the room does not complete. In the next loop that echo climbs
+//   the stairs and dissolves in the doorway (X marker); the room still does not complete.
+// Believer path: loop 1 to the fake EXIT (about 3.5 s) uses 1 echo; then the intended solution (2 of 3 used).
+// Timing: second low point at 12 s; boarding then reaches the top at 16 s (too late), so a missed 4 s window
+//   costs a loop. Movement needed: full jump > 2 (2-tile steps) and < 3 (lift not reachable from the floor).
+id: 2-3
+title: Exit, Trust Me
+loop: 15
+maxEchoes: 3
+narrator: Narrator_2_3
+---
+################################
+#..............................#
+#..........................EE..#
+#..........................EE..#
+#...#===...................EE..#
+#...#.................##########
+#...#.................##########
+#...#..............#############
+#XX.#..............#############
+#XX.#...........################
+#XX.#.......P...################
+################################
+---
+legend:
+# wall
+P spawn
+X exit
+E fake-exit
+= platform move=0,-4 period=8
