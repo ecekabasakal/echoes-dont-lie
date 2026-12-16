@@ -13,9 +13,9 @@
 Controls: A/D or ←/→ move · Space jump · **R** end the loop (your run becomes an echo) · **hold C** clear echoes · Esc pause.
 
 ## The 3–5 minute path (local demo build)
-Room order: 1-1 → 1-2 → 1-3 → 1-4 → 2-1 → 2-3 → 3-1 → 3-2 → 3-4. Start the game (PLAY), then use PgDn.
+Room order: 1-1 → 1-2 → 1-3 → 1-4 → 2-1 → 2-3 → 3-1 → 3-2 → 3-4. Start the game (NEW TEST), then use PgDn.
 
-1. **1-2 One Plate (≈30 s)** — the core idea. Walk right onto the plate and press **R**: your run becomes an echo that stands on the plate and holds the door open while you walk through. *"Every run you make becomes an echo. Echoes don't lie."*
+1. **1-2 One Plate (≈30 s)** — the core idea. Walk right onto the plate and press **R**: your run becomes an echo that stands on the plate and holds the door open while you walk through. The narrator: *"That is you, a moment ago. It repeats you exactly."*
 2. **2-1 Striped Floor — the narrator lies (≈60 s)** — PgDn ×3. The narrator: *"The striped floor kills on contact."* Loop 1: run right across the stripes to the pillar, press R. Loop 2: the echo walks over the stripes and **doesn't die** — the lie is caught. Jump on its head, onto the pillar, to the exit. The real danger, the ceiling spikes, was never mentioned.
 3. **2-3 Exit, Trust Me — the fake exit (≈45 s)** — PgDn. The big EXIT sign up on the right: walk in and you vanish, the room doesn't complete. Next loop your echo walks in and dissolves there. The real exit is hidden on the far left (step on your echo, ride the lift).
 4. **3-1 The Crash — the fake crash (≈45 s)** — PgDn. The game seems to crash: an error dialog appears *inside the room*. The narrator: *"Touch CLOSE GAME. It is the only way out."* Touching it only resets the room. The dialog is a platform: an echo standing on the error's title bar is the step to the exit.
