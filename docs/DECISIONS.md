@@ -98,3 +98,21 @@ Format: date, decision, who decided, short reason. Newest at the bottom.
 - **Control teaching in build #1** (no change needed): room hints 1-1 Move/Jump, 1-2 plate + R, 1-3 echo's head; plus the always-visible HUD line "R END LOOP · HOLD C CLEAR ECHOES · ESC PAUSE". Wording is placeholder (Q22).
 - **Dither technique (spec 7.3):** the world (walls, hazards, echoes) uses the screen-anchored ordered-dither shader (`Art/Shaders/Resources/EchoesDither.shader`); the HUD and title screen use small baked pattern images. Fonts are set in one place (`UIFactory.HeadingFont` / `BodyFont`) for the swap after the license check.
 - **Left out of the concept on purpose:** the title's "v0.1" and narrator line (no approved text yet); pipes and dust (scope decision); "<< MOVING >>" (annotation).
+
+## 2026-12-16 — Answers from Ece (release day)
+
+| # | Topic | Decision | By |
+|---|---|---|---|
+| Q10c | Hand-in date | **2026-12-17 (tomorrow).** Feature freeze: only fixes and release work until a stable build is published. | Ece |
+| — | Safari | The release WebGL build must run stably in **Safari and Chrome on a Mac** (Ece saw Safari reload the page while playing the m2 dev build). | Ece |
+| — | Sound | Every sound must audibly play in the WebGL build (Ece heard no echo sound). | Ece |
+| Q25 add. | 1-4 | The "It opened" line plays only when a door really opens; caught only when the door is open while only one plate is held (recommendation a). | Ece |
+| Q26 | QUIT | Hidden in WebGL (a). | Ece |
+| — | Fonts | **Approved:** Silkscreen from github.com/googlefonts/silkscreen (SIL OFL 1.1, not the old Kottke-licensed version) and VT323 (OFL); both OFL.txt files included. | Ece |
+| Q30 | Untested lies | A lie that was never tested gives no credit (a). | Ece |
+| Q22–Q29, Q25 | Rest | **Claude's recommendations accepted** (see QUESTIONS for each). Narrator script v2 accepted. The writer's extra lies stay only if already implemented and tested; otherwise dropped (may come back later as an extra, only if each is testable by an echo and the solution tests still pass). | Ece |
+| Q20 | Push | **Approved for all branches and PRs.** Merge everything into `main`. | Ece |
+| — | Pages | Publish the release WebGL build to GitHub Pages as soon as it runs stably in Safari and Chrome; give Ece the link. | Ece |
+| — | Backup | Zipped macOS build; README with "How to play" and the Pages link. | Ece |
+| — | Characters | Player and echoes become a small human 1-bit pixel figure (head, body, two arms, two legs, about the concept's size; 2–4 frame walk, idle, jump); echoes use the same figure with the age dither. Visual only: hitboxes and gameplay unchanged. Right after the Safari fix; show Ece a screenshot before building. | Ece |
+| — | Extras after publishing | In order, one commit each, tested in both browsers and republished each time: (a) pipes, pillars, dust; (b) screen shake and small particles; (c) the writer's extra lies if testable. Drop any extra that breaks stability; the published game is always the last stable version. | Ece |
