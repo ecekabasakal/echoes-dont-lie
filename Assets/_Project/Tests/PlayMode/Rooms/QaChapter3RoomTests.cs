@@ -139,7 +139,7 @@ namespace Echoes.Tests
             Assert.AreEqual(1, covered, "LeftPlateCovered once");
             Assert.AreEqual(3, coveredLoop);
             Assert.AreEqual(game.Loop.EchoSpawner.GetActive(1), coverer, "echo 2 covered the plate");
-            // The forged echo walks 1 tile; it leaves the plate a few steps after the step-off starts (0.2 s seen).
+            // The forged echo walks 2 tiles; it leaves the plate a few steps after the step-off starts (0.2 s seen).
             Assert.That(coveredStep, Is.InRange(StepAt(2.5f) + 1, StepAt(3f)), "soon after the forged echo is off a");
         }
 

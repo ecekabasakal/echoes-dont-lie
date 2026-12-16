@@ -1,7 +1,7 @@
 // Room 3-2 "Forged" (Chapter 3). Memory lie: echo 1 is forged. It steps off plate a at 2.5 s, whatever you did.
 // Narrator claim (FALSE): "Every echo does exactly what you did. Nothing more."
 // Tell: the forged echo's visual jumps 1/8 tile for one frame every 2 s (1 s, 3 s, ...) and its dither is offset
-//   by one pixel, from loop start. At 2.5 s it walks 1 tile right, off plate a, which the player never did.
+//   by one pixel, from loop start. At 2.5 s it walks 2 tiles right, off plate a, which the player never did.
 // No hazards. Loop 15 s. maxEchoes 3: 2 needed (echo 1 can never be the holder), 1 spare.
 //
 // Layout (x from the left, y from the bottom): lower corridor (floor top 1, ceiling y 5) with plate a at x 1
@@ -11,7 +11,7 @@
 // through A, and then leave a before you reach T. A holder that never leaves keeps T open (6 tiles: too wide to
 // jump), and you fall back into the lower corridor.
 //
-// Forgery: echo=1 at=2.5 step-off dx=+1. Echo 1 on a (x 1) at 2.5 s walks to x 2: floor at the same height,
+// Forgery: echo=1 at=2.5 step-off dx=+2. Echo 1 on a (x 1) at 2.5 s walks to x 3: floor at the same height,
 //   no wall in between (designer rule). Earliest arrival at A is about 3.5 s (21 tiles), so nobody is in the
 //   doorway when A closes at about 2.7 s: it shuts in front of you. If echo 1's recording ended on a before 2.5 s,
 //   it is frozen there instead: A stays open but so does T (fails too). If echo 1 walks onto a after 2.5 s it is
@@ -64,4 +64,4 @@ A = a
 T = a
 
 forged:
-echo=1 at=2.5 action=step-off dx=1
+echo=1 at=2.5 action=step-off dx=2

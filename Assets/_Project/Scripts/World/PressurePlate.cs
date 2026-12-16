@@ -38,7 +38,9 @@ namespace Echoes.World
 
             trigger = gameObject.AddComponent<BoxCollider2D>();
             trigger.isTrigger = true;
-            trigger.size = new Vector2(size.x, TriggerHeight);
+            // Physics2D reports overlaps up to both colliders' contact offsets apart, so a body standing just
+            // beside the plate would count. Narrow the trigger by that margin on each side: only real overlap presses it.
+            trigger.size = new Vector2(Mathf.Max(0.05f, size.x - 4f * Physics2D.defaultContactOffset), TriggerHeight);
             trigger.offset = new Vector2(0f, (TriggerHeight - size.y) * 0.5f);
 
             var go = new GameObject("Visual") { layer = Layers.Trigger };

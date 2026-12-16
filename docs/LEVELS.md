@@ -121,7 +121,7 @@ The fake dialog (15 × 5, x 9-23, y 3-7, after `docs/concept/concept-crash.html`
 ### 3-2 Forged
 Lower corridor: plate `a` at x 1 (against the left wall), spawn x 4, door `A` at x 26. Behind `A` a step and pillar lead to the upper floor (top 6), which runs left to the exit (x 2-3). The trapdoor `T` (x 10-15, 6 wide) in the upper floor is a door: `A = a` and `T = a`. So the holder must stay on `a` until the player is through `A`, then leave before the player reaches `T`. A frozen holder keeps `T` open (too wide to jump) and the player falls back into the corridor.
 
-Forgery: `echo=1 at=2.5 action=step-off dx=1`. Echo 1 walks from `a` (x 1) to x 2 at 2.5 s: same floor height, no wall between. The player can't reach `A` before about 3.5 s, so `A` shuts in front of them (about 1 s early).
+Forgery: `echo=1 at=2.5 action=step-off dx=2`. Echo 1 walks from `a` (x 1) to x 3 at 2.5 s (2 tiles, so it clears the plate even when the holder stood pressed against the wall): same floor height, no wall between. The player can't reach `A` before about 3.5 s, so `A` shuts in front of them (about 1 s early).
 
 1. Loop 1: echo 1 (forged), e.g. the naive holder: on `a` from about 0.5 s to about 5 s, then a step right, R. Or any throwaway loop of at least 0.5 s.
 2. Loop 2: stand on `a` from about 0.5 s to about 5 s, step right 1-2 tiles, R. Echo 2 is honest. Echo 1 leaves `a` at 2.5 s while echo 2 is on it: **lie caught**.

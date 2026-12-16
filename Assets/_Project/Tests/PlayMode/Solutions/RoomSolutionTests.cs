@@ -291,7 +291,7 @@ namespace Echoes.Tests
         }
 
         // Not the intended stance but the natural one: the holder runs left into the wall (x 1, centre 1.4).
-        // The forgery moves echo 1 one tile right (centre 2.4, left edge 2.0 = the plate's right edge); it must
+        // The forgery moves echo 1 two tiles right (centre about 3.4, well clear of the plate's right edge 2.0); it must
         // still count as off plate a, or a forged echo 1 holds A and T open forever.
         [UnityTest]
         public IEnumerator Room_3_2_HolderAgainstTheWall_ForgedEcho1StillLeavesPlateA()
