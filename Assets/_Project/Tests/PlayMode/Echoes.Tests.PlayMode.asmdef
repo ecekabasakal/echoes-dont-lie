@@ -3,6 +3,8 @@
     "rootNamespace": "Echoes.Tests",
     "references": [
         "Echoes.Runtime",
+        "Unity.InputSystem",
+        "Unity.InputSystem.TestFramework",
         "UnityEngine.TestRunner",
         "UnityEditor.TestRunner"
     ],
