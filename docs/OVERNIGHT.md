@@ -1,5 +1,9 @@
 # Overnight log — 2026-12-15 → 12-16
 
+## Release day 2026-12-16 (hand-in 2026-12-17) — short status
+- 07:40 Feature freeze. Safari crash investigation: a 4-minute soak test of the dev build in Chrome (loops, clears, 36 room jumps) shows **no memory leak** (WASM heap flat at 192 MB, no errors). Main suspect: the 115 MB development build plus WebAssembly memory growth in Safari. Release build settings changed: fixed 256 MB heap, 1 GB cap, default GPU, no IndexedDB caching (`0673714`). Release build being made. Safari automation needs Ece to switch on "Allow remote automation".
+- Running: release fixes (echo sound, 1-4 line, 3-4 wait, CLOSE GAME top) on `fix/release`; human figure + OFL fonts on `feat/figure-fonts`.
+
 ## Summary for the morning (written 05:15, work stopped: everything left needs Ece)
 
 **Play build #1 (rooms 1-1…1-4)**, the playtest build:
