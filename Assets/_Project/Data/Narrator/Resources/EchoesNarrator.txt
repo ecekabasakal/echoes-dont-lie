@@ -16,7 +16,8 @@
 // Lines starting with // are comments; blank lines are ignored.
 //
 // A LIE is a `claim false` line. It is caught when a live echo touches its subject.
-// Subjects: exit fake-exit door plate striped-floor spikes moving-platform crash-dialog close-button
+// Subjects: exit fake-exit door plate door-one-plate (1-4: door open while only one plate is held, an
+//           echo on it) striped-floor spikes moving-platform crash-dialog close-button
 //           wall-crack forged-plate (3-2: another echo stands on the plate the forged echo left)
 // Events:   first-death first-echo echo-died-on-safe echo-survived-deadly loop-limit room-completed
 //           fake-exit-player fake-exit-echo close-button forged-stepped-off lie-caught
@@ -56,10 +57,12 @@ on first-echo: Now wait under the ledge. Then use yourself as a step.
 on loop-limit: All your echoes are used. Hold C to start fresh.
 on room-completed: You stood on your own head. Not everyone can say that.
 
-// 1-4 Two Plates? First lie: the door needs only one plate. Caught when an echo stands on a plate (draft Q-a).
+// 1-4 Two Plates? First lie: the door needs only one plate. Caught only when the door is open while only one
+// plate is held, with an echo on it (subject door-one-plate, DECISIONS 2026-12-16 Q25 add.). An echo alone on
+// the decoy plate b opens nothing and catches nothing, so "Hm. It opened." plays only when the door opened.
 [Narrator_1_4]
 say: Two plates this time. Some doors are greedy.
-claim false plate: This door needs two plates. One will not do.
+claim false door-one-plate: This door needs two plates. One will not do.
 on first-echo: One plate. Now the other one.
 on lie-caught: Hm. It opened. I must have counted twice.
 on loop-limit: You used them all. Was the second one worth it?

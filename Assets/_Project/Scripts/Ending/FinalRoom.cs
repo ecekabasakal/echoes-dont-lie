@@ -28,6 +28,9 @@ namespace Echoes.Ending
     //   The narrator is gone (box cleared, countdown hidden) when its lines end or the player passes the wall,
     //   whichever is first. Reaching the corridor's end (the room's exit, drawn invisible) shows "You chose.",
     //   then credits and the summary.
+    // Previous room's line (Q29.5 b): the room-completed line of the room before (3-2) plays on into 3-4; the
+    // countdown (and the instruction, queued behind that line) waits until it has finished typing and its hold,
+    // at most PreviousLineHold.MaxSeconds. Input stays off meanwhile (FinalChoice is not armed yet).
     // Summary: "You caught X of Y lies." (3-4 counts nothing: `lies: not-counted`), BACK TO TITLE. When the summary
     // shows, the save is cleared (GameManager.FinishGame), so the title offers NEW TEST and no CONTINUE.
     [DefaultExecutionOrder(-50)] // after LoopManager (-100), before PlayerController (0): gates this step's input
@@ -57,6 +60,7 @@ namespace Echoes.Ending
         Camera cam;
         EndingView view;
         FinalChoice choice;
+        PreviousLineHold hold = new PreviousLineHold(null);
         SpriteRenderer playerRenderer;
         Material playerMaterial;
         bool playerFaint;
@@ -71,6 +75,7 @@ namespace Echoes.Ending
         public EndingSequence Sequence => sequence;
         public EndingView View => view;
         public bool EndingStarted => sequence.IsStarted;
+        public bool WaitingForPreviousLine => !hold.Done;
         public bool NarratorGone => narratorGone;
         public bool PlayerIsFaint => playerFaint;
         public float CorridorStartX { get; private set; }
@@ -99,6 +104,7 @@ namespace Echoes.Ending
             var def = room.Definition;
 
             game.Loop.StopRoom(); // no loop here: no echoes, no reset, R and C do nothing
+            hold = new PreviousLineHold(narrator != null ? narrator.Queue.Current : null);
 
             choice = new FinalChoice(def.LoopSeconds, BuildInfo.PhysicsHz);
             choice.Cue += OnCue;
@@ -211,7 +217,12 @@ namespace Echoes.Ending
         void FixedUpdate()
         {
             if (disposed || choice == null) return;
-            if (choice.Current == FinalChoice.State.Countdown && !sequence.IsStarted)
+            if (choice.Current == FinalChoice.State.Countdown && !sequence.IsStarted
+                && hold.Holding(narrator != null ? narrator.Queue.Current : null, Time.fixedDeltaTime))
+            {
+                jumpPressed = false; // the countdown has not started: nothing counts yet
+            }
+            else if (choice.Current == FinalChoice.State.Countdown && !sequence.IsStarted)
             {
                 var step = new FinalInput
                 {
@@ -365,5 +376,33 @@ namespace Echoes.Ending
         }
 
         void OnDestroy() => Dispose();
+    }
+
+    // Holds the final room's countdown while the previous room's line is still on screen (Q29.5 b). Pure C#.
+    public sealed class PreviousLineHold
+    {
+        public const float MaxSeconds = 4f;
+
+        readonly NarratorLine line;
+
+        // carried: the line on screen when the final room loaded (null = nothing to wait for).
+        public PreviousLineHold(NarratorLine carried)
+        {
+            line = carried;
+            Done = carried == null;
+        }
+
+        public bool Done { get; private set; }
+        public float WaitedSeconds { get; private set; }
+
+        // Once per fixed step with the line on screen now. True while the countdown must still wait: the
+        // carried line is still current (typing or holding) and MaxSeconds have not passed.
+        public bool Holding(NarratorLine current, float dt)
+        {
+            if (Done) return false;
+            WaitedSeconds += dt;
+            if (current != line || WaitedSeconds >= MaxSeconds) Done = true;
+            return !Done;
+        }
     }
 }

@@ -152,7 +152,7 @@ claim false door: Never counted.
         public void GameData_LieSubjectsAsDecided()
         {
             var scripts = NarratorScriptParser.Parse(File.ReadAllText(DataPath)).Scripts;
-            Assert.AreEqual(LieSubjects.Plate, scripts.Get("Narrator_1_4").Lies[0].Subject);
+            Assert.AreEqual(LieSubjects.DoorOnePlate, scripts.Get("Narrator_1_4").Lies[0].Subject);
             Assert.AreEqual(LieSubjects.StripedFloor, scripts.Get("Narrator_2_1").Lies[0].Subject);
             Assert.AreEqual(ClaimSays.Deadly, scripts.Get("Narrator_2_1").Lies[0].Says);
             Assert.AreEqual(LieSubjects.FakeExit, scripts.Get("Narrator_2_3").Lies[0].Subject);

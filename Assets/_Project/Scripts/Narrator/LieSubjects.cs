@@ -5,6 +5,9 @@ namespace Echoes.Narrator
     // The room objects a claim can be about. A lie is caught when a live echo touches its subject
     // (decision Q17, 2026-12-14). How each one is detected:
     //   plate                          an echo stands on any pressure plate (PlateState)
+    //   door-one-plate                 a door is open by its plates while only one plate in the room is held,
+    //                                  and a live echo is on that plate (room 1-4: "needs two plates"; DECISIONS
+    //                                  2026-12-16 Q25 add.). An echo alone on an unlinked plate catches nothing.
     //   striped-floor, spikes          an echo overlaps a hazard of that look (its hitbox)
     //   door, crash-dialog, wall-crack,
     //   moving-platform                an echo overlaps or touches the object (box + TouchMargin)
@@ -19,6 +22,7 @@ namespace Echoes.Narrator
         public const string FakeExit = "fake-exit";
         public const string Door = "door";
         public const string Plate = "plate";
+        public const string DoorOnePlate = "door-one-plate";
         public const string StripedFloor = "striped-floor";
         public const string Spikes = "spikes";
         public const string MovingPlatform = "moving-platform";
@@ -29,7 +33,7 @@ namespace Echoes.Narrator
 
         static readonly string[] all =
         {
-            Exit, FakeExit, Door, Plate, StripedFloor, Spikes, MovingPlatform, CrashDialog, CloseButton, WallCrack,
+            Exit, FakeExit, Door, Plate, DoorOnePlate, StripedFloor, Spikes, MovingPlatform, CrashDialog, CloseButton, WallCrack,
             ForgedPlate,
         };
 

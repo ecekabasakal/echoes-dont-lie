@@ -38,6 +38,26 @@ P spawn
 X exit
 ";
 
+        const string NarratedRoom = @"id: fr
+title: Before The End
+loop: 15
+maxEchoes: 0
+narrator: Narrator_FR
+---
+########
+#......#
+#......#
+#P....X#
+########
+---
+legend:
+# wall
+P spawn
+X exit
+";
+
+        const string CompletedLine = "So now you watch yourself. Good. Keep watching."; // as 3-2's
+
         GameObject go;
         GameManager game;
         SaveData save;
@@ -49,7 +69,7 @@ X exit
         }
 
         // lies: a saved lie ledger to start with (2 told, 1 caught), so the summary has something to show.
-        IEnumerator StartGame(List<RoomSource> sources)
+        IEnumerator StartGame(List<RoomSource> sources, string narratorText = null)
         {
             save = new SaveData(SaveKey);
             save.Clear();
@@ -63,6 +83,7 @@ X exit
             game = go.AddComponent<GameManager>();
             game.Configure(sources, save, false);
             go.SetActive(true);
+            if (narratorText != null) game.ConfigureNarrator(narratorText);
             yield return null; // Start (game narrator data from Resources)
             game.LoadRoom(0);
         }
@@ -105,6 +126,43 @@ X exit
             yield return WaitUntil(() => game.Narrator.Box.VisibleText.StartsWith("THIS TIME"), "the instruction");
             Assert.IsFalse(game.CurrentRoom.CrackedWalls[0].IsPassable);
             Assert.AreEqual(2, game.Ledger.ToldCount, "3-4 tells no counted lie (2 were told before it)");
+        }
+
+        // Q29.5 b: the previous room's completed line is not cut when 3-4 loads; the countdown and the
+        // instruction wait until it has typed and held (at most PreviousLineHold.MaxSeconds).
+        [UnityTest]
+        public IEnumerator PreviousRoomsCompletedLine_FinishesBeforeTheCountdownStarts()
+        {
+            string data = File.ReadAllText(Path.Combine(Application.dataPath, "_Project/Data/Narrator/Resources/EchoesNarrator.txt"))
+                + "\n[Narrator_FR]\non room-completed: " + CompletedLine + "\n";
+            yield return StartGame(new List<RoomSource> { new RoomSource("fr", NarratedRoom), FileSource("3-4") }, data);
+            yield return WaitUntil(() => !game.Bridge.InputBlocked, "input");
+
+            Exit exit = null;
+            foreach (var e in game.CurrentRoom.Exits)
+                if (!e.IsFake) exit = e;
+            game.Player.ResetTo(exit.transform.position);
+            yield return WaitUntil(() => game.Final != null, "3-4 to load");
+            float loadedAt = Time.time;
+
+            var carried = game.Narrator.Queue.Current;
+            Assert.IsNotNull(carried, "the completed line plays on into 3-4");
+            Assert.AreEqual(CompletedLine, carried.Text);
+            Assert.IsTrue(game.Final.WaitingForPreviousLine);
+
+            yield return WaitUntil(() => game.Final.Choice.Step > 0, "the countdown to start");
+            Assert.AreNotSame(carried, game.Narrator.Queue.Current, "the line had finished typing and its hold first");
+            Assert.That(Time.time - loadedAt, Is.GreaterThan(1f).And.LessThan(PreviousLineHold.MaxSeconds + 0.5f));
+            Assert.AreEqual(FinalChoice.State.Countdown, game.Final.Choice.Current, "nothing counted as moving meanwhile");
+            yield return WaitUntil(() => game.Narrator.Box.VisibleText.StartsWith("THIS TIME"), "the instruction after it");
+        }
+
+        [UnityTest]
+        public IEnumerator Room3_4_WithoutAPreviousLine_StartsTheCountdownAtOnce()
+        {
+            yield return StartGame(new List<RoomSource> { FileSource("3-4") });
+            Assert.IsFalse(game.Final.WaitingForPreviousLine);
+            yield return WaitUntil(() => game.Final.Choice.Step > 0, "the countdown to start");
         }
 
         [UnityTest]

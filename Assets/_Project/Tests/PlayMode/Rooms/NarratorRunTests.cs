@@ -107,12 +107,16 @@ on fake-exit-echo: Your echo left.
             yield return StartGame(new List<RoomSource> { FileSource("1-4") });
             yield return WaitUntil(() => !game.Bridge.InputBlocked, "input");
 
-            // Stand on a plate (the claim is about plates), end the loop there: echo 1 replays it.
-            game.Player.ResetTo(game.CurrentRoom.Plates[0].transform.position);
+            // Stand on plate a (the door's plate), end the loop there: echo 1 replays it and door A opens with
+            // only that plate held.
+            game.Player.ResetTo(Plate1_4(linked: true).transform.position);
             yield return PlayMinLoop();
+            Assert.AreEqual(0, game.Ledger.CaughtCount, "the player alone on a does not catch it (an echo must)");
             game.Bridge.RequestEndLoop();
-            yield return WaitUntil(() => game.Ledger.CaughtCount == 1, "echo 1 to stand on the plate");
+            yield return WaitUntil(() => game.Ledger.CaughtCount == 1, "echo 1 to stand on plate a");
             Assert.AreEqual(2, game.Loop.LoopNumber);
+            Assert.IsTrue(game.CurrentRoom.Doors[0].IsOpen, "the door really opened");
+            Assert.IsTrue(game.Narrator.Room.HasFired(NarratorEvent.LieCaught), "\"Hm. It opened.\"");
             Assert.AreEqual(1, LieLedger.Deserialize(save.Lies).CaughtCount, "saved for CONTINUE");
 
             Exit exit = null;
@@ -122,6 +126,34 @@ on fake-exit-echo: Your echo left.
             yield return WaitUntil(() => game.IsEndOfDemo, "the end-of-demo screen");
             Assert.AreEqual("You caught 1 of 1 lie.", game.EndScreen.NoteText);
             Assert.IsTrue(game.EndScreen.NoteVisible);
+        }
+
+        // 1-4's plates: a is linked to door A, b is the decoy (left of the spawn).
+        PressurePlate Plate1_4(bool linked)
+        {
+            var plates = game.CurrentRoom.Plates;
+            Assert.AreEqual(2, plates.Count);
+            bool firstIsA = plates[0].transform.position.x > plates[1].transform.position.x;
+            return linked == firstIsA ? plates[0] : plates[1];
+        }
+
+        [UnityTest]
+        public IEnumerator EchoOnlyOnTheDecoyPlate_DoesNotCatchThe1_4Lie_AndSaysNothing()
+        {
+            yield return StartGame(new List<RoomSource> { FileSource("1-4") });
+            yield return WaitUntil(() => !game.Bridge.InputBlocked, "input");
+
+            var decoy = Plate1_4(linked: false);
+            game.Player.ResetTo(decoy.transform.position);
+            yield return PlayMinLoop();
+            game.Bridge.RequestEndLoop();
+            yield return WaitUntil(() => game.Loop.LoopNumber == 2, "loop 2");
+            yield return WaitUntil(() => decoy.IsActive && game.Loop.Controller.Step > game.Loop.Controller.MinLoopSteps + 25,
+                "echo 1 to stand on plate b for a while");
+
+            Assert.IsFalse(game.CurrentRoom.Doors[0].IsOpen, "b opens nothing");
+            Assert.AreEqual(0, game.Ledger.CaughtCount);
+            Assert.IsFalse(game.Narrator.Room.HasFired(NarratorEvent.LieCaught), "no \"Hm. It opened.\"");
         }
 
         [UnityTest]

@@ -60,6 +60,18 @@ namespace Echoes.Tests.Audio
             Assert.That(2f * loudest, Is.LessThan(1f));
         }
 
+        // Release fix: every sound loud enough for laptop speakers in WebGL; the echo chime is not quieter
+        // than the death crunch it usually follows by one step.
+        [Test]
+        public void Library_PeaksAreLevelled_EchoChimeIsTheLoudest()
+        {
+            foreach (var p in new[] { SfxLibrary.Jump, SfxLibrary.EchoCreated, SfxLibrary.Death, SfxLibrary.Blip })
+                Assert.That(p.Volume, Is.InRange(0.2f, SfxLibrary.MaxPeak));
+            Assert.That(SfxLibrary.EchoCreated.Volume, Is.GreaterThanOrEqualTo(SfxLibrary.Death.Volume));
+            Assert.That(SfxLibrary.EchoCreated.Volume, Is.GreaterThanOrEqualTo(SfxLibrary.Jump.Volume));
+            Assert.That(SfxLibrary.EchoCreated.Volume, Is.GreaterThan(SfxLibrary.Blip.Volume));
+        }
+
         [Test]
         public void Noise_DifferentSeedGivesDifferentSamples()
         {
