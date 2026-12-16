@@ -9,6 +9,7 @@ namespace Echoes.Narrator
 {
     // Watches which room objects the live echoes touch, for the lie bookkeeping and the hazard reactions:
     //  - a live echo touching a subject of an uncaught lie -> RoomNarration.EchoTouched(subject)
+    //    (door-one-plate: a door open by its plates, only one plate held, a live echo on that plate)
     //  - a live echo touching a NON-lethal hazard a claim called deadly -> EchoSurvivedDeadly
     //  - an echo that dies while touching a hazard a claim called safe -> EchoDiedOnSafe
     // Event-based subjects (fake-exit, close-button, forged-plate) are wired by NarratorDirector instead.
@@ -31,9 +32,11 @@ namespace Echoes.Narrator
             public float Margin;
             public Hazard Hazard;
             public PressurePlate Plate;
+            public Door OpenDoor; // door-one-plate: this door open with one plate held
         }
 
         readonly List<Area> areas = new List<Area>(16);
+        readonly List<PressurePlate> plates = new List<PressurePlate>(8);
         readonly List<Collider2D> hits = new List<Collider2D>(8);
         ContactFilter2D filter;
         RoomNarration narration;
@@ -55,10 +58,15 @@ namespace Echoes.Narrator
             controller = loopController;
             filter = WorldBodies.Filter;
             areas.Clear();
+            plates.Clear();
             if (narration == null || room == null) return;
 
             foreach (var p in room.Plates)
-                if (p != null) AddArea(LieSubjects.Plate, null, 0f, null, p);
+            {
+                if (p == null) continue;
+                plates.Add(p);
+                AddArea(LieSubjects.Plate, null, 0f, null, p);
+            }
             foreach (var h in room.Hazards)
             {
                 if (h == null) continue;
@@ -66,7 +74,11 @@ namespace Echoes.Narrator
                 if (subject != null) AddArea(subject, h.GetComponent<BoxCollider2D>(), 0f, h, null);
             }
             foreach (var d in room.Doors)
-                if (d != null) AddArea(LieSubjects.Door, d.GetComponent<BoxCollider2D>(), TouchMargin, null, null);
+            {
+                if (d == null) continue;
+                AddArea(LieSubjects.Door, d.GetComponent<BoxCollider2D>(), TouchMargin, null, null);
+                areas.Add(new Area { Subject = LieSubjects.DoorOnePlate, OpenDoor = d });
+            }
             foreach (var b in room.DialogBlocks)
                 if (b != null) AddArea(LieSubjects.CrashDialog, b.Collider, TouchMargin, null, null);
             foreach (var w in room.CrackedWalls)
@@ -95,6 +107,7 @@ namespace Echoes.Narrator
             narration = null;
             spawner = null;
             areas.Clear();
+            plates.Clear();
         }
 
         void OnDestroy() => Unbind();
@@ -127,6 +140,18 @@ namespace Echoes.Narrator
                 var area = areas[a];
                 if (!Matters(area)) continue;
 
+                if (area.OpenDoor != null)
+                {
+                    var held = DoorOpenOnOnePlate(area.OpenDoor);
+                    if (held == null) continue;
+                    for (int i = 0; i < echoes; i++)
+                    {
+                        var echo = spawner.GetActive(i);
+                        if (echo != null && !echo.IsDead && held.State.Contains(echo.Body)) Touch(area, i);
+                    }
+                    continue;
+                }
+
                 if (area.Plate != null)
                 {
                     for (int i = 0; i < echoes; i++)
@@ -149,6 +174,21 @@ namespace Echoes.Narrator
                     if (index >= 0) Touch(area, index);
                 }
             }
+        }
+
+        // The one held plate when `door` is open by its plates (not merely held open by a body in the doorway)
+        // and exactly one plate of the room is held; otherwise null.
+        PressurePlate DoorOpenOnOnePlate(Door door)
+        {
+            if (!door.IsOpen || door.LinkCount == 0 || !door.EvaluateLinks()) return null;
+            PressurePlate held = null;
+            for (int i = 0; i < plates.Count; i++)
+            {
+                if (!plates[i].IsActive) continue;
+                if (held != null) return null;
+                held = plates[i];
+            }
+            return held;
         }
 
         int EchoCount => spawner != null ? Mathf.Min(spawner.ActiveCount, onSafeHazard.Length) : 0;

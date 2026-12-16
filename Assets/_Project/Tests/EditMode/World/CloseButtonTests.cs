@@ -51,11 +51,48 @@ namespace Echoes.Tests
             Assert.IsTrue(button.TouchTrigger.isTrigger);
             Assert.AreEqual(Layers.Trigger, button.TouchTrigger.gameObject.layer);
             Assert.Greater(button.TouchTrigger.size.x, button.Solid.size.x);
-            Assert.Greater(button.TouchTrigger.size.y, button.Solid.size.y, "standing on it touches it");
 
+            // Q23: standing on top does not count; sides and bottom do.
             var touch = button.TouchTrigger;
-            Assert.AreEqual(0.5f + CloseButton.TouchMarginTop, touch.offset.y + touch.size.y * 0.5f, 1e-5f, "top edge");
+            Assert.AreEqual(0f, CloseButton.TouchMarginTop, "standing on CLOSE GAME does not press it");
+            float top = touch.offset.y + touch.size.y * 0.5f;
+            Assert.AreEqual(0.5f + CloseButton.TouchTopEdge, top, 1e-5f, "top edge");
+            Assert.Less(top, 0.5f - 2f * Physics2D.defaultContactOffset,
+                "below the block's top by more than two contact offsets: a body resting on it is not inside");
             Assert.AreEqual(-0.5f - CloseButton.TouchMargin, touch.offset.y - touch.size.y * 0.5f, 1e-5f, "bottom edge");
+        }
+
+        // A player-sized body on layer Player at `center` (kinematic, so the overlap query sees it).
+        Collider2D Body(Vector2 center)
+        {
+            var go = new GameObject("Body") { layer = Layers.Player };
+            go.transform.SetParent(root.transform);
+            go.transform.position = center;
+            go.AddComponent<Rigidbody2D>().bodyType = RigidbodyType2D.Kinematic;
+            var box = go.AddComponent<BoxCollider2D>();
+            box.size = new Vector2(1f, 1.25f);
+            return box;
+        }
+
+        static int Overlaps(CloseButton button)
+        {
+            Physics2D.SyncTransforms();
+            return button.TouchTrigger.Overlap(WorldBodies.Filter, new System.Collections.Generic.List<Collider2D>());
+        }
+
+        [Test]
+        public void StandingOnTop_DoesNotTouch_ButTheSideAndBottomDo()
+        {
+            var button = MakeButton();
+            float rest = 2f * Physics2D.defaultContactOffset; // the gap Physics2D keeps between resting bodies
+            var body = Body(new Vector2(0f, 0.5f + 0.625f + rest));
+            Assert.AreEqual(0, Overlaps(button), "standing on top");
+
+            body.transform.position = new Vector2(1.5f + 0.5f + rest, 0f);
+            Assert.AreEqual(1, Overlaps(button), "walking into its side");
+
+            body.transform.position = new Vector2(0f, -0.5f - 0.625f - rest);
+            Assert.AreEqual(1, Overlaps(button), "jumping into it from below");
         }
 
         [Test]

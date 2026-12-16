@@ -11,8 +11,10 @@ namespace Echoes.World
 {
     // The fake crash dialog's CLOSE GAME button (room 3-1, legend kind 'close-button'). Solid like a wall
     // (layer World) and pressed by touching it (decision 2026-12-14: no mouse): a trigger slightly larger
-    // than the block (TouchMargin at the sides and bottom, TouchMarginTop on top) catches walking into it
-    // and, while TouchMarginTop > 0, standing on it.
+    // than the block at the sides and bottom (TouchMargin) catches walking or jumping into it. Standing on top
+    // does not count (Q23, 2026-12-16): TouchMarginTop is 0, and the trigger's top edge then sits
+    // TopContactInset below the block's top, so a body resting on it (Physics2D keeps both contact offsets
+    // apart, and overlap queries count that gap) is not inside the trigger.
     //
     // Player touches it: PlayerTouched, then the loop ends like a death (LoopEndReason.Death), so a recording
     // longer than the minimum still becomes an echo. Application.Quit is never called (Section 5, 3-1).
@@ -23,10 +25,16 @@ namespace Echoes.World
     {
         public const float TouchMargin = 0.05f;
 
-        // How far the touch area reaches above the button. > 0: standing on CLOSE GAME presses it (current
-        // behavior); 0 would make it a platform you can stand on and press only from the sides/below
-        // (open question to Ece, QA finding 4).
-        public const float TouchMarginTop = TouchMargin;
+        // How far the touch area reaches above the button. 0 (Q23): CLOSE GAME is a platform you can stand
+        // on; only its sides and bottom press it. > 0 would make standing on it press it.
+        public const float TouchMarginTop = 0f;
+
+        // Top edge of the touch area relative to the block's top: TouchMarginTop, or (when that is 0) just
+        // below the top by both bodies' contact offsets plus a little, so resting on it never overlaps.
+        public static float TouchTopEdge => TouchMarginTop > 0f ? TouchMarginTop : -TopContactInset;
+        public static float TopContactInset => 3f * Physics2D.defaultContactOffset;
+
+        // Open question to Ece
 
         // Open question to Ece: does an echo touching CLOSE GAME reset the room too? Default: no.
         public static bool EchoTouchResetsRoom = false;
@@ -60,8 +68,9 @@ namespace Echoes.World
             go.transform.SetParent(transform, false);
             touch = go.AddComponent<BoxCollider2D>();
             touch.isTrigger = true;
-            touch.size = size + new Vector2(2f * TouchMargin, TouchMargin + TouchMarginTop);
-            touch.offset = new Vector2(0f, (TouchMarginTop - TouchMargin) * 0.5f);
+            float top = TouchTopEdge;
+            touch.size = size + new Vector2(2f * TouchMargin, TouchMargin + top);
+            touch.offset = new Vector2(0f, (top - TouchMargin) * 0.5f);
 
             // Concept: solid white button, dark label.
             WorldSprites.AddTiledVisual(transform, WorldSprites.Solid, size, Layers.World);

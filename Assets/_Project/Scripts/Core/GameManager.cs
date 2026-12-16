@@ -23,8 +23,8 @@ namespace Echoes.Core
     //
     // Final room (3-4, a room with a cracked wall): no lamp, no HUD, its exit does not complete the room;
     // Ending.FinalRoom runs it and the ending (credits, summary, back to title). The previous room's completed
-    // line is cut so the final instruction starts at once. The end-of-demo screen shows only if the room list
-    // ends without a final room.
+    // line plays on; FinalRoom holds the countdown until it has finished (Q29.5 b). The end-of-demo screen
+    // shows only if the room list ends without a final room.
     public sealed class GameManager : MonoBehaviour
     {
         public const string EndOfDemoHeading = "END OF DEMO";
@@ -289,7 +289,6 @@ namespace Echoes.Core
             if (!advancePending) return;
             advancePending = false;
             int next = sequence.Next(RoomIndex);
-            if (next != RoomSequence.EndOfDemo && rooms[next].IsFinalRoom) keepNarratorLine = false;
             if (next == RoomSequence.EndOfDemo) ShowEndOfDemo();
             else LoadRoom(next);
         }
