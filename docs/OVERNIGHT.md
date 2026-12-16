@@ -1,9 +1,27 @@
 # Overnight log — 2026-12-15 → 12-16
 
-Rules: no push, no publishing, no branch deletion, no destructive git; commits on local branches only; questions go to `docs/QUESTIONS.md` and the task is marked blocked.
+## Summary for the morning (written 05:15, work stopped: everything left needs Ece)
 
-## Questions waiting for Ece
-See `docs/QUESTIONS.md`: Q10c (exact date), Q20 (branch pushes), Q22 (hint wording), Q23 (3-1 CLOSE GAME and echoes), Q24 (2-1 upper EXIT), Q25 (narrator script v2 approval), Q26 (QUIT in the browser), font license check.
+**Play build #1 (rooms 1-1…1-4)**, the playtest build:
+1. In Terminal: `cd ~/Projects/echoes-dont-lie && python3 -m http.server 8000 --directory Builds/WebGL`
+2. Open http://localhost:8000 in Chrome or Safari, wait for loading (114 MB dev build, about 10–30 s), **click the game once** so it gets the keyboard.
+3. Stop the server with Ctrl+C when done.
+
+**Optional, build #2 preview (all 9 rooms + both endings, style, narrator, sounds):** same steps with `--directory .claude/worktrees/m2/Builds/WebGL`. It's a development build: **PgDn / PgUp jump to the next / previous room**. Narrator lines are the unapproved draft; fonts are the built-in placeholder. The 4 sounds can also be heard as WAVs in `Builds/audio-preview/`.
+
+**Done tonight** (all on local branches, nothing pushed or published):
+- Answers recorded (DECISIONS 2026-12-15); spec aligned to "no red floor".
+- Build #1 checked in a browser, one bug fixed (hint arrows), rebuilt: EditMode 283/283, PlayMode 13/13.
+- `m2/integration` now has the whole game: narrator system + lie count, rooms 2-1, 2-3, 3-1, 3-2, 3-4, forged echo, crash dialog, fake exit, both endings + credits + summary, 4 generated sounds, Style E (background cycle, dither, lamp, concept title/HUD), dev room-jump, README build/play instructions, GDD draft.
+- At `f7ff5d7`: **EditMode 529/529, PlayMode 46/46**, including tests that **play every room's intended solution with real input** (they found and we fixed a plate bug that made 3-2 solvable with 1 echo). WebGL dev + release builds and a macOS release build all succeed; release WebGL loads in Chrome.
+- Branches: `m1/integration` = build #1 + docs (this log, QUESTIONS, DECISIONS). `m2/integration` = everything (merged from `feat/memory-lies`, `feat/rooms-ch2`, `feat/narrator`, `feat/rooms-ch3`, `feat/audio`, `feat/style-hookup`, `feat/ending`, `feat/dev-tools`, `test/room-solutions`).
+
+**Waiting for Ece** (details and recommendations in `docs/QUESTIONS.md`):
+- Q10c exact hand-in date · Q20 may I push branches for PRs · **Q25 approve the narrator script** (+ 1-4 catch-rule mismatch) · font license check (Silkscreen, VT323).
+- Q22 hint wording · Q23 CLOSE GAME rules · Q24 2-1 upper EXIT · Q26 QUIT in the browser · Q27 narrator details · Q28 style details · Q29 final room/endings · Q30 skeptic vs. caught lies.
+- Next once answered: apply answers → PR(s) into `main` (after your OK to push) → build #3 with fonts → GitHub Pages (after your OK).
+
+Rules: no push, no publishing, no branch deletion, no destructive git; commits on local branches only; questions go to `docs/QUESTIONS.md` and the task is marked blocked.
 
 ## Log
 
