@@ -32,6 +32,7 @@ Questions waiting for Ece's answer. Once answered, each one moves to `DECISIONS.
   6. Countdown starts: (a) when the room loads, as in the concept (current, recommended); (b) after the instruction has finished typing.
   7. "Moving" = left/right input above 0.2, a jump press, or the player shifted more than 0.05 tiles. The detector arms once keys are released (or after 0.5 s), so a key still held from 3-2 doesn't count. OK?
   8. Credits wording (also README credits): now only "ECHOES DON'T LIE" / "A game by Ece Kabasakal" (+ font line once the fonts are in). What should the credits say?
+- **Q30 Lies a skeptic never "catches".** With the rule "caught = an echo touches the subject", a player who correctly distrusts the narrator without testing gets no credit: in 2-3 the intended 1-echo solution never sends an echo into the fake EXIT, and in 3-1 nobody needs to touch CLOSE GAME. Options: (a) keep the rule; the summary rewards testing, not guessing (current, recommended: matches "trust is a resource, checking costs echoes"); (b) also count a lie as caught when the room is solved without acting on it (e.g. never entering the fake exit); (c) make 2-3 need the test (geometry change).
 
 ## Open, not blocking yet
 
