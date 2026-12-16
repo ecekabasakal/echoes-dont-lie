@@ -1,5 +1,11 @@
 # Overnight log — 2026-12-15 → 12-16
 
+## Night 2026-12-16/17 (progress demo today; hand-in date open)
+- Figure + fonts merged (`078193d`). EditMode 563/563, PlayMode 49/49, 0 warnings. Release WebGL 14 MB, dev WebGL, macOS release: 0 warnings. Preview: `docs/preview/figure.png`.
+- Chrome: release build checked (title lineup, figure, fonts); 4-min soak flat at 256 MB, no errors.
+- Safari: "Allow Remote Automation" is still refused by safaridriver (it probably needs a Safari restart or `sudo safaridriver --enable`), and macOS blocks simulated keystrokes. Workaround: the demo build has a self-playing soak mode (`?soak` in the URL; demo builds only). Idle Safari check of the release build: loaded once, no reload in 4 min.
+- `docs/DEMO.md` + `tools/demo-local.sh` (local release build with PgUp/PgDn room jumps: `BuildScript -echoesDemo`).
+
 ## Release day 2026-12-16 (hand-in 2026-12-17) — short status
 - 07:40 Feature freeze. Safari crash investigation: a 4-minute soak test of the dev build in Chrome (loops, clears, 36 room jumps) shows **no memory leak** (WASM heap flat at 192 MB, no errors). Main suspect: the 115 MB development build plus WebAssembly memory growth in Safari. Release build settings changed: fixed 256 MB heap, 1 GB cap, default GPU, no IndexedDB caching (`0673714`). Release build being made. Safari automation needs Ece to switch on "Allow remote automation".
 - 09:25 Release build with the new settings: 14 MB, 0 warnings; the heap is fixed at 256 MB, capped at 1 GB (`5a5e839`). 4-minute Chrome soak: heap flat at 256 MB, no errors. Safari still untested (automation off).
