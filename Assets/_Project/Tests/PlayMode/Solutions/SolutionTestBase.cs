@@ -121,6 +121,11 @@ namespace Echoes.Tests
 
         void Key(ButtonControl key, bool down)
         {
+            // When the coroutine resumes after WaitForFixedUpdate, the Input System's current state buffers are not
+            // the ones the test keyboard was set up in, and Press/Release throw "Control '...' does not have an
+            // associated state" (Input System 1.20; after a plain frame it works). An input update first switches
+            // them back; no events are queued at this point, so it changes nothing else.
+            InputSystem.Update();
             if (down) Press(key);
             else Release(key);
             InputSystem.Update();
