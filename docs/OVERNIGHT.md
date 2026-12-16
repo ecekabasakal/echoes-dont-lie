@@ -114,3 +114,8 @@ See `docs/QUESTIONS.md`: Q10c (exact date), Q20 (branch pushes), Q22 (hint wordi
 
 ### 04:20 — usage limit again (00:25–04:20), resumed
 - `qa-tester` stopped at the limit after the release rebuild and before the dev build. Resumed at 04:20 to finish (dev build + warning check).
+
+### 04:35 — all rooms seen in the browser; solution tests started
+- `qa-tester` (finished after the pause): HEAD `f189104`, **EditMode 529/529, PlayMode 34/34**. Release WebGL build `.claude/worktrees/m2/Builds/WebGL-release` (14 MB): room jump compiled out (false). Dev build `.claude/worktrees/m2/Builds/WebGL` (115 MB): 0 warnings from our code.
+- Stepped through all 9 rooms in headless Chrome with PgDn: every room loads and renders as intended (2-1 spikes/stripes/platform; 2-3 real and fake EXIT identical; 3-1 crash dialog with labels; 3-2 trapdoor floor; 3-4 final screen with countdown, four waiting figures and crack light). No console errors. Dev-only nit: PgDn also scrolls the browser page a little.
+- Started `gameplay-engineer` on `test/room-solutions`: PlayMode tests that play each room's documented solution with real input and physics (rooms 2-1…3-2 were only solved on paper).
