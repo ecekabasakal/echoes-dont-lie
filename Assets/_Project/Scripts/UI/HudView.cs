@@ -21,7 +21,7 @@ namespace Echoes.UI
     {
         public const string ControlsLine = "R END LOOP · HOLD C CLEAR ECHOES · ESC PAUSE";
         public const float PixelsPerTile = 40f; // 1280x720 reference / 32x18-tile view
-        public const int ControlsFontSize = 16;
+        public const int ControlsFontSize = 25;
         public const float ControlsBottom = 4f;
         public const float ControlsHeight = 22f;
         public const float SlotSize = 26f;
@@ -78,14 +78,14 @@ namespace Echoes.UI
         void Build(Transform root)
         {
             // Baseline-aligned like the concept's flex row: both boxes end at top 20 + 46.
-            seconds = UIFactory.CreateText("Seconds", root, "", 46, TextAnchor.LowerLeft, UIFactory.HeadingFont);
+            seconds = UIFactory.CreateText("Seconds", root, "", 48, TextAnchor.LowerLeft, UIFactory.HeadingFont);
             UIFactory.PlaceTopLeft(seconds.rectTransform, 32f, 14f, 80f, 52f);
-            loopLabel = UIFactory.CreateText("Loop", root, "", 26, TextAnchor.LowerLeft);
+            loopLabel = UIFactory.CreateText("Loop", root, "", 25, TextAnchor.LowerLeft);
             UIFactory.PlaceTopLeft(loopLabel.rectTransform, 112f, 34f, 360f, 32f);
 
             slotRoot = UIFactory.CreateRect("MemorySlots", root);
             UIFactory.Place(slotRoot, new Vector2(1f, 1f), new Vector2(-SlotsRight, -SlotsTop), new Vector2(0f, SlotSize));
-            echoes = UIFactory.CreateText("Memories", root, "", 26, TextAnchor.MiddleRight);
+            echoes = UIFactory.CreateText("Memories", root, "", 25, TextAnchor.MiddleRight);
             UIFactory.Place(echoes.rectTransform, new Vector2(1f, 1f), new Vector2(-SlotsRight, -SlotsTop), new Vector2(300f, SlotSize));
 
             clearBar = UIFactory.CreateRect("ClearHoldBar", root);
@@ -101,7 +101,7 @@ namespace Echoes.UI
             fillRt.anchorMax = new Vector2(0f, 1f);
             clearBar.gameObject.SetActive(false);
 
-            hint = UIFactory.CreateText("Hint", root, "", 24, TextAnchor.UpperCenter);
+            hint = UIFactory.CreateText("Hint", root, "", 25, TextAnchor.UpperCenter);
             UIFactory.Place(hint.rectTransform, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(1100f, 120f));
             hint.rectTransform.pivot = new Vector2(0.5f, 1f);
             hint.gameObject.SetActive(false);

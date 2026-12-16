@@ -57,7 +57,7 @@ Then open http://localhost:8000. Click the game once so it gets keyboard focus.
 ## Credits
 - Ece Kabasakal
 
-Fonts (from M3): Silkscreen and VT323, SIL Open Font License — license files will be included.
+Fonts: [Silkscreen](https://github.com/googlefonts/silkscreen) (Copyright 2001 The Silkscreen Project Authors) and [VT323](https://github.com/google/fonts/tree/main/ofl/vt323) (Copyright 2011 The VT323 Project Authors), both under the SIL Open Font License 1.1. License texts: [`Assets/_Project/Art/Fonts/`](Assets/_Project/Art/Fonts/).
 
 ## License
 All rights reserved.

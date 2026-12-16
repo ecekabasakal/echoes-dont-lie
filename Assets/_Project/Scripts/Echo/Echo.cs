@@ -9,7 +9,7 @@ namespace Echoes.Recording
     // through EchoSpawner.ApplyStep once per fixed step.
     //
     // Hierarchy:  Echo (layer Echo: kinematic Rigidbody2D + body BoxCollider2D)
-    //               Visual  (SpriteRenderer, shrinks while dissolving)
+    //               Visual  (SpriteRenderer: the human figure, FigureSprites; shrinks while dissolving)
     //               Head    (layer EchoHead: thin BoxCollider2D + one-way PlatformEffector2D)
     //               Marker  (SpriteRenderer "X", shown after death until the loop ends)
     public sealed class Echo : MonoBehaviour, IResettable
@@ -85,7 +85,7 @@ namespace Echoes.Recording
             bodyCollider = gameObject.AddComponent<BoxCollider2D>();
 
             visual = CreateChild("Visual", Layers.Echo).AddComponent<SpriteRenderer>();
-            visual.sprite = EchoSprites.Block;
+            visual.sprite = FigureSprites.Idle;
 
             head = CreateChild("Head", Layers.EchoHead).transform;
             headCollider = head.gameObject.AddComponent<BoxCollider2D>();
@@ -112,7 +112,7 @@ namespace Echoes.Recording
             bodyCollider.offset = offset;
             visualOffset = offset;
             visual.transform.localPosition = offset;
-            if (!IsDead) visual.transform.localScale = new Vector3(size.x, size.y, 1f);
+            if (!IsDead) visual.transform.localScale = FigureSprites.ScaleFor(size);
             head.localPosition = offset + new Vector2(0f, (size.y - headHeight) * 0.5f);
             headCollider.size = new Vector2(size.x, headHeight);
             marker.transform.localPosition = offset;
@@ -155,7 +155,7 @@ namespace Echoes.Recording
             bodyCollider.enabled = true;
             headCollider.enabled = true;
             visual.enabled = true;
-            visual.transform.localScale = new Vector3(bodySize.x, bodySize.y, 1f);
+            visual.transform.localScale = FigureSprites.ScaleFor(bodySize);
             SetGlitch(false);
             marker.enabled = false;
             FrameIndex = 0;
@@ -167,6 +167,7 @@ namespace Echoes.Recording
             body.position = frame.Position;
             lastBodyPosition = frame.Position;
             TargetPosition = frame.Position;
+            visual.sprite = FigureSprites.For(FigureFrames.Select(frame.AnimState, frame.Position.x));
             visual.flipX = !frame.FacingRight;
         }
 
@@ -181,13 +182,18 @@ namespace Echoes.Recording
             var frame = Recording[FrameIndex];
             Vector2 target = frame.Position;
             bool facingRight = frame.FacingRight;
+            var animState = frame.AnimState;
             if (Forgery != null)
             {
                 // The deviation follows the recording's clock: once the recording has ended the echo is frozen
                 // (Section 4.3), so the offset is the one of the last recorded step (FrameIndex - 1; -1 = none).
                 int deviationStep = FrameIndex - 1;
                 target.x += Forgery.OffsetAt(deviationStep);
-                if (Forgery.IsWalking(deviationStep)) facingRight = Forgery.FacingRightWhileWalking;
+                if (Forgery.IsWalking(deviationStep))
+                {
+                    facingRight = Forgery.FacingRightWhileWalking;
+                    if (animState == EchoAnimState.Idle) animState = EchoAnimState.Run; // walks the step-off, no sliding
+                }
                 if (ForgedDeviation.IsGlitchStep(step))
                 {
                     SetGlitch(true);
@@ -198,6 +204,8 @@ namespace Echoes.Recording
             }
             TargetPosition = target;
             body.MovePosition(target);
+            // Same pose the player showed at this recorded state and position (PlayerFigure).
+            visual.sprite = FigureSprites.For(FigureFrames.Select(animState, target.x));
             visual.flipX = !facingRight;
         }
 
@@ -251,7 +259,8 @@ namespace Echoes.Recording
             }
             float remaining = dissolveLeft / DissolveSeconds;
             visual.enabled = (Time.frameCount & 2) == 0;
-            visual.transform.localScale = new Vector3(bodySize.x * remaining, bodySize.y * remaining, 1f);
+            var full = FigureSprites.ScaleFor(bodySize);
+            visual.transform.localScale = new Vector3(full.x * remaining, full.y * remaining, 1f);
         }
 
         GameObject CreateChild(string childName, int layer)

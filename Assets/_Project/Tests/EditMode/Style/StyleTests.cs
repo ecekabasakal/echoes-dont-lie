@@ -89,8 +89,8 @@ namespace Echoes.Tests.Style
         [TestCase(0, DitherMode.Checker2)] // LAST LOOP
         [TestCase(1, DitherMode.Checker4)] // 2 LOOPS AGO
         [TestCase(2, DitherMode.Dots6)]    // 3 LOOPS AGO
-        [TestCase(3, DitherMode.Dots9)]
-        [TestCase(9, DitherMode.Dots9)]
+        [TestCase(3, DitherMode.Dots6)]    // 3+ loops ago: clamped, no fainter look
+        [TestCase(9, DitherMode.Dots6)]
         public void ModeForAge(int age, DitherMode expected)
         {
             Assert.AreEqual(expected, EchoLook.ModeForAge(age));

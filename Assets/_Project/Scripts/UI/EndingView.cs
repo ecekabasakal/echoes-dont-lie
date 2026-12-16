@@ -25,6 +25,7 @@ namespace Echoes.UI
         // PENDING Ece's credits decision (see the class comment).
         public const string CreditsTitle = "ECHOES DON'T LIE";
         public const string CreditsLine = "A game by Ece Kabasakal";
+        public const string FontsCreditLine = "Fonts: Silkscreen, VT323 (SIL OFL 1.1)"; // decision Q29.8
 
         Text countdown;
         RectTransform endingBand;
@@ -64,7 +65,7 @@ namespace Echoes.UI
 
             // Clear: the cycling camera background shows through (the room and player are gone by then).
             Credits = OverlayScreen.Create(parent, "Credits", CreditsTitle, Color.clear, 30);
-            Credits.SetNote(CreditsLine);
+            Credits.SetNote(CreditsLine + "\n" + FontsCreditLine); // VT323 25: two 25 px rows, centered on the note box
             Summary = OverlayScreen.Create(parent, "Summary", "", Color.clear, 30);
             Summary.Add(backToTitleLabel, backToTitle);
         }

@@ -168,6 +168,7 @@ namespace Echoes.Core
             playerGo.AddComponent<SpriteRenderer>();
             InputReader = playerGo.AddComponent<PlayerInputReader>();
             Player = playerGo.AddComponent<PlayerController>();
+            playerGo.AddComponent<Echoes.Style.PlayerFigure>(); // human figure frames, visual only
             Bridge = playerGo.AddComponent<PlayerLoopBridge>();
             playerGo.SetActive(true);
             Player.InputEnabled = false;

@@ -191,7 +191,7 @@ namespace Echoes.Tests.Style
 
             EchoLookSync.Apply(spawner);
 
-            var expected = new[] { DitherMode.Dots9, DitherMode.Dots6, DitherMode.Checker4, DitherMode.Checker2 };
+            var expected = new[] { DitherMode.Dots6, DitherMode.Dots6, DitherMode.Checker4, DitherMode.Checker2 };
             for (int i = 0; i < 4; i++)
                 Assert.AreSame(DitherMaterials.For(expected[i]), spawner.GetActive(i).Visual.sharedMaterial, $"echo {i}");
 
