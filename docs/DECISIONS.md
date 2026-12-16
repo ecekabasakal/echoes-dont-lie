@@ -122,3 +122,12 @@ Format: date, decision, who decided, short reason. Newest at the bottom.
 - Figure: 16×20 figure pixels drawn at 2× = exactly the 32×40 px collider (feet at the bottom, head at the top). Idle, 4 walk frames picked by position (one per 0.5 tile), one jump/fall frame, mirrored for facing. Echoes replay the recorded pose.
 - Echo ages: three looks as in spec 7.3; every echo 3+ loops old uses the 6 px dots (the 9 px dots were near-invisible on the thin figure). The ending crowd keeps its own mix.
 - Fonts: Silkscreen (headings, multiples of 8 px) and VT323 (body, 25 px; 30–34 px where the concept is larger). Credits screen adds "Fonts: Silkscreen, VT323 (SIL OFL 1.1)".
+
+## 2026-12-17 — Change of plan (Ece)
+
+| # | Topic | Decision | By |
+|---|---|---|---|
+| Q10c | Dates | **2026-12-17 is a progress demo** for the instructor, not the final hand-in. The final hand-in date is unknown again (tentative). Supersedes the 2026-12-16 "hand-in tomorrow". | Ece |
+| — | Figure, fonts | Approved: merge if all tests pass and the figure matches the concept's 1-bit style. Preview for Ece: `docs/preview/figure.png`. | Ece |
+| — | Pages | Approved: publish the release build once it is clean in Chrome and Safari; link at the top of `docs/OVERNIGHT.md` and in the README. | Ece |
+| — | Demo | `docs/DEMO.md`: how to open the game, a 3–5 minute path (striped-floor lie, fake exit, fake crash, final choice), room jumps (local dev build if the published one can't), done / next list. | Ece |
