@@ -104,6 +104,15 @@ namespace Echoes.EditorTools
                 : WebGLExceptionSupport.ExplicitlyThrownExceptionsOnly;
             PlayerSettings.defaultWebScreenWidth = 1280;
             PlayerSettings.defaultWebScreenHeight = 720;
+
+            // Safari stability (2026-12-16): start with a heap above what the game uses (the dev build measured
+            // 192 MB), so the browser never grows the WebAssembly memory while playing, and cap it at 1 GB instead
+            // of 2 GB. Default GPU preference (no forced switch to the discrete GPU). No IndexedDB data caching.
+            PlayerSettings.WebGL.initialMemorySize = 256;
+            PlayerSettings.WebGL.maximumMemorySize = 1024;
+            PlayerSettings.WebGL.memoryGrowthMode = WebGLMemoryGrowthMode.Geometric;
+            PlayerSettings.WebGL.powerPreference = WebGLPowerPreference.Default;
+            PlayerSettings.WebGL.dataCaching = false;
         }
     }
 }
