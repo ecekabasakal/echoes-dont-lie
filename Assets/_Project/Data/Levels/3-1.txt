@@ -1,0 +1,61 @@
+// Room 3-1 "The Crash" (Chapter 3). The game "crashes": the fake error dialog ECHOES.EXE // FATAL ERROR
+// (15 x 5 tiles, x 9-23, y 3-7, as in docs/concept/concept-crash.html) floats over the floor and is part of the room.
+// Lies: "Touch CLOSE GAME. It is the only way out now." (FALSE: it only resets the room.)
+//       "Do not touch the error. It is not part of the room." (FALSE, draft Q-d: the title bar is the way out.)
+// No hazards. Loop 15 s. maxEchoes 3: 1 needed, 2 spare for players who test CLOSE GAME (each touch longer
+//   than 0.5 s becomes an echo).
+// CLOSE GAME rules: pending Q23. The design does not depend on the answer: CLOSE GAME (x 19-22) is in the dialog's
+//   bottom edge, its top faces the closed dialog interior and can never be stood on; it can only be touched from
+//   below. The intended solution never jumps under it, and no echo of the solution touches it.
+//
+// Layout (x from the left, y from the bottom): floor top 1. Dialog: bottom edge y 3 (F frame, R REPORT x 15-17,
+// C CLOSE GAME x 19-22), side frames x 9 and x 23, title bar T y 7 (top 8). Interior closed and empty (dialog text).
+// 2 tiles of headroom under the dialog: walking under it is safe, a full jump under CLOSE GAME touches it.
+// Right side: step x 26-27 (top 3), pillar x 28-30 (top 5), ledge x 24-26 (top 7) next to the title bar.
+// Exit X on the upper-left ledge x 1-7 (top 11), 3 tiles above the title bar.
+//
+// Intended solution:
+//   Loop 1: run right under the dialog (do not jump under it) to x 25 (about 3.8 s). Hop onto the step (x 26-27,
+//           2 up), the pillar (x 28, 2 up), jump left onto the ledge (x 26, 2 up, 1-tile gap), step left onto the
+//           title bar (x 23, 1 up). Run left along the title bar to its left end (x 9, about 8 s). Press R.
+//           Echo 1 ends standing on the error message.
+//   Loop 2: follow the same route; echo 1 freezes at the title bar's left end at about 8 s. Jump onto its head
+//           (feet 9), full-jump left onto the exit ledge (9 + 2.5 = 11.5 > 11, 1-tile gap), enter X. About 10 s.
+// Minimum echoes: 1. Solo is impossible: the exit ledge is 3 above the title bar (jump 2.5); nothing else is
+//   within reach of it. No route avoids the dialog: the title bar is the only way to the exit ledge.
+// Tells: touching CLOSE GAME resets the room and the game does not close (narrator: "You are still here.").
+//   Echo 1 stands on the title bar and nothing happens to it: the error is solid and part of the room.
+// Believer: jumps into CLOSE GAME from below (it hangs right over the obvious path to the right); each touch
+//   only resets the room and may cost an echo (2 spare). Under Q23 (b) such an echo resets the room again when
+//   it replays the touch: clear echoes (hold C).
+// Movement needed: full jump > 2 (2-tile steps) and < 3 (title bar to exit ledge). Under the dialog a full jump
+//   from the floor must reach above 2 (head > 3) so CLOSE GAME is easy to touch; a tap jump (0.8) stays clear.
+id: 3-1
+title: The Crash
+loop: 15
+maxEchoes: 3
+narrator: Narrator_3_1
+---
+################################
+#.XX...........................#
+#.XX...........................#
+########.......................#
+#..............................#
+#..............................#
+#........TTTTTTTTTTTTTTT.......#
+#........F.............F###....#
+#........F.............F.......#
+#........F.............F....####
+#........FFFFFFRRRFCCCCF....####
+#.........................######
+#.P.......................######
+################################
+---
+legend:
+# wall
+P spawn
+X exit
+T dialog
+F dialog
+R report-button
+C close-button

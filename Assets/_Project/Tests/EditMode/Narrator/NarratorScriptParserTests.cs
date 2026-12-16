@@ -1,0 +1,196 @@
+using System.IO;
+using Echoes.Levels;
+using Echoes.Narrator;
+using NUnit.Framework;
+using UnityEngine;
+
+namespace Echoes.Tests.Narrator
+{
+    public class NarratorScriptParserTests
+    {
+        const string Sample = @"
+// comment
+[Room_A]
+say: Hello there.
+claim true exit: Reach the exit.
+claim false striped-floor deadly: The striped floor kills: really.
+claim false plate: Two plates.
+on first-echo: That is you.
+on room-completed: Done.
+on room-completed: Really done.
+
+[Room_B]
+lies: not-counted
+claim false door: Never counted.
+";
+
+        static string DataPath => Path.Combine(Application.dataPath, "_Project/Data/Narrator/Resources/EchoesNarrator.txt");
+
+        [Test]
+        public void Sample_ParsesLinesClaimsAndReactions()
+        {
+            var r = NarratorScriptParser.Parse(Sample);
+            Assert.IsTrue(r.Success, r.ToString());
+            Assert.AreEqual(2, r.Scripts.Count);
+
+            var a = r.Scripts.Get("Room_A");
+            Assert.AreEqual(4, a.Lines.Count);
+            Assert.AreEqual("Hello there.", a.Lines[0].Text);
+            Assert.IsFalse(a.Lines[0].IsClaim);
+            Assert.IsNull(a.Lines[0].Subject);
+
+            Assert.IsTrue(a.Lines[1].IsClaim);
+            Assert.IsTrue(a.Lines[1].IsTrue);
+            Assert.AreEqual(LieSubjects.Exit, a.Lines[1].Subject);
+
+            var stripes = a.Lines[2];
+            Assert.IsTrue(stripes.IsLie);
+            Assert.AreEqual("The striped floor kills: really.", stripes.Text, "text may contain ':'");
+            Assert.AreEqual(ClaimSays.Deadly, stripes.Says);
+            Assert.AreEqual(ClaimSays.Deadly, a.SaysAbout(LieSubjects.StripedFloor));
+            Assert.AreEqual(ClaimSays.None, a.SaysAbout(LieSubjects.Spikes));
+
+            Assert.AreEqual(2, a.Lies.Count);
+            Assert.AreEqual(2, a.CountedLies);
+            Assert.AreEqual("Room_A#0", a.LieKey(0));
+            Assert.AreEqual("Room_A#1", a.LieKey(1));
+
+            Assert.AreEqual("That is you.", a.Reactive(NarratorEvent.FirstEcho)[0].Text);
+            Assert.AreEqual(2, a.Reactive(NarratorEvent.RoomCompleted).Count);
+            Assert.AreEqual(0, a.Reactive(NarratorEvent.FirstDeath).Count);
+            Assert.IsTrue(a.CountsLies);
+
+            var b = r.Scripts.Get("Room_B");
+            Assert.IsFalse(b.CountsLies);
+            Assert.AreEqual(1, b.Lies.Count);
+            Assert.AreEqual(0, b.CountedLies);
+        }
+
+        [Test]
+        public void MissingIds_GiveNoScript()
+        {
+            var r = NarratorScriptParser.Parse(Sample);
+            Assert.IsNull(r.Scripts.Get(null));
+            Assert.IsNull(r.Scripts.Get(""));
+            Assert.IsNull(r.Scripts.Get("Nope"));
+            Assert.AreEqual(0, NarratorScriptParser.Parse(null).Scripts.Count);
+        }
+
+        [TestCase("say: outside a section", "outside")]
+        [TestCase("[A]\nshout: hi", "unknown keyword")]
+        [TestCase("[A]\nsay hi", "expected")]
+        [TestCase("[A]\nsay:", "empty text")]
+        [TestCase("[A]\nclaim maybe plate: x", "'true' or 'false'")]
+        [TestCase("[A]\nclaim false lava: x", "unknown subject")]
+        [TestCase("[A]\nclaim false plate deadly: x", "only for hazard")]
+        [TestCase("[A]\nclaim false spikes sharp: x", "'deadly' or 'safe'")]
+        [TestCase("[A]\nclaim false: x", "expected 'claim")]
+        [TestCase("[A]\non first-hug: x", "unknown event")]
+        [TestCase("[A]\non: x", "argument")]
+        [TestCase("[A]\nlies: maybe", "not-counted")]
+        [TestCase("[A]\n[A]", "twice")]
+        [TestCase("[A B]", "bad script id")]
+        [TestCase("[A", "bad section")]
+        public void BadInput_IsReportedWithLineNumber_NeverThrows(string text, string expected)
+        {
+            var r = NarratorScriptParser.Parse(text, "test");
+            Assert.IsFalse(r.Success);
+            StringAssert.Contains(expected, r.ToString());
+            StringAssert.StartsWith("test (", r.Errors[0]);
+        }
+
+        [Test]
+        public void BadLine_IsSkipped_RestStillLoads()
+        {
+            var r = NarratorScriptParser.Parse("[A]\nsay: one\nshout: two\nsay: three");
+            Assert.AreEqual(1, r.Errors.Count);
+            StringAssert.Contains("(3)", r.Errors[0]);
+            Assert.AreEqual(2, r.Scripts.Get("A").Lines.Count);
+        }
+
+        [Test]
+        public void EventNames_RoundTrip()
+        {
+            for (int i = 0; i < NarratorEvents.Count; i++)
+            {
+                var e = (NarratorEvent)i;
+                Assert.IsTrue(NarratorEvents.TryParse(NarratorEvents.NameOf(e), out var back));
+                Assert.AreEqual(e, back);
+            }
+        }
+
+        // ---------- the real data file ----------
+
+        [Test]
+        public void GameData_ParsesWithoutErrors_AndIsMarkedDraft()
+        {
+            string text = File.ReadAllText(DataPath);
+            StringAssert.StartsWith("// DRAFT", text.TrimStart('﻿'));
+            var r = NarratorScriptParser.Parse(text, "EchoesNarrator.txt");
+            Assert.IsTrue(r.Success, r.ToString());
+        }
+
+        [TestCase("Narrator_1_1", 0)]
+        [TestCase("Narrator_1_2", 0)]
+        [TestCase("Narrator_1_3", 0)]
+        [TestCase("Narrator_1_4", 1)]
+        [TestCase("Narrator_2_1", 1)]
+        [TestCase("Narrator_2_3", 1)]
+        [TestCase("Narrator_3_1", 2)]
+        [TestCase("Narrator_3_2", 1)]
+        [TestCase("Narrator_3_4", 0)]
+        [TestCase("Narrator_Title", 0)]
+        public void GameData_CountedLiesPerRoom(string id, int lies)
+        {
+            var scripts = NarratorScriptParser.Parse(File.ReadAllText(DataPath)).Scripts;
+            var script = scripts.Get(id);
+            Assert.IsNotNull(script, id);
+            Assert.AreEqual(lies, script.CountedLies);
+        }
+
+        [Test]
+        public void GameData_LieSubjectsAsDecided()
+        {
+            var scripts = NarratorScriptParser.Parse(File.ReadAllText(DataPath)).Scripts;
+            Assert.AreEqual(LieSubjects.DoorOnePlate, scripts.Get("Narrator_1_4").Lies[0].Subject);
+            Assert.AreEqual(LieSubjects.StripedFloor, scripts.Get("Narrator_2_1").Lies[0].Subject);
+            Assert.AreEqual(ClaimSays.Deadly, scripts.Get("Narrator_2_1").Lies[0].Says);
+            Assert.AreEqual(LieSubjects.FakeExit, scripts.Get("Narrator_2_3").Lies[0].Subject);
+            Assert.AreEqual(LieSubjects.CloseButton, scripts.Get("Narrator_3_1").Lies[0].Subject);
+            Assert.AreEqual(LieSubjects.ForgedPlate, scripts.Get("Narrator_3_2").Lies[0].Subject);
+            Assert.IsFalse(scripts.Get("Narrator_3_4").CountsLies);
+        }
+
+        [Test]
+        public void GameData_LinesAreShort()
+        {
+            var scripts = NarratorScriptParser.Parse(File.ReadAllText(DataPath)).Scripts;
+            foreach (var room in scripts.Rooms)
+            {
+                foreach (var line in room.Lines)
+                    Assert.LessOrEqual(line.Text.Length, 70, $"{room.Id} line {line.SourceLine}");
+                for (int e = 0; e < NarratorEvents.Count; e++)
+                    foreach (var line in room.Reactive((NarratorEvent)e))
+                        Assert.LessOrEqual(line.Text.Length, 70, $"{room.Id} line {line.SourceLine}");
+            }
+        }
+
+        // Every room file that names a narrator script has one in the data.
+        [Test]
+        public void GameData_HasAScriptForEveryRoomThatNamesOne()
+        {
+            var scripts = NarratorScriptParser.Parse(File.ReadAllText(DataPath)).Scripts;
+            string folder = Path.Combine(Application.dataPath, "_Project/Data/Levels");
+            int checkedRooms = 0;
+            foreach (var file in Directory.GetFiles(folder, "*.txt"))
+            {
+                var parsed = LevelParser.Parse(File.ReadAllText(file), Path.GetFileName(file));
+                if (!parsed.Success || string.IsNullOrEmpty(parsed.Definition.NarratorId)) continue;
+                checkedRooms++;
+                Assert.IsTrue(scripts.Contains(parsed.Definition.NarratorId),
+                    $"{Path.GetFileName(file)}: no [{parsed.Definition.NarratorId}] section in the narrator data");
+            }
+            Assert.Greater(checkedRooms, 0);
+        }
+    }
+}

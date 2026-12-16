@@ -92,7 +92,7 @@ We do **not** want Claude to appear on GitHub: not as a co-author on commits, no
 
 ## 3. The game in one paragraph
 
-**Echoes Don't Lie** is a short 2D puzzle-platformer (about 15–20 minutes to finish). Every attempt at a room lasts a few seconds. When the loop ends, your previous attempt comes back as an **echo**, a replay of exactly what you did, which can stand on pressure plates, hold doors open and act as a platform. A **narrator** explains the rules of each room, but **the narrator lies**. The only reliable source of truth is your echoes: if the narrator says "red floors burn" and an echo walked across the red floor and survived, the narrator lied. Testing a claim costs an echo, and echoes are limited. In the last chapter the narrator starts **forging your echoes**, so you can't even trust your own past. The final room asks you to *do nothing*: obey and become someone else's echo, or disobey and find the way out the narrator never mentioned.
+**Echoes Don't Lie** is a short 2D puzzle-platformer (about 15–20 minutes to finish). Every attempt at a room lasts a few seconds. When the loop ends, your previous attempt comes back as an **echo**, a replay of exactly what you did, which can stand on pressure plates, hold doors open and act as a platform. A **narrator** explains the rules of each room, but **the narrator lies**. The only reliable source of truth is your echoes: if the narrator says "the striped floor kills" and an echo walked across the striped floor and survived, the narrator lied. Testing a claim costs an echo, and echoes are limited. In the last chapter the narrator starts **forging your echoes**, so you can't even trust your own past. The final room asks you to *do nothing*: obey and become someone else's echo, or disobey and find the way out the narrator never mentioned.
 
 **Design pillars**
 1. *Your past is your evidence.* Every puzzle is solved by using or reading your echoes.
@@ -129,7 +129,7 @@ All numbers marked *tunable* may be adjusted within the given range without aski
 - **Pressure plate:** active while any body (player or echo) stands on it.
 - **Door:** opens while all linked plates are active (or per-door logic: AND / OR, set in level data).
 - **Exit:** reaching it completes the room. Some exits are **fake** (see lies).
-- **Hazard:** has a *visual type* (red floor, spikes, striped floor) and an independent `isLethal` flag. **What it looks like and what it does are separate on purpose.**
+- **Hazard:** has a *visual type* (spikes, striped floor) and an independent `isLethal` flag. **What it looks like and what it does are separate on purpose.**
 - **Moving platform:** moves between two points on a fixed cycle that restarts with every loop (so echoes stay in sync).
 - **Wall crack:** a breakable or passable wall used only in the final room.
 
@@ -140,7 +140,7 @@ All numbers marked *tunable* may be adjusted within the given range without aski
 - The narrator's lines are **draft content**. Write them in English, keep them short (max ~70 characters per line) and dry/slightly unsettling in tone. **Show me the full narrator script for approval before final implementation** (put it in `docs/NARRATOR_SCRIPT.md`).
 
 ### 4.6 Lie types (introduced one chapter at a time)
-1. **Rule lies** (Chapter 1–2): the narrator states a false rule ("This door needs two plates." / "Red floors burn.").
+1. **Rule lies** (Chapter 1–2): the narrator states a false rule ("This door needs two plates." / "The striped floor kills on contact.").
 2. **Interface lies** (Chapter 2): the game's own UI lies: a timer that shows 15 but the loop is 10, an "EXIT" that is fake, a fake "ROOM COMPLETE" screen.
 3. **Memory lies** (Chapter 3): the narrator alters your echoes. A **forged echo** deviates from what you actually did (it pushes you off a ledge, steps off a plate at the worst moment). A forged echo has a subtle, learnable tell: a one-frame glitch every ~2 s and slightly misaligned dither. The player can learn to spot it.
 
@@ -168,7 +168,7 @@ Ask me whether to use Unity's **new Input System** package (recommended) or the 
 - **1-4 Two Plates?** Narrator: "This door needs two plates." It needs only one. A player who believes it wastes an echo. First lie; the narrator shrugs it off afterwards.
 
 ### Chapter 2 — "Interface" (the world and the UI lie)
-- **2-1 Red Floor.** Narrator: "Red floors burn." They don't. **Spikes on the ceiling are real** (the narrator doesn't mention them). The player must spend an echo to test the red floor. (This room is the one on our concept art.)
+- **2-1 Striped Floor.** Narrator: "The striped floor kills on contact." It doesn't. **Spikes on the ceiling are real** (the narrator doesn't mention them). The player must spend an echo to test the striped floor. (This room is the one on our concept art; Style E is white only, so there is no red floor.)
 - **2-2 Short Fuse.** HUD timer shows 15 s, real loop is 10 s. The tell: echoes vanish "early". Narrator: "Plenty of time."
 - **2-3 Exit, Trust Me.** A prominent "EXIT" door on an upper ledge is fake: an echo that enters it **vanishes without completing the room** (that is the tell). The real exit is behind a moving platform.
 - **2-4 Well Done.** A fake "ROOM COMPLETE" screen appears; pressing continue reloads the same room with one change. The real solution requires ignoring the fake screen's timing.
@@ -221,7 +221,7 @@ Assets/_Project/
 Define each room as an ASCII grid plus a small header, parsed at runtime or by an Editor script into tilemaps and prefabs. This lets you (Claude) author and edit levels without touching scene files. Example format (refine it and document it in `docs/LEVEL_FORMAT.md`):
 ```
 id: 2-1
-title: Red Floor
+title: Striped Floor
 loop: 15
 maxEchoes: 4
 narrator: Narrator_2_1
@@ -233,9 +233,9 @@ narrator: Narrator_2_1
 .....E..........................
 ..######...........######.......
 ..............==................
-..P.....RRRRRRR.............X...
+..P.....SSSSSSS.............X...
 ################################
-legend: # wall  R red-floor(lethal=false)  ^ spikes(lethal=true)  P spawn  X exit  E fake-exit  = moving-platform  _ plate  D door
+legend: # wall  S striped-floor(lethal=false)  ^ spikes(lethal=true)  P spawn  X exit  E fake-exit  = moving-platform  _ plate  D door
 ```
 Hazard lethality must be set explicitly in the file (or in an override block), never inferred from the visual type.
 

@@ -1,0 +1,12 @@
+// Room play order: one room id per line (the file name in Data/Levels without .txt).
+// After editing, run Tools/Echoes/Generate Scenes (or Validate All Levels, or a build) to refresh
+// RoomCatalog.asset. Planned order (docs/PLAN.md): 1-1 1-2 1-3 1-4 2-1 2-3 3-1 3-2 3-4.
+1-1
+1-2
+1-3
+1-4
+2-1
+2-3
+3-1
+3-2
+3-4

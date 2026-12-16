@@ -1,0 +1,154 @@
+# Levels
+
+Intended solutions for every room. Room files: `Assets/_Project/Data/Levels/<id>.txt` (format: `docs/LEVEL_FORMAT.md`). Each file has the same notes in its top comment block.
+
+Coordinates: `x` = column from the left, `y` = row from the bottom (as in the format). Times assume run 6 tiles/s.
+
+**Movement assumptions** (starting values, tuned later): full jump apex 2.5 tiles, gaps of at most 3 tiles, echo body 1 tile tall (standing on an echo's head = +1 tile). Chapter 1 needs the full jump to stay **above 2 and below 3 tiles**: 1-1 and 1-4 need a 2-tile step, and 1-3 is only a puzzle if a 3-tile wall can't be jumped alone but can be from an echo's head. Recommended tuning band: 2.3-2.7.
+
+## Chapter 1 — "Trust"
+
+| Room | Title | Size | Loop | Max echoes | Min echoes | Lie |
+|---|---|---|---|---|---|---|
+| 1-1 | Wake | 28 × 11 | 15 s | 0 | 0 | none |
+| 1-2 | One Plate | 30 × 9 | 15 s | 3 | 1 | none |
+| 1-3 | Stand On Me | 26 × 11 | 15 s | 3 | 1 | none |
+| 1-4 | Two Plates? | 30 × 9 | 15 s | 2 | 1 | "This door needs two plates." (false) |
+
+No hazards in Chapter 1, so there is no lethality to set. Every room is a closed box: nothing to fall out of.
+
+### 1-1 Wake
+Teaches moving and jumping. The narrator introduces itself.
+1. Run right from the spawn.
+2. Hop the 1-tile step (x 8).
+3. Full-jump the 2-tile step (x 13).
+4. Jump the 3-wide pit (x 16-18). The pit has a floor and is 2 deep: falling in costs only time (full-jump out).
+5. Reach the exit (x 25). About 5 s of the 15 s loop.
+
+- Minimum echoes: 0. `maxEchoes: 0`, so ending a loop only resets the room; the first echo appears in 1-2.
+- Tell: none.
+
+### 1-2 One Plate
+Teaches: end the loop on the plate, your echo holds it, you walk through.
+1. Loop 1: run left 12 tiles onto plate `a` (about 2 s). Press R while standing on it (or wait for the timer).
+2. Loop 2: echo 1 walks back onto `a` and freezes there (from about 2 s). Door `A` opens. Run right through `A` to the exit (13 tiles; you may wait about 1 s at the door).
+
+- Minimum echoes: 1. Solo is impossible: `A` (`A = a`) is open only while `a` is held, and `a` is 19 tiles from `A`.
+- Door `A` is floor-to-ceiling with wall above it, so an echo's head can't be used to get over it.
+- Tell: none.
+
+### 1-3 Stand On Me
+Teaches: stand on your echo's head.
+1. Loop 1: run right 13 tiles to the foot of the 3-tile wall (x 15, about 2.2 s). Stand against it and press R.
+2. Loop 2: follow echo 1. It stops at the wall and freezes. Jump onto its head, then full-jump onto the ledge (1 + 2.5 = 3.5 > 3). Run to the exit (x 23).
+
+- Minimum echoes: 1. Solo is impossible: the wall is 3 tiles, the full jump 2.5.
+- Tell: none.
+
+### 1-4 Two Plates?
+First lie. The narrator says the door needs two plates; door `A` is linked to plate `a` only (`A = a`). Plate `b` (on the 2-tile ledge, far left) looks the same and is linked to nothing. The parser warns `plate 'b' is not linked to any door`: expected.
+
+Skeptic (1 echo):
+1. Loop 1: run right 5 tiles onto `a` (under 1 s). `A` opens while you stand on it. Press R.
+2. Loop 2: echo 1 holds `a`; run right 14 tiles through `A` to the exit.
+
+Believer (2 echoes, the wasted one shows as 2/2 on the HUD):
+1. Loop 1: echo on `a` (or `b`).
+2. Loop 2: echo on the other plate.
+3. Loop 3: walk through.
+
+- Minimum echoes: 1. Solo is impossible: `a` is 9 tiles from `A`.
+- Tell: `A` opens the moment **one** body (you in loop 1, or echo 1 in loop 2) stands on `a` while `b` is empty. An echo alone on `b` never opens `A`.
+- Layout: `a` is on the natural path (just right of the spawn, toward the door). `b` is off to the side, so most players test `a` first and see the tell before they spend a second echo. A player who goes to `b` first sees no change, which seems to confirm the lie; they still finish with 2 echoes.
+
+## Chapter 2 — "Interface"
+
+| Room | Title | Size | Loop | Max echoes | Min echoes | Lie |
+|---|---|---|---|---|---|---|
+| 2-1 | Striped Floor | 32 × 9 | 15 s | 3 | 1 | "The striped floor kills on contact." (false) |
+| 2-3 | Exit, Trust Me | 32 × 12 | 15 s | 3 | 1 | the prominent EXIT is fake (interface lie) |
+
+Hazards: 2-1 striped floor `s` `lethal=false`, ceiling spikes `^` `lethal=true`. 2-3 has no hazards.
+
+### 2-1 Striped Floor
+The narrator says the striped floor kills on contact; it doesn't. The ceiling spikes, which the narrator never mentions, are real. Layout after the concept (`docs/concept/concept-gameplay-2-1.html`): spike strip under the ceiling (x 7-16), upper-left ledge (x 1-4, top y 6), moving platform `=` in the middle (x 7-9 ↔ 10-12, top y 4, period 4 s), striped floor in the bottom row (x 11-18) between the left floor and a 3-tile pillar/right ledge (x 19-25, top y 4), real exit bottom right (x 28-29).
+
+1. Loop 1: run right 16 tiles across the stripes to the foot of the pillar (x 18, about 2.7 s). Stand against it and press R. Echo 1 ends on the stripes.
+2. Loop 2: follow echo 1; it crosses the stripes, does not die and freezes at the pillar. Jump onto its head, full-jump onto the pillar (1 + 1 + 2.5 = 4.5 > 4). Run right, drop, enter the exit. About 5 s.
+
+- Minimum echoes: 1. Solo is impossible: the pillar is 3 tiles; the only spot for a step echo is its foot, x 18, which is striped. Jumping over 8 striped tiles is impossible (reach 4-5).
+- Tell: echo 1 walks over the stripes and does not dissolve (no X marker).
+- Believer path (does not solve the room): to avoid the stripes, spend an echo as a step on the left floor (x 6) to board the platform (3 tiles up). It stops 6 tiles short of the pillar. The spikes hang 3 tiles above its top: standing is safe, a jump higher than about 2 tiles kills. The believer must then test the stripes anyway (2 of 3 echoes).
+- maxEchoes 3: 1 needed, 1 for the believer's step echo, 1 spare.
+- **Upper EXIT from the concept: pending Q24.** Not built; the ledge is kept for it. Right now the ledge is empty and reachable only from the platform (echo step + full jump left). For Q24 (a) "unreachable set dressing", extend the spikes left to x 5 or remove the reachability; for (b) the route already exists.
+- Movement needed: full jump above 2.05 (so a full jump from the platform hits the spikes) and below 3 (pillar). Platform-to-pillar gap 6: keep it ≥ 6 if movement is tuned up.
+
+### 2-3 Exit, Trust Me
+A prominent EXIT `E` on the upper ledge (x 27-28, y 7-9) is a `fake-exit`: whoever enters it vanishes; for the player the loop ends without completing the room. The real exit `X` is in a walled pocket at the far left (x 1-2), behind a vertical lift `=` (x 5-7): top 8 at the start, top 4 at t = 4 s and 12 s (period 8 s). Wall x 4 (top 8) closes the pocket. From the spawn (x 12) a staircase of 2-tile steps (tops 3, 5, 7) leads to the fake EXIT: the obvious first target.
+
+1. Loop 1: run left 4 tiles to x 8 (just right of the lift, about 0.7 s). Wait until at least 0.5 s (minimum loop), press R. Echo 1 ends at x 8.
+2. Loop 2: jump onto echo 1's head (feet at 2). At about 3.7-4.3 s the lift is at its low point (top 4): full-jump left onto it (4.5 > 4). Ride it up (top 8 at 8 s; from top ≥ 6 a full jump also works), walk left onto wall x 4, drop into the pocket, enter `X`. About 9-10 s.
+
+- Minimum echoes: 1. Solo is impossible: the lift's lowest top is 3 tiles above the floor; the wall is 7; the stairs are at least 8 tiles from the lift.
+- Tell: the player entering `E` vanishes and the room does not complete. In the next loop that echo climbs the stairs and dissolves in the doorway (X marker), still no completion.
+- Believer path: loop 1 to the fake EXIT (about 3.5 s) uses 1 echo; then the intended solution (2 of 3).
+- Timing: the second low point (12 s) reaches the top at 16 s, after the loop ends; a missed 4 s window costs a loop.
+- Don't stand the step echo under the lift (x 5-7): at the low point the lift's bottom is at 3, exactly the head height of a player standing on the echo.
+
+## Chapter 3 — "Memory"
+
+| Room | Title | Size | Loop | Max echoes | Min echoes | Lie |
+|---|---|---|---|---|---|---|
+| 3-1 | The Crash | 32 × 14 | 15 s | 3 | 1 | "Touch CLOSE GAME. It is the only way out now." / "Do not touch the error." (both false) |
+| 3-2 | Forged | 32 × 10 | 15 s | 3 | 2 | "Every echo does exactly what you did." (false: echo 1 is forged) |
+| 3-4 | Do Nothing | 48 × 18 | 15 s countdown (no loop) | 0 | 0 | none counted (Q17); story lie "There is no other way out." |
+
+No hazards in 3-1, 3-2 or 3-4, so there is no lethality to set.
+
+### 3-1 The Crash
+The fake dialog (15 × 5, x 9-23, y 3-7, after `docs/concept/concept-crash.html`) floats 2 tiles above the floor. Its bottom edge holds REPORT (x 15-17) and CLOSE GAME (x 19-22); the interior is closed, so the buttons can only be touched from below. The title bar (top 8) is the only way to the exit ledge (x 1-7, top 11). Right side: step x 26-27 (top 3), pillar x 28-30 (top 5), ledge x 24-26 (top 7) next to the title bar.
+
+1. Loop 1: run right under the dialog without jumping (about 3.8 s to x 25). Step (2 up), pillar (2 up), jump left to the ledge (2 up, 1-tile gap), step onto the title bar (1 up). Run left to its left end (x 9, about 8 s). Press R: echo 1 stands on the error message.
+2. Loop 2: same route; echo 1 freezes at the title bar's left end at about 8 s. Jump on its head (feet 9), full-jump left onto the exit ledge (11.5 > 11), enter X. About 10 s.
+
+- Minimum echoes: 1. The exit ledge is 3 above the title bar; nothing else is within reach of it.
+- **CLOSE GAME rules: pending Q23.** The solution works under every answer: CLOSE GAME's top can never be stood on (closed interior), the solution never jumps under it, and no solution echo touches it.
+- Temptation: CLOSE GAME hangs over the obvious path to the right, and a full jump under it touches it (headroom 2). Walking under it is safe (head at 2, touch area from 2.95); a tap jump (0.8) also stays clear.
+- Tells: touching CLOSE GAME only resets the room; echo 1 stands on the title bar unharmed (the error is solid and part of the room).
+- Believer: touches CLOSE GAME; each touch of at least 0.5 s costs an echo (2 spare). Under Q23 (b) that echo resets the room again on replay: hold C.
+- maxEchoes 3: 1 needed + 2 for CLOSE GAME tests.
+
+### 3-2 Forged
+Lower corridor: plate `a` at x 1 (against the left wall), spawn x 4, door `A` at x 26. Behind `A` a step and pillar lead to the upper floor (top 6), which runs left to the exit (x 2-3). The trapdoor `T` (x 10-15, 6 wide) in the upper floor is a door: `A = a` and `T = a`. So the holder must stay on `a` until the player is through `A`, then leave before the player reaches `T`. A frozen holder keeps `T` open (too wide to jump) and the player falls back into the corridor.
+
+Forgery: `echo=1 at=2.5 action=step-off dx=2`. Echo 1 walks from `a` (x 1) to x 3 at 2.5 s (2 tiles, so it clears the plate even when the holder stood pressed against the wall): same floor height, no wall between. The player can't reach `A` before about 3.5 s, so `A` shuts in front of them (about 1 s early).
+
+1. Loop 1: echo 1 (forged), e.g. the naive holder: on `a` from about 0.5 s to about 5 s, then a step right, R. Or any throwaway loop of at least 0.5 s.
+2. Loop 2: stand on `a` from about 0.5 s to about 5 s, step right 1-2 tiles, R. Echo 2 is honest. Echo 1 leaves `a` at 2.5 s while echo 2 is on it: **lie caught**.
+3. Loop 3: run to `A` (about 3.6 s, open), climb (about 4.8 s), run left on the upper floor. Echo 2 left `a` at about 5 s, so `T` is closed when you reach it (about 6.5 s). Exit at about 8.5 s.
+
+- Holder release window: after about 4 s (through `A`; an occupied door stays open) and before about 6.5 s.
+- Minimum echoes: 2. Echo 1 can never hold `a`: on `a` at 2.5 s it steps off; frozen on `a` before 2.5 s it keeps `T` open; arriving after 2.5 s it is already shifted and stops at x 2. `a` is against the wall, so pre-shifting the recording can't help.
+- Different order: `echo=1` always hits the first echo made (also after C), so it hits whatever the player records first. The naive holder is usually first (the plate is next to the spawn). A throwaway first echo dodges the forgery without catching it; the room is still solvable (2 echoes).
+- Believer: re-records the holder thinking they mistimed. Without C the retry is echo 2 and works (caught by the rule). With C it is echo 1 again and fails the same way, until they notice the tell.
+- Cheese checks: `T` is 6 wide (reach 4-5). Through an open `T` the upper floor is 5 up from the corridor: 2 stacked echoes + jump = 5.5 < 6; 3 stacked + a holder would need 4 echoes (max 3).
+- maxEchoes 3: 2 needed + 1 spare.
+
+### 3-4 Do Nothing
+The final room (spec 5.1, LEVEL_FORMAT 6.2). The screen shows x 0-31: floor top 4, left wall x 0 (top 10), the cracked wall `%` at x 29-30 (y 4-9, top 10) on the right, as in `docs/concept/concept-final.html`. Spawn x 16 (the concept's "YOU"); four waiting echo figures (drawn by the game) at x 4.5-13.5. Off-camera beyond the wall: column 31 open, then the corridor x 32-46 (3 tall, ceiling y 7, end wall x 47) with the invisible end `X` at x 46.
+
+The narrator says "THIS TIME, DO NOTHING. JUST WAIT." (top of the screen, the 15 s countdown under it).
+- **Obey:** do nothing for 15 s. The player turns into a faint echo, echoes fill the screen (about 390 figures over 8 s), "You stayed. Someone else will use you.", credits, summary.
+- **Disobey:** move (`Scripts/Ending/FinalChoice.cs`: move or jump input, or the player more than 0.05 tiles from where it stood). The narrator's text glitches and then it is gone, the wall becomes passable, the camera follows. Walk right through the wall and the white corridor (about 5 s) to its end: "You chose.", credits, summary.
+
+- Minimum echoes: 0 (`maxEchoes: 0`; no loop runs here, R and C do nothing).
+- Cheese checks: walls 6 tall (jump 2.5); from column 31 the corridor ceiling top (8) is out of reach (feet at most 6.5).
+- Tell: the crack and the light leaking through it; the narrator's "There is no other way out." is the (uncounted) lie.
+
+## Requirements on the game (from these rooms)
+- Plates must look the same whether linked or not, and show the pressed state the same way. No wires, colours or icons that show which plate drives which door; otherwise 1-4's lie is visible without testing.
+- 1-1 uses `maxEchoes: 0`. The HUD should handle 0 (e.g. hide the echo counter or show 0/0).
+- Striped floor and spikes must look the same whatever their `lethal` flag (2-1). Real and fake exits share one look (2-3).
+- 2-1: a player or echo standing on a moving platform must ride it (carried horizontally). 2-3: the lift carries the rider up; a body under it at the low point must not be crushed or pushed into the floor.
+- 3-1: the dialog is drawn from its `dialog`/button cells; the closed interior shows the error text. CLOSE GAME is only reachable from below here.
+- 3-2: a door used horizontally (trapdoor `T`, 6 × 1 in a floor) must work: solid floor while closed, open (gone) while `a` is held, and look the same as door `A`.

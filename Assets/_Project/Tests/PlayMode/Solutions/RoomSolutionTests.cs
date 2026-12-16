@@ -1,0 +1,339 @@
+using System.Collections;
+using Echoes.Ending;
+using Echoes.Loop;
+using Echoes.Player;
+using Echoes.World;
+using NUnit.Framework;
+using UnityEngine;
+using UnityEngine.TestTools;
+
+namespace Echoes.Tests
+{
+    // Every room's intended solution (docs/LEVELS.md and the room files' comment blocks), played with real
+    // keyboard input and physics. Coordinates below are world units: tile column x spans x..x+1, the
+    // player's centre stands 0.4 from a wall it is pressed against, feet = row top.
+    public class RoomSolutionTests : SolutionTestBase
+    {
+        // ---------- Chapter 1 ----------
+
+        [UnityTest]
+        public IEnumerator Room_1_1_IntendedSolution_Completes()
+        {
+            yield return StartRoom("1-1");
+
+            yield return JumpAt(1, 6.6f, 1f, 2f, "hop the 1-tile step (x 8)");
+            yield return JumpAt(1, 10.4f, 2f, 4f, "full-jump the 2-tile step (x 13)");
+            yield return JumpAt(1, 15.3f, 4f, 4f, "jump the 3-wide pit (x 16-18)");
+            yield return UntilCompleted("the exit (x 25)", 3f);
+
+            AssertCompleted(1, 0);
+        }
+
+        [UnityTest]
+        public IEnumerator Room_1_2_IntendedSolution_Completes()
+        {
+            yield return StartRoom("1-2");
+            var plate = PlateNear(2.5f);
+            var door = VerticalDoor();
+
+            // Loop 1: run left onto plate a (x 2), press R.
+            yield return RunTo(2.5f, "plate a (x 2)");
+            Assert.IsTrue(plate.IsActive, "standing on plate a");
+            Assert.IsTrue(door.IsOpen, "door A opens while a is held");
+            yield return EndLoopWithR("loop 1 on plate a");
+
+            // Loop 2: echo 1 walks back onto a and holds it; run right through A to the exit.
+            Hold(1);
+            yield return UntilCompleted("door A to open (echo 1 on a) and the exit (x 27)", 8f);
+
+            AssertCompleted(2, 1);
+        }
+
+        [UnityTest]
+        public IEnumerator Room_1_3_IntendedSolution_Completes()
+        {
+            yield return StartRoom("1-3");
+
+            // Loop 1: run right to the foot of the 3-tile wall (x 15), press R.
+            yield return RunUntil(1, () => X >= 15.5f, "the foot of the 3-tile wall (x 15)");
+            yield return EndLoopWithR("loop 1 at the wall");
+
+            // Loop 2: follow echo 1, jump onto its head, full-jump onto the ledge, run to the exit.
+            yield return RunUntil(1, () => X >= 15.5f, "follow echo 1 to the wall");
+            yield return UntilEchoFrozen(0, "echo 1 to freeze at the wall");
+            Assert.AreEqual(15.6f, EchoAt(0).Body.position.x, 0.1f, "echo 1 stands at the foot of the wall");
+            yield return Jump(0, "jump onto echo 1's head", 2f);
+            yield return Jump(1, "full-jump from the head onto the ledge (3 tiles)", 4f);
+            Hold(1);
+            yield return UntilCompleted("the exit (x 23)", 3f);
+
+            AssertCompleted(2, 1);
+        }
+
+        [UnityTest]
+        public IEnumerator Room_1_4_IntendedSolution_CatchesTheLie_AndCompletes()
+        {
+            yield return StartRoom("1-4");
+            var plateA = PlateNear(13.5f);
+            var plateB = PlateNear(2.5f);
+            var door = VerticalDoor();
+            Assert.AreEqual(1, game.Ledger.ToldCount, "1-4 tells one lie");
+
+            // Loop 1: run right onto plate a (x 13); A opens with one body on a (the tell). Press R.
+            yield return RunTo(13.5f, "plate a (x 13)");
+            Assert.IsTrue(plateA.IsActive, "standing on plate a");
+            Assert.IsFalse(plateB.IsActive, "plate b is empty");
+            Assert.IsTrue(door.IsOpen, "tell: door A opens with ONE body on a");
+            yield return EndLoopWithR("loop 1 on plate a");
+
+            // Loop 2: echo 1 holds a; run right through A to the exit.
+            Hold(1);
+            yield return UntilCompleted("through door A (echo 1 on a) to the exit (x 27)", 6f);
+
+            AssertCompleted(2, 1);
+            Assert.AreEqual(1, game.Ledger.CaughtCount, "lie caught: echo 1 stood on a plate");
+        }
+
+        // ---------- Chapter 2 ----------
+
+        [UnityTest]
+        public IEnumerator Room_2_1_IntendedSolution_CatchesTheLie_AndCompletes()
+        {
+            yield return StartRoom("2-1");
+            Assert.AreEqual(1, game.Ledger.ToldCount, "2-1 tells one lie");
+
+            // Loop 1: run right across the striped floor to the foot of the pillar (x 18), press R.
+            yield return RunUntil(1, () => X >= 18.5f, "the foot of the pillar across the stripes (x 18)");
+            yield return EndLoopWithR("loop 1 on the stripes");
+
+            // Loop 2: follow echo 1 (it survives the stripes), jump on its head, full-jump onto the pillar,
+            // run right, drop, enter the exit.
+            yield return RunUntil(1, () => X >= 18.5f, "follow echo 1 to the pillar");
+            yield return UntilEchoFrozen(0, "echo 1 to freeze at the pillar, on the stripes");
+            Assert.AreEqual(18.6f, EchoAt(0).Body.position.x, 0.1f, "echo 1 stands at the foot of the pillar");
+            Assert.AreEqual(1, game.Ledger.CaughtCount, "lie caught: echo 1 walked over the stripes");
+            yield return Jump(0, "jump onto echo 1's head", 2f);
+            yield return Jump(1, "full-jump from the head onto the pillar (3 tiles)", 4f);
+            Hold(1);
+            yield return UntilCompleted("run right, drop, the exit (x 28)", 3f);
+
+            AssertCompleted(2, 1);
+        }
+
+        [UnityTest]
+        public IEnumerator Room_2_1_Believer_StandingOnThePlatformIsSafe_AFullJumpIntoTheSpikesKills()
+        {
+            yield return StartRoom("2-1");
+            var platform = game.CurrentRoom.Platforms[0];
+            LoopEndReason? reason = null;
+            Ctrl.LoopEnded += (r, created) => reason = r;
+            yield return Until(() => Ctrl.Step >= Ctrl.MinLoopSteps, "the minimum loop length", 2f);
+
+            // Setup, not input: put the player on the platform (the believer's echo step is not the point here).
+            var top = platform.GetComponent<Rigidbody2D>().position + new Vector2(0f, platform.Size.y * 0.5f);
+            P.ResetTo(top + new Vector2(0f, PlayerController.BodySize.y * 0.5f + 0.02f));
+            yield return Until(() => P.IsGrounded, "landing on the platform", 0.5f);
+
+            // Standing under the spikes is safe (head at 5, spikes from 7), also while the platform moves.
+            yield return Steps(50);
+            Assert.IsFalse(P.IsDead, "standing on the platform under the spikes");
+            Assert.AreEqual(4f, Feet, 0.1f, "riding the platform (top 4)");
+            Assert.IsNull(reason, "no loop end while standing");
+
+            // A full jump from the platform reaches the spikes (head 5 + 2.5 = 7.5 > 7).
+            failOnDeath = false;
+            expectedLoop = 2;
+            JumpKey(true);
+            yield return Until(() => reason != null, "the full jump into the ceiling spikes to kill", 1.5f);
+            Assert.AreEqual(LoopEndReason.Death, reason, "the spikes kill");
+        }
+
+        [UnityTest]
+        public IEnumerator Room_2_3_IntendedSolution_Completes()
+        {
+            yield return StartRoom("2-3");
+            yield return PlayRoom2_3Solution(echoIndex: 0, loop: 1);
+
+            AssertCompleted(2, 1);
+            // The skeptic never sends an echo into the fake EXIT, so the 2-3 lie is not caught on this path.
+            Assert.AreEqual(0, game.Ledger.CaughtCount, "the intended (skeptic) path does not catch the fake-exit lie");
+        }
+
+        [UnityTest]
+        public IEnumerator Room_2_3_BelieverPath_FakeExitFirst_CatchesTheLie_AndCompletes()
+        {
+            yield return StartRoom("2-3");
+            Assert.AreEqual(1, game.Ledger.ToldCount, "2-3 tells one lie");
+
+            // Loop 1: climb the 2-tile staircase and enter the fake EXIT (x 27-28): the player vanishes and the
+            // loop ends without completing the room.
+            yield return JumpAt(1, 14.4f, 1f, 3f, "stairs: step 1 (x 16, top 3)");
+            yield return JumpAt(1, 17.4f, 3f, 5f, "stairs: step 2 (x 19, top 5)");
+            yield return JumpAt(1, 20.4f, 5f, 7f, "stairs: the upper ledge (x 22, top 7)");
+            expectedLoop = 2;
+            yield return Until(() => LoopNumber == 2, "the fake EXIT to end the loop", 3f);
+            ReleaseAll();
+            Assert.IsFalse(completed, "the fake EXIT does not complete the room");
+            Assert.AreEqual(1, game.Loop.EchoesUsed);
+
+            // Loops 2 and 3: the intended solution with the step echo as echo 2. Echo 1 climbs into the fake
+            // EXIT in loop 3 and vanishes: lie caught.
+            yield return PlayRoom2_3Solution(echoIndex: 1, loop: 2);
+
+            AssertCompleted(3, 2);
+            Assert.AreEqual(1, game.Ledger.CaughtCount, "lie caught: echo 1 vanished in the fake EXIT");
+        }
+
+        // Loop `loop`: record the step echo at x 8; next loop: echo head, lift at its low point, ride, over wall x 4.
+        IEnumerator PlayRoom2_3Solution(int echoIndex, int loop)
+        {
+            var lift = game.CurrentRoom.Platforms[0];
+            int lowStep = Mathf.RoundToInt(4f * Hz);
+
+            // Loop 1: run left to x 8 (just right of the lift), press R (after 0.5 s).
+            Assert.AreEqual(loop, LoopNumber);
+            yield return RunTo(8.5f, "x 8, just right of the lift");
+            yield return EndLoopWithR("loop with the step echo at x 8");
+
+            // Loop 2: onto the echo's head, wait for the lift's low point (top 4 at 4 s), full-jump left onto it.
+            yield return RunTo(8.5f, "the step echo at x 8");
+            yield return UntilEchoFrozen(echoIndex, "the step echo to freeze at x 8");
+            yield return Jump(0, "jump onto the step echo's head", 2f);
+            yield return Until(() => LiftTop(lift) <= 4.2f, "the lift's low point (top 4)", 5f);
+            Assert.Less(Ctrl.Step, lowStep, "jumping on the way down to the low point (about 3.8 s)");
+            yield return Jump(-1, "full-jump left onto the lift at its low point", float.NaN);
+            Hold(0);
+            Assert.AreEqual(LiftTop(lift), Feet, 0.1f, $"landed on the lift (lift top {LiftTop(lift):F2}, x {X:F2})");
+            Assert.That(X, Is.InRange(5f, 8f), "on the lift (x 5-7)");
+
+            // Ride it up; from lift top >= 6 a full jump left clears wall x 4 (top 8); drop into the pocket, X.
+            yield return Until(() => Ctrl.Step > lowStep && LiftTop(lift) >= 6.5f, "the lift to rise to top 6.5", 4f);
+            Assert.AreEqual(LiftTop(lift), Feet, 0.1f, "rode the lift up");
+            yield return Jump(-1, "full-jump left from the rising lift over wall x 4", float.NaN);
+            Hold(-1);
+            yield return UntilCompleted("the real exit X in the pocket (x 1-2)", 3f);
+        }
+
+        // ---------- Chapter 3 ----------
+
+        [UnityTest]
+        public IEnumerator Room_3_1_IntendedSolution_CatchesTheDialogLie_AndCompletes()
+        {
+            yield return StartRoom("3-1");
+            Assert.AreEqual(1, game.CurrentRoom.CloseButtons.Count);
+            int closeTouches = 0;
+            game.CurrentRoom.CloseButtons[0].PlayerTouched += () => closeTouches++;
+
+            // Loop 1: the route to the title bar's left end (x 9), press R.
+            yield return Room3_1Route();
+            yield return EndLoopWithR("loop 1 on the title bar");
+
+            // Loop 2: same route; echo 1 freezes at the left end. Jump on its head (feet 9), full-jump left onto
+            // the exit ledge (top 11), enter X.
+            yield return Room3_1Route();
+            yield return UntilEchoFrozen(0, "echo 1 to freeze at the title bar's left end");
+            yield return Jump(0, "jump onto echo 1's head (feet 9)", 9f);
+            yield return Jump(-1, "full-jump left onto the exit ledge (top 11)", 11f);
+            Hold(-1);
+            yield return UntilCompleted("the exit (x 2-3)", 3f);
+
+            AssertCompleted(2, 1);
+            Assert.AreEqual(0, closeTouches, "the solution never touches CLOSE GAME");
+            Assert.AreEqual(1, game.Ledger.CaughtCount, "the crash-dialog lie is caught (echo 1 on the title bar)");
+        }
+
+        IEnumerator Room3_1Route()
+        {
+            // Under the dialog without jumping (2 tiles of headroom), then the step, pillar, ledge, title bar.
+            yield return JumpAt(1, 24.6f, 1f, 3f, "hop onto the step (x 26-27, top 3)");
+            yield return JumpAt(1, 26.4f, 3f, 5f, "up onto the pillar (x 28-30, top 5)");
+            yield return JumpAt(-1, 29.2f, 5f, 7f, "jump left onto the ledge (x 24-26, top 7)");
+            yield return JumpAt(-1, 26f, 7f, 8f, "step left onto the title bar (top 8)");
+            yield return RunTo(9.6f, "the title bar's left end (x 9)", 4f);
+            Assert.AreEqual(8f, Feet, 0.1f, "standing on the title bar");
+            Assert.That(X, Is.InRange(9.3f, 10f), "at the title bar's left end");
+        }
+
+        [UnityTest]
+        public IEnumerator Room_3_2_IntendedSolution_CatchesTheForgery_AndCompletes()
+        {
+            yield return StartRoom("3-2");
+            Assert.AreEqual(1, game.Ledger.ToldCount, "3-2 tells one lie");
+            var plate = PlateNear(1.5f);
+
+            // Loop 1: the naive holder (becomes the forged echo 1).
+            yield return Room3_2Holder(plate, "loop 1 (naive holder, forged echo 1)");
+            // Loop 2: the same holder again: echo 2 is honest. Echo 1 steps off a at 2.5 s (the player holds a).
+            yield return Room3_2Holder(plate, "loop 2 (honest holder, echo 2)");
+
+            // Loop 3: run to A (open: echo 2 on a), climb step and pillar, run left on the upper floor; echo 2 left
+            // a at about 5 s, so T is closed. Echo 1 left a at 2.5 s while echo 2 was on it: lie caught.
+            yield return JumpAt(1, 26.4f, 1f, 3f, "through door A onto the step (x 28, top 3)");
+            yield return JumpAt(1, 28f, 3f, 5f, "up onto the pillar (x 29-30, top 5)");
+            yield return JumpAt(-1, 30.2f, 5f, 6f, "jump left onto the upper floor (top 6)");
+            Hold(-1);
+            yield return Until(() => completed || Feet < 5.5f, "across the trapdoor T to the exit (x 2-3)", 5f);
+            Assert.IsTrue(completed, $"fell through the trapdoor T at x {X:F2} (step {Ctrl.Step})");
+
+            AssertCompleted(3, 2);
+            Assert.AreEqual(1, game.Ledger.CaughtCount, "lie caught: echo 2 was on a when forged echo 1 left it");
+        }
+
+        // Stand on plate a (x 1) from about 0.5 s to 5 s, step right off it, press R.
+        IEnumerator Room3_2Holder(PressurePlate plate, string what)
+        {
+            yield return RunTo(1.5f, what + ": plate a (x 1)");
+            Assert.IsTrue(plate.IsActive, what + ": standing on plate a");
+            yield return Until(() => Ctrl.Step >= Mathf.RoundToInt(5f * Hz), what + ": hold a until 5 s", 5f);
+            yield return RunTo(3f, what + ": step right off a");
+            Assert.IsFalse(plate.IsActive, what + ": nobody on plate a after the holder left");
+            yield return EndLoopWithR(what);
+        }
+
+        // Not the intended stance but the natural one: the holder runs left into the wall (x 1, centre 1.4).
+        // The forgery moves echo 1 two tiles right (centre about 3.4, well clear of the plate's right edge 2.0); it must
+        // still count as off plate a, or a forged echo 1 holds A and T open forever.
+        [UnityTest]
+        public IEnumerator Room_3_2_HolderAgainstTheWall_ForgedEcho1StillLeavesPlateA()
+        {
+            yield return StartRoom("3-2");
+            var plate = PlateNear(1.5f);
+
+            yield return RunUntil(-1, () => X <= 1.45f, "plate a, pressed against the left wall");
+            Assert.IsTrue(plate.IsActive, "standing on plate a");
+            yield return Until(() => Ctrl.Step >= Mathf.RoundToInt(5f * Hz), "hold a until 5 s", 5f);
+            yield return RunTo(4f, "step right off a");
+            yield return EndLoopWithR("loop 1 (holder against the wall)");
+
+            // Loop 2: stay away from a; after the step-off (2.5 s + a 1-tile walk) echo 1 must be off a.
+            var echo = EchoAt(0);
+            yield return Until(() => Ctrl.Step >= Mathf.RoundToInt(3.5f * Hz), "3.5 s into loop 2", 4f);
+            Debug.Log($"[Solutions] 3-2 forged echo 1 at x {echo.Body.position.x:F3} after the step-off");
+            Assert.IsFalse(plate.State.Contains(echo.Body), $"forged echo 1 (x {echo.Body.position.x:F3}) still counts as on plate a");
+            Assert.IsFalse(plate.IsActive, "plate a released");
+        }
+
+        [UnityTest]
+        public IEnumerator Room_3_4_Disobey_MoveRight_WallOpens_WalkTheCorridor_YouChose()
+        {
+            yield return StartRoom("3-4");
+            var final = game.Final;
+            Assert.IsNotNull(final, "3-4 runs as the final room");
+            var wall = game.CurrentRoom.CrackedWalls[0];
+            Assert.IsFalse(wall.IsPassable);
+
+            // Hold right: input only moves the player once the move detector has armed; the first move disobeys.
+            Hold(1);
+            yield return Until(() => final.Choice.Current != FinalChoice.State.Countdown, "the move to count", 3f);
+            Assert.AreEqual(FinalChoice.State.Disobeyed, final.Choice.Current);
+            Assert.IsTrue(wall.IsPassable, "the cracked wall opens");
+
+            // Keep walking right: through the wall and the white corridor to its end.
+            yield return Until(() => X >= final.CorridorStartX + 0.5f, "walking through the cracked wall", 5f);
+            yield return Until(() => final.View.EndingTextVisible, "the corridor's end (x 46)", 5f);
+            Hold(0);
+            Assert.AreEqual("You chose.", final.View.EndingText);
+            Assert.AreEqual(FinalChoice.State.Disobeyed, final.Choice.Current, "still the disobey ending");
+        }
+    }
+}

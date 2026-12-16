@@ -1,3 +1,4 @@
+using Echoes.Core;
 using UnityEditor;
 using UnityEngine;
 using UnityEngine.Rendering;
@@ -46,8 +47,36 @@ namespace Echoes.EditorTools
             }
             QualitySettings.SetQualityLevel(current, false);
 
+            SetupLayers();
+            SetupCollisionMatrix();
+
             AssetDatabase.SaveAssets();
             Debug.Log("[Echoes] Project setup complete.");
+        }
+
+        // Names layers 8-13 (see Echoes.Core.Layers). Idempotent; warns before renaming a layer that is in use.
+        static void SetupLayers()
+        {
+            var tagManager = new SerializedObject(AssetDatabase.LoadAllAssetsAtPath("ProjectSettings/TagManager.asset")[0]);
+            var layers = tagManager.FindProperty("layers");
+            foreach (var (index, name) in Layers.All)
+            {
+                var layer = layers.GetArrayElementAtIndex(index);
+                if (layer.stringValue == name) continue;
+                if (!string.IsNullOrEmpty(layer.stringValue))
+                    Debug.LogWarning($"[Echoes] Renaming layer {index} from '{layer.stringValue}' to '{name}'.");
+                layer.stringValue = name;
+            }
+            tagManager.ApplyModifiedPropertiesWithoutUndo();
+        }
+
+        // Applies Layers.CollisionMatrix to the 2D physics settings. Pairs with built-in layers are untouched.
+        static void SetupCollisionMatrix()
+        {
+            foreach (var (a, b, collide) in Layers.CollisionMatrix)
+                Physics2D.IgnoreLayerCollision(a, b, !collide);
+            // Make sure SaveAssets writes the matrix to ProjectSettings/Physics2DSettings.asset.
+            EditorUtility.SetDirty(AssetDatabase.LoadAllAssetsAtPath("ProjectSettings/Physics2DSettings.asset")[0]);
         }
     }
 }

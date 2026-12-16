@@ -1,0 +1,24 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e5d430a5cfd7f4a81933f89b8ae98266, type: 3}
+  m_Name: RoomCatalog
+  m_EditorClassIdentifier: Echoes.Runtime::Echoes.Levels.RoomCatalog
+  rooms:
+  - {fileID: 4900000, guid: 33b436f602c3b423b925a009f5e677fc, type: 3}
+  - {fileID: 4900000, guid: c16ac9578d02c4c029f812a91d9174d8, type: 3}
+  - {fileID: 4900000, guid: caf7af1d70c8a4d6a9e16063f5612295, type: 3}
+  - {fileID: 4900000, guid: a4c243ca1367744ea84bfb35501da80c, type: 3}
+  - {fileID: 4900000, guid: 6ade2fc7fa6204d49943e18951815f72, type: 3}
+  - {fileID: 4900000, guid: 4edac3c471df64983b6c431ebc0ae33b, type: 3}
+  - {fileID: 4900000, guid: 4468f1ae4170646c588fb0fdb1a1e49f, type: 3}
+  - {fileID: 4900000, guid: f197d2ad1a5c24efdbe989968af797a5, type: 3}
+  - {fileID: 4900000, guid: f3126e278b9fb45dc88d7676902682f6, type: 3}

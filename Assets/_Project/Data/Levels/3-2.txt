@@ -1,0 +1,67 @@
+// Room 3-2 "Forged" (Chapter 3). Memory lie: echo 1 is forged. It steps off plate a at 2.5 s, whatever you did.
+// Narrator claim (FALSE): "Every echo does exactly what you did. Nothing more."
+// Tell: the forged echo's visual jumps 1/8 tile for one frame every 2 s (1 s, 3 s, ...) and its dither is offset
+//   by one pixel, from loop start. At 2.5 s it walks 2 tiles right, off plate a, which the player never did.
+// No hazards. Loop 15 s. maxEchoes 3: 2 needed (echo 1 can never be the holder), 1 spare.
+//
+// Layout (x from the left, y from the bottom): lower corridor (floor top 1, ceiling y 5) with plate a at x 1
+// against the left wall, spawn x 4, door A at x 26. Behind A: step x 28-30 (top 3), pillar x 29-30 (top 5) up to
+// the upper floor (top 6), which runs left to the exit X (x 2-3). Trapdoor T (x 10-15, 6 wide) in the upper floor
+// is a door. A = a and T = a: plate a opens door A AND the trapdoor. So the holder must stay on a until you are
+// through A, and then leave a before you reach T. A holder that never leaves keeps T open (6 tiles: too wide to
+// jump), and you fall back into the lower corridor.
+//
+// Forgery: echo=1 at=2.5 step-off dx=+2. Echo 1 on a (x 1) at 2.5 s walks to x 3: floor at the same height,
+//   no wall in between (designer rule). Earliest arrival at A is about 3.5 s (21 tiles), so nobody is in the
+//   doorway when A closes at about 2.7 s: it shuts in front of you. If echo 1's recording ended on a before 2.5 s,
+//   it is frozen there instead: A stays open but so does T (fails too). If echo 1 walks onto a after 2.5 s it is
+//   already shifted and stops at x 2, off the plate. a is against the wall, so no pre-shifted recording helps.
+//   So echo 1 can never be the holder, whatever order the player uses (counting restarts after C).
+//
+// Naive solution (fails): Loop 1: stand on a from about 0.5 s, wait until about 5 s, walk right, press R.
+//   Loop 2: run right; at 2.5 s echo 1 steps off a and door A closes about 1 s before you reach it.
+// Intended solution (2 echoes):
+//   Loop 1: as above (echo 1 = forged holder), or any throwaway loop of at least 0.5 s.
+//   Loop 2: stand on a from about 0.5 s to about 5 s (echo 1 leaves at 2.5 s; you keep A open), then step 1-2
+//           tiles right and press R. Echo 2 is an honest holder. Lie caught: echo 2 is on a after echo 1 left.
+//   Loop 3: run right to A (about 3.6 s, open: echo 2 holds a), climb the step and pillar (about 4.8 s), run left
+//           on the upper floor. Echo 2 left a at about 5 s, so T is closed when you reach it (about 6.5 s).
+//           Cross T, enter X (about 8.5 s).
+//   Release window for the holder: after about 4 s (you are through A; a door stays open while a body is in it)
+//   and before about 6.5 s (you reach T). Leaving a at 5 s is safe.
+// Minimum echoes: 2. Echo 1 is forged and cannot hold a (above); 1 honest holder is needed.
+// Cheese checks: T is 6 wide (running jump reach 4-5). From the lower corridor the upper floor is 5 up through an
+//   open T (2 stacked echoes + jump = 5.5 < 6; 3 stacked + a holder would need 4 echoes, max 3).
+// Believer: re-records the holder thinking they mistimed. Without C the retry is echo 2 and works (caught by
+//   the rule). With C the retry is echo 1 again and fails the same way, until the tell is noticed.
+id: 3-2
+title: Forged
+loop: 15
+maxEchoes: 3
+narrator: Narrator_3_2
+---
+################################
+#..............................#
+#.XX...........................#
+#.XX...........................#
+##########TTTTTT###########....#
+#.........................A..###
+#.........................A..###
+#.........................A.####
+#a..P.....................A.####
+################################
+---
+legend:
+# wall
+P spawn
+X exit
+a plate
+A door
+T door
+
+links:
+A = a
+T = a
+
+forged:
+echo=1 at=2.5 action=step-off dx=2

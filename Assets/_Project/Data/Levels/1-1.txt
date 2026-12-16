@@ -1,0 +1,37 @@
+// Room 1-1 "Wake" (Chapter 1). Purpose: move and jump; the narrator introduces itself.
+// Lie: none. No hazards; the pit is 2 tiles deep with a floor (falling in costs only time).
+// Loop 15 s. maxEchoes 0: no echoes needed and none can be made (the first echo is the reveal of 1-2).
+//
+// Intended solution (one loop, about 5 s of the 15 s):
+//   1. Run right from the spawn.
+//   2. Hop the 1-tile step (x 8).
+//   3. Full-jump the 2-tile step (x 13).
+//   4. Jump the 3-wide pit (x 16-18). If you fall in, full-jump the 2-tile wall out.
+//   5. Run right into the exit (x 25).
+// Minimum echoes: 0.
+// Tell: none (no lie in this room).
+// Movement needed: full jump > 2 tiles (2.5 now). Gap 3 tiles (reach 4-5 now).
+id: 1-1
+title: Wake
+loop: 15
+maxEchoes: 0
+narrator: Narrator_1_1
+// Placeholder hint (wording open, QUESTIONS Q22)
+hint: A/D OR ARROW KEYS MOVE · SPACE JUMP
+---
+############################
+#..........................#
+#..........................#
+#..........................#
+#..........................#
+#........................X.#
+#........................X.#
+#............###...#########
+#............###...#########
+#.P.....####################
+############################
+---
+legend:
+# wall
+P spawn
+X exit

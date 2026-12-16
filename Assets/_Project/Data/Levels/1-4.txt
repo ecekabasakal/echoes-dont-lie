@@ -1,0 +1,42 @@
+// Room 1-4 "Two Plates?" (Chapter 1). First lie.
+// Narrator claim (FALSE): "This door needs two plates." Door A is linked to plate a only.
+// Plate b is a decoy: same kind and look as a, linked to nothing (the parser warns "plate not linked"; expected).
+// No hazards. Loop 15 s. maxEchoes 2: the skeptic uses 1, the believer uses both (wasted echo shows on the HUD).
+//
+// Intended solution (skeptic):
+//   Loop 1: run right 5 tiles onto plate a (under 1 s). Door A opens while you stand on it. Press R.
+//   Loop 2: echo 1 holds a from about 1 s on; A stays open. Run right 14 tiles through A to the exit.
+// Believer path (still solvable, wastes 1 echo):
+//   Loop 1: echo on a (or b). Loop 2: echo on the other plate (b is on the 2-tile ledge, x 2).
+//   Loop 3: walk through. Uses 2/2 echoes.
+// Minimum echoes: 1. Solo is impossible: A is open only while a is held, and a is 9 tiles from A.
+// Tell: door A opens the moment ONE body (you or echo 1) stands on plate a, with plate b empty.
+//       An echo alone on b never opens A.
+// Layout intent: a is on the natural path (near the spawn, toward the door), b is off to the side,
+//       so most players test a first and can see the lie before they spend a second echo.
+id: 1-4
+title: Two Plates?
+loop: 15
+maxEchoes: 2
+narrator: Narrator_1_4
+---
+##############################
+#.....................#......#
+#.....................#......#
+#.....................#......#
+#.....................#......#
+#.b...................A......#
+#####.................A....X.#
+#####...P....a........A....X.#
+##############################
+---
+legend:
+# wall
+P spawn
+X exit
+a plate
+b plate
+A door
+
+links:
+A = a

@@ -1,0 +1,157 @@
+# Overnight log — 2026-12-15 → 12-16
+
+## Release day 2026-12-16 (hand-in 2026-12-17) — short status
+- 07:40 Feature freeze. Safari crash investigation: a 4-minute soak test of the dev build in Chrome (loops, clears, 36 room jumps) shows **no memory leak** (WASM heap flat at 192 MB, no errors). Main suspect: the 115 MB development build plus WebAssembly memory growth in Safari. Release build settings changed: fixed 256 MB heap, 1 GB cap, default GPU, no IndexedDB caching (`0673714`). Release build being made. Safari automation needs Ece to switch on "Allow remote automation".
+- 09:25 Release build with the new settings: 14 MB, 0 warnings; the heap is fixed at 256 MB, capped at 1 GB (`5a5e839`). 4-minute Chrome soak: heap flat at 256 MB, no errors. Safari still untested (automation off).
+- Figure preview ready (human 16×20 px figure at 2×, exactly the hitbox; walk/idle/jump). Echoes 3+ loops old use the dots6 look (spec 7.3 has three ages); the near-invisible 4+ level is dropped.
+- Running: release fixes (echo sound, 1-4 line, 3-4 wait, CLOSE GAME top) on `fix/release`; human figure + OFL fonts on `feat/figure-fonts`.
+
+## Summary for the morning (written 05:15, work stopped: everything left needs Ece)
+
+**Play build #1 (rooms 1-1…1-4)**, the playtest build:
+1. In Terminal: `cd ~/Projects/echoes-dont-lie && python3 -m http.server 8000 --directory Builds/WebGL`
+2. Open http://localhost:8000 in Chrome or Safari, wait for loading (114 MB dev build, about 10–30 s), **click the game once** so it gets the keyboard.
+3. Stop the server with Ctrl+C when done.
+
+**Optional, build #2 preview (all 9 rooms + both endings, style, narrator, sounds):** same steps with `--directory .claude/worktrees/m2/Builds/WebGL`. It's a development build: **PgDn / PgUp jump to the next / previous room**. Narrator lines are the unapproved draft; fonts are the built-in placeholder. The 4 sounds can also be heard as WAVs in `Builds/audio-preview/`.
+
+**Done tonight** (all on local branches, nothing pushed or published):
+- Answers recorded (DECISIONS 2026-12-15); spec aligned to "no red floor".
+- Build #1 checked in a browser, one bug fixed (hint arrows), rebuilt: EditMode 283/283, PlayMode 13/13.
+- `m2/integration` now has the whole game: narrator system + lie count, rooms 2-1, 2-3, 3-1, 3-2, 3-4, forged echo, crash dialog, fake exit, both endings + credits + summary, 4 generated sounds, Style E (background cycle, dither, lamp, concept title/HUD), dev room-jump, README build/play instructions, GDD draft.
+- At `f7ff5d7`: **EditMode 529/529, PlayMode 46/46**, including tests that **play every room's intended solution with real input** (they found and we fixed a plate bug that made 3-2 solvable with 1 echo). WebGL dev + release builds and a macOS release build all succeed; release WebGL loads in Chrome.
+- Branches: `m1/integration` = build #1 + docs (this log, QUESTIONS, DECISIONS). `m2/integration` = everything (merged from `feat/memory-lies`, `feat/rooms-ch2`, `feat/narrator`, `feat/rooms-ch3`, `feat/audio`, `feat/style-hookup`, `feat/ending`, `feat/dev-tools`, `test/room-solutions`).
+
+**Waiting for Ece** (details and recommendations in `docs/QUESTIONS.md`):
+- Q10c exact hand-in date · Q20 may I push branches for PRs · **Q25 approve the narrator script** (+ 1-4 catch-rule mismatch) · font license check (Silkscreen, VT323).
+- Q22 hint wording · Q23 CLOSE GAME rules · Q24 2-1 upper EXIT · Q26 QUIT in the browser · Q27 narrator details · Q28 style details · Q29 final room/endings · Q30 skeptic vs. caught lies.
+- Next once answered: apply answers → PR(s) into `main` (after your OK to push) → build #3 with fonts → GitHub Pages (after your OK).
+
+Rules: no push, no publishing, no branch deletion, no destructive git; commits on local branches only; questions go to `docs/QUESTIONS.md` and the task is marked blocked.
+
+## Log
+
+### 21:30 — session start
+- Read CLAUDE.md, the spec, PLAN, DECISIONS, QUESTIONS and the status note; checked git (branch `m1/integration` clean; WIP on `feat/memory-lies`; `feat/narrator` and `feat/rooms-ch2` empty).
+- Ece's answers 2–5 and the teaching rule were already in DECISIONS (2026-12-14). Re-confirmed them in a 2026-12-15 table. The deadline answer still held the template "[2026-12-21 / exact date]", so Q10c stays open (planning for 12-21).
+- Q21 closed: "Style E has no red", so the remaining red-floor mentions in the spec (Sections 3, 4.4, 4.6, 6.3 example) now say striped floor. Section 5 and the narrator draft already did.
+- Moved the open items that were only in the status note into QUESTIONS (Q23–Q25).
+- Commit `30e355a` on `m1/integration`.
+
+### 21:45 — build #1 checked in a browser
+- Served `Builds/WebGL` locally, loaded it in headless Chrome (software WebGL 2), pressed Enter, →, Space, R.
+- Result: loads with **no console errors**; title screen OK; room 1-1 renders; the timer runs; R ends the loop (LOOP 02); the bottom HUD line "R END LOOP · HOLD C CLEAR ECHOES · ESC PAUSE" shows.
+- Bug found: the 1-1 hint showed "A/D OR / MOVE" because the built-in UI font has no ← → glyphs. Fixed the text to "A/D OR ARROW KEYS MOVE · SPACE JUMP" (commit `6cc8b91`); build #1 needs a rebuild (queued).
+- Noted: QUIT is hidden on the title screen in WebGL by design (`Application.Quit` does nothing in a browser) → Q26.
+
+### 21:50 — agents started (max two at once)
+- `gameplay-engineer` on `feat/memory-lies`: finish forged echo (3-2) + crash dialog kinds (3-1). The echo rule for CLOSE GAME stays a switch (Q23).
+- `level-designer` on `feat/rooms-ch2`: rooms 2-1 and 2-3. 2-1 is built without the concept's upper EXIT (blocked part: Q24).
+
+### 21:55 — forged echo + crash dialog written (not yet run in Unity)
+- `gameplay-engineer` finished `feat/memory-lies` (commit `94a5b2f`). It compiled the runtime and EditMode tests outside Unity against the Unity DLLs: 75 parser/validator tests and 4 forged-echo logic tests pass there. Unity run pending.
+- `forged:` syntax: `echo=2 at=6.5 action=step-off dx=-1`. Dialog kinds: `dialog`, `report-button`, `close-button` (player touch ends the loop like a death; echo touch only raises an event until Q23 is answered).
+- `qa-tester` started: rebuild build #1 (dev + release) with the hint fix, then compile and test `feat/memory-lies`.
+
+### 22:00 — rooms 2-1 and 2-3 written (not yet run in Unity)
+- `level-designer` finished `feat/rooms-ch2` (commit `33ea6c6`). Both rooms parse with 0 errors (parser compiled with dotnet outside Unity); solvability checked by hand with timings. Minimum 1 echo each, max 3.
+- 2-1: the only place an echo can stand to climb the block before the exit is on the striped floor, so the player must test it. 2-1's left ledge is empty (Q24).
+- Concerns to playtest: 2-3's lift can only be boarded within about ±0.5 s of 4 s; both rooms rely on the full jump staying between about 2.05 and 3 tiles.
+- `feat/narrator` brought up to date by merges (m1/integration fast-forward + `feat/memory-lies`), then `gameplay-engineer` started on the narrator system, lie count and fake exit.
+- To check at the next Unity run / build #2: in 2-3, a player standing on an echo directly under the lift (x 5–7) touches the lift's underside at its low point. The intended solution avoids it (echo at x 8), but the game must not crush or push the body there.
+
+### 22:15 — build #1 rebuilt and re-checked
+- `qa-tester` on `m1/integration`: **EditMode 283/283, PlayMode 13/13**; WebGL dev build (`Builds/WebGL`, 114 MB) and release build (`Builds/WebGL-release`, 14 MB, gzip) both 0 errors / 0 warnings. The old builds were moved to the scratchpad, not deleted.
+- Re-checked in headless Chrome: the hint now reads "A/D OR ARROW KEYS MOVE · SPACE JUMP"; Esc opens PAUSED (RESUME / RESTART ROOM / QUIT); no console errors (one Unity deprecation warning about `JS_FileSystem_Sync`, harmless).
+- `feat/memory-lies` in Unity: compiles with 0 warnings, **EditMode 324/324, PlayMode 13/13**. Meta files committed (`0006230`). Unity's re-import also rewrote `Assets/UniversalRenderPipelineGlobalSettings.asset` in that worktree: left uncommitted on purpose.
+- QA review of `feat/memory-lies`, no blockers. Sent back for fixes: the forged glitch must be visible below 50 fps; a forged echo must stay frozen after its recording ends; validator checks for the step-off and for a spawn next to CLOSE GAME; the loader must not throw on bad `forged:` lines. One finding is a design question: standing on CLOSE GAME currently resets the room. Added it to Q23.
+
+### 22:25 — memory fixes, m2 integration branch
+- QA fixes on `feat/memory-lies` committed (`65350b5`), compiled outside Unity against the Unity DLLs (0 errors, 0 warnings). The CLOSE GAME top touch margin is now one named constant, so Q23's "standing on it" answer is a one-line change.
+- New local branch `m2/integration` (worktree `.claude/worktrees/m2`) = `m1/integration` + `feat/memory-lies` + `feat/rooms-ch2`. `qa-tester` is compiling, validating levels, regenerating the room catalog and running all tests there. `m1/integration` stays as build #1.
+
+### 22:40 — m2 integration tested; narrator merged
+- `qa-tester` on `m2/integration` (memory + rooms 2-x): compile 0 warnings; levels 6/6 valid (only the expected 1-4 warning); **EditMode 339/339; PlayMode 16/16**. The room smoke test had a hardcoded room list and skipped 2-1/2-3; QA added them, and both rooms run a loop with no errors.
+- 2-3 lift over an echo-standing player: no crush, no teleport, no death; a 0.03-tile overlap for one physics step (fine now; would become a squeeze if the lift went lower).
+- Unity's first import in each worktree rewrites `Assets/UniversalRenderPipelineGlobalSettings.asset` (empties the runtime settings list). Never committed; the main folder is unaffected.
+- `gameplay-engineer` finished the narrator system on `feat/narrator` (`ccac7a9`): one data file `Data/Narrator/Resources/EchoesNarrator.txt` (header "DRAFT — lines not approved"), typewriter 45 chars/s, reactive events, lie ledger, "You caught X of Y lies." on the end screen (saved), fake exit. Compiled outside Unity only.
+- Merged into `m2/integration` (`2e77c49`, clean). `qa-tester` now runs the tests there and makes a WebGL preview of build #2.
+- Narrator details: fake exit uses the echo death effect (no separate vanish effect yet); the player entering a fake exit ends the loop as "manual", so the loop still becomes an echo. HUD controls line moved below the narrator box (font 20 → 16). New questions Q27 (box when silent, completed-line timing, loop-limit timing, intro on restart) and a Q25 addendum (1-4 catch rule mismatch).
+
+### 22:50 — rooms 3-1 and 3-2 started
+- `level-designer` on new branch `feat/rooms-ch3` (from `m2/integration`). 3-1 is designed so its solution works under every answer to Q23 (it never needs standing on CLOSE GAME or an echo touching it).
+
+### 23:05 — m2 + narrator green; build #2 preview
+- `qa-tester` on `m2/integration` with the narrator: compile 0 warnings, levels valid, **EditMode 422/422, PlayMode 21/21** (the room smoke test now reads `Data/RoomOrder.txt`, so new rooms are never skipped). Review: no allocations while typing, no double events or double-counted lies, the caught count is saved, the narrator box and controls line don't overlap, the fake exit matches the decision, no file IO in WebGL.
+- WebGL dev **preview of build #2** (rooms 1-1…2-3 with narrator): `.claude/worktrees/m2/Builds/WebGL`. Checked in headless Chrome: the narrator box types its lines as in the concept, no console errors. Not for the playtest yet (build #1 is).
+- Started `visual-engineer` on `feat/style-hookup` (from `m2/integration`): hook the existing dither/background/lamp into the game, concept layout for title/HUD, labels for the crash dialog and the EXIT signs. Built-in font until the font license check.
+
+### 23:20 — usage limit hit, resumed
+- Both running agents (rooms 3-1/3-2, style hookup) stopped at the 5-hour usage limit at about 22:20 before writing any files. Resumed after the reset at 23:20.
+
+### 00:25 — rooms 3-1 and 3-2 written (not yet run in Unity)
+- `level-designer` on `feat/rooms-ch3` (`c774518`). Both rooms parse and validate with 0 errors (real parser/validator compiled with dotnet). Solvability worked out on paper.
+- 3-1 (min 1 echo): the dialog floats above the floor; the route goes up to the title bar; CLOSE GAME hangs over the obvious path, so a full jump under it resets the room. The solution never touches it, so it works under every Q23 answer. Under Q23 (b), a player who touches it would get an echo that resets the room every loop until they hold C.
+- 3-2 (min 2 echoes): plate `a` opens door `A` and a sideways 6-tile trapdoor in the upper floor, so the holder must leave the plate in time. The forgery makes echo 1 step off at 2.5 s; an honest echo 2 covers the plate (and catches the lie). Why the trapdoor: an echo that ends its recording on the plate freezes and never steps off, so a one-plate room would let the 1-2 habit dodge the forgery. To playtest: the sideways door has never been used before.
+- Narrator draft lines that never fire: 3-2 "first death" (no hazards in 3-2). Goes into the script review (Q25).
+- 3-1 is 14 tiles tall (not 18), so the dialog sits a bit higher on screen than in the concept; CLOSE GAME can only be touched from below.
+- Started `gameplay-engineer` on `feat/audio` (from `m2/integration`): the 4 approved generated sounds (jump, echo created, death, narrator blip).
+
+### 00:35 — sounds done; everything except style merged into m2
+- `gameplay-engineer` finished `feat/audio` (`36f2e0d`): jump, echo created, death, narrator blip, generated in code (no assets; quiet, peaks at or below 0.2 of full scale). Compiled outside Unity; 45 new test cases pass in a standalone runner. Preview WAVs: `Builds/audio-preview/` (not in git).
+- Merged `feat/rooms-ch3` and `feat/audio` into `m2/integration`. Small fix: the summary says "of 1 lie." when there is one lie (`1c73294`).
+- `qa-tester` now running the full Unity check of `m2/integration` (8 rooms) plus the 3-2 trapdoor/forgery and 3-1 CLOSE GAME checks, then a WebGL build.
+
+### 00:40 — style hookup written (not yet run in Unity)
+- `visual-engineer` finished `feat/style-hookup` (`2a1e02f`): background cycle in title and game; dither looks on walls, doors, platforms, hazards and echoes (by age); one flickering lamp per room; title and HUD laid out as in the concept (including "MEMORIES n/m" with echo slots); "EXIT" signs (real and fake identical, tested); crash dialog title bar and button labels. Fonts are set in one place for the later swap. Compiled outside Unity only. It will be merged into `m2/integration` after the running QA pass.
+- Style questions → Q28 (character figure, dialog frame thickness, open-door look, echo-vs-wall readability). Dither technique logged in DECISIONS.
+
+### 00:50 — all 8 rooms green; style merged
+- `qa-tester` on `m2/integration` (narrator + rooms 1-1…3-2 + memory lies + audio): compile 0 warnings; 8 rooms valid; **EditMode 467/467, PlayMode 26/26** (all 8 rooms run a loop). New room checks pass: 3-2's sideways trapdoor opens and closes with the plate and bodies fall through or stand correctly; 3-2's forged echo steps off at exactly 2.5 s and the lie is caught when echo 2 covers the plate; 3-1's CLOSE GAME from below ends the loop as a death and never quits. No audio warnings. WebGL dev build OK (115 MB). A copy of it (no style yet) is kept at `.claude/worktrees/m2/Builds/WebGL-prestyle`.
+- Merged `feat/style-hookup` into `m2/integration` (`3400175`, clean). `qa-tester` now tests it and builds the styled WebGL preview.
+- Started `gameplay-engineer` on `feat/ending` (from the styled `m2/integration`): room 3-4, obey and disobey endings (spec 5.1), credits (placeholder content; credits wording is Ece's), summary, back to title. Open design points (R/C during 3-4 etc.) come back as questions.
+
+### 01:00 — styled build #2 preview
+- `qa-tester` on styled `m2/integration`: compile 0 warnings; 8 rooms valid; **EditMode 483/483, PlayMode 26/26**; WebGL dev build OK. Review: no gameplay change from the style work; real and lying hazards and exits use identical visuals; no per-frame allocations; colour space is Gamma, so the background hex colours show exactly.
+- Checked in headless Chrome: the title screen matches the concept layout (tagline, title, subtitle, menu, echo-age figures, dithered floor); room 1-1 shows dithered walls, the lamp cone, the EXIT sign, the HUD and the narrator box; no console errors.
+- Small fix: the lamp head covered the 1-1 hint text, so the hint now sits just below it (`fix(ui)` on `m2/integration`). Will be checked in the next build.
+
+### 01:10 — final room and endings written; merged
+- `gameplay-engineer` finished `feat/ending` (`0dec19b`): 3-4 with the 15 s countdown and a conservative "moving" detector; obey (player becomes a faint echo, about 390 echoes fill the screen over 8 s, "You stayed. Someone else will use you.", credits, summary); disobey (glitched narrator, the wall opens, the camera follows into a white corridor off-camera to the right, "You chose.", credits, summary). The save is cleared at the summary. 3-4 adds nothing to the lie totals. The flow now goes 3-2 → 3-4 (no end-of-demo screen). Compiled outside Unity; 51 pure EditMode tests pass there.
+- Questions → Q29 (R/C in 3-4, pacing, concept labels, corridor look, 3-2's cut line, countdown start, "moving" definition, credits wording).
+- Merged into `m2/integration` (`f1cdc04`). `qa-tester` running the full Unity check and WebGL build.
+
+### 01:25 — all 9 rooms + endings green
+- `qa-tester` on `m2/integration` (all 9 rooms + endings): compile 0 warnings; 9 rooms valid; **EditMode 524/524; PlayMode 32/32** (one new test compared typed text too early; test-only fix). WebGL dev build OK (115 MB; dither shader compiled for GLES3, 0 warnings).
+- Ending review vs spec 5.1: both flows match; no soft-locks (pause/restart work until the ending starts, the ending screens advance by themselves and the summary has BACK TO TITLE); 3-4 adds no lies; the save is cleared at the summary. Risk: the obey screen's ~392 echo figures use 4 materials in random order, so up to several hundred draw calls in WebGL → being fixed.
+- Re-checked in Chrome: the 1-1 hint now sits clear of the lamp; no console errors.
+- Started `gameplay-engineer` on `feat/dev-tools`: the planned debug room-jump keys (PgUp/PgDn, development builds only; F-keys avoided because browsers use them), grouped obey-fill materials for batching, narrator header comment.
+
+### 01:45 — dev tools merged
+- `feat/dev-tools` (`5efd8e7`) merged into `m2/integration`: **PgUp/PgDn = previous/next room in development builds only** (compile-time guard; a small "DEV: PgUp/PgDn room" label shows in the corner); the obey-ending figures are grouped by material (about 4 batches instead of hundreds); narrator header updated. Side effect, dev only: jumping sets the CONTINUE point.
+- README on `m2/integration`: build instructions, how to play a local WebGL build, status line.
+- `qa-tester` running tests + a release build (checking the dev label is absent) + a dev build.
+
+### 02:00 — release build check
+- `qa-tester`: **EditMode 529/529, PlayMode 34/34** (one more test-timing fix). Release WebGL build 14 MB (gzip), dev build 115 MB. In the release build the room-jump code is compiled to "never attach", so it can't run. Both player builds had one new warning: `DEVELOPMENT_BUILD` is deprecated in Unity 6.6 → replaced with `DEBUG` (`6f4ed7b`). Rebuilding both to confirm 0 warnings.
+- GDD draft written to `docs/GDD.md` on `m2/integration` (`e00b1ef`): Fullerton table, room table, design decisions, open items. Marked "DRAFT — not reviewed"; TODOs: playtime, playthrough results, credits wording, and one assumed reason (Q17) for Ece to confirm.
+
+### 04:20 — usage limit again (00:25–04:20), resumed
+- `qa-tester` stopped at the limit after the release rebuild and before the dev build. Resumed at 04:20 to finish (dev build + warning check).
+
+### 04:35 — all rooms seen in the browser; solution tests started
+- `qa-tester` (finished after the pause): HEAD `f189104`, **EditMode 529/529, PlayMode 34/34**. Release WebGL build `.claude/worktrees/m2/Builds/WebGL-release` (14 MB): room jump compiled out (false). Dev build `.claude/worktrees/m2/Builds/WebGL` (115 MB): 0 warnings from our code.
+- Stepped through all 9 rooms in headless Chrome with PgDn: every room loads and renders as intended (2-1 spikes/stripes/platform; 2-3 real and fake EXIT identical; 3-1 crash dialog with labels; 3-2 trapdoor floor; 3-4 final screen with countdown, four waiting figures and crack light). No console errors. Dev-only nit: PgDn also scrolls the browser page a little.
+- Started `gameplay-engineer` on `test/room-solutions`: PlayMode tests that play each room's documented solution with real input and physics (rooms 2-1…3-2 were only solved on paper).
+- Solution-test author's doubts (to check against the Unity run): 2-3's documented "walk from the lift onto the wall" lines up for a single physics step (the test uses the documented jump instead); 3-2 with the holder pressed against the wall: the forged echo may end exactly on the plate's edge; tight margins in 3-1 (pillar to ledge) and 2-3 (lift landing). New design question Q30 (a skeptic who never tests a lie never "catches" it).
+
+### 05:00 — solution tests: one real bug found and fixed
+- `qa-tester` ran the 12 solution tests (after a test-only input fix): **10 of the 11 room tests pass**, and the 3-4 disobey ending plays through. Every documented solution works with real input and physics: 1-1, 1-2, 1-3, 1-4 (lie caught), 2-1 (lie caught; the believer's spike jump kills), 2-3 (intended and believer paths), 3-1 (CLOSE GAME never touched), 3-2 (intended). EditMode 529/529; all existing PlayMode tests still pass alongside.
+- **Real bug:** a pressure plate counted a body standing 0.015 tiles beside it (Unity's physics contact margin). In 3-2 a holder pressed against the wall left the forged echo "on" the plate after its 1-tile step-off, so 3-2 was solvable with 1 echo instead of 2.
+- **Fixed** on `m2/integration`: plates now need real overlap (trigger narrowed by the contact margin); 3-2's forged step-off is 2 tiles (floor and no wall at the end, as the rule requires). Re-running tests and both builds.
+
+### 05:10 — everything green
+- `qa-tester` at `f7ff5d7`: compile 0 warnings; **EditMode 529/529; PlayMode 46/46** (all 12 solution tests incl. the 3-2 wall case: the forged echo now ends at x 3.415, clear of the plate; no plate regression in any room).
+- Builds from `f7ff5d7`: dev `.claude/worktrees/m2/Builds/WebGL` (115 MB, 0 warnings); release `.claude/worktrees/m2/Builds/WebGL-release` (14 MB gzip; only Unity's own 2 toolchain warnings).
+- Release build loaded in headless Chrome: works with the gzip fallback, no errors, PgDn does nothing (dev jump absent).
+- `qa-tester` making a trial macOS release build (backup platform).

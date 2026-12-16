@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Direction E one-bit gameplay</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Silkscreen&family=VT323&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#FFFFFF}a:hover{color:#BBBBBB}
+@keyframes edlShift{0%{background-color:#1E1650}33%{background-color:#0E3D45}66%{background-color:#3A1347}100%{background-color:#1E1650}}
+@keyframes edlFlicker{0%,100%{opacity:.25}45%{opacity:.18}50%{opacity:.32}53%{opacity:.12}58%{opacity:.28}}
+@keyframes edlDrift{0%{transform:translateY(0)}100%{transform:translateY(-24px)}}
+</style>
+</helmet>
+<div style="width: 1280px; height: 720px; position: relative; overflow: hidden; background-color: {{bg}}; animation: {{shift}}; font-family: 'VT323', monospace; color: #FFFFFF">
+
+<div aria-hidden="true" style="position: absolute; left: 280px; top: 90px; width: 110px; height: 450px; background-image: radial-gradient(#FFFFFF 1px, transparent 1.2px); background-size: 8px 8px; opacity: 0.35"></div>
+<div aria-hidden="true" style="position: absolute; left: 740px; top: 90px; width: 90px; height: 450px; background-image: radial-gradient(#FFFFFF 1px, transparent 1.2px); background-size: 8px 8px; opacity: 0.35"></div>
+<div aria-hidden="true" style="position: absolute; left: 0; top: 96px; width: 1280px; height: 26px; border-top: 4px solid #FFFFFF; border-bottom: 4px solid #FFFFFF; box-sizing: border-box; background-image: repeating-linear-gradient(90deg, #FFFFFF 0 4px, transparent 4px 40px)"></div>
+<div aria-hidden="true" style="position: absolute; left: 610px; top: 122px; width: 220px; height: 240px; background-image: repeating-conic-gradient(#FFFFFF 0 25%, transparent 0 50%); background-size: 4px 4px; opacity: 0.25; clip-path: polygon(45% 0, 55% 0, 100% 100%, 0 100%); animation: {{flicker}}"></div>
+<div aria-hidden="true" style="position: absolute; left: 700px; top: 122px; width: 40px; height: 18px; background: #FFFFFF"></div>
+
+<div style="position: absolute; left: 32px; top: 20px; display: flex; align-items: baseline; gap: 16px">
+<div style="font-family: 'Silkscreen', sans-serif; font-size: 46px; line-height: 1">11</div>
+<div style="font-size: 26px">SECONDS / LOOP 04</div>
+</div>
+
+<div style="position: absolute; right: 32px; top: 16px; display: flex; align-items: center; gap: 14px">
+<div style="font-size: 26px">MEMORIES 3/4</div>
+<div style="display: flex; gap: 8px">
+<div style="width: 26px; height: 26px; background-image: radial-gradient(#FFFFFF 1px, transparent 1.2px); background-size: 6px 6px; border: 2px solid #FFFFFF; box-sizing: border-box"></div>
+<div style="width: 26px; height: 26px; background-image: repeating-conic-gradient(#FFFFFF 0 25%, transparent 0 50%); background-size: 4px 4px; border: 2px solid #FFFFFF; box-sizing: border-box"></div>
+<div style="width: 26px; height: 26px; background-image: repeating-conic-gradient(#FFFFFF 0 25%, transparent 0 50%); background-size: 2px 2px; border: 2px solid #FFFFFF; box-sizing: border-box"></div>
+<div style="width: 26px; height: 26px; border: 2px solid #FFFFFF; box-sizing: border-box"></div>
+</div>
+</div>
+
+<div style="position: absolute; left: 440px; top: 122px; width: 160px; height: 22px; background: #FFFFFF; clip-path: polygon(0 0, 100% 0, 95% 100%, 90% 0, 85% 100%, 80% 0, 75% 100%, 70% 0, 65% 100%, 60% 0, 55% 100%, 50% 0, 45% 100%, 40% 0, 35% 100%, 30% 0, 25% 100%, 20% 0, 15% 100%, 10% 0, 5% 100%, 0 0)"></div>
+<div style="position: absolute; left: 440px; top: 150px; font-size: 20px; color: #E6E6E6">SPIKES: TRUE</div>
+
+<div style="position: absolute; left: 120px; top: 250px; width: 300px; height: 22px; border-top: 4px solid #FFFFFF; background-image: repeating-conic-gradient(#FFFFFF 0 25%, transparent 0 50%); background-size: 4px 4px"></div>
+<div style="position: absolute; left: 160px; top: 160px; width: 64px; height: 90px; border: 4px solid #FFFFFF; border-bottom: none; box-sizing: border-box; display: flex; align-items: center; justify-content: center; font-family: 'Silkscreen', sans-serif; font-size: 13px">EXIT</div>
+<div aria-hidden="true" style="position: absolute; left: 252px; top: 184px; width: 40px; height: 66px; background-image: radial-gradient(#FFFFFF 0.8px, transparent 1px); background-size: 9px 11px; opacity: 0.7"></div>
+<div style="position: absolute; left: 236px; top: 276px; width: 170px; font-size: 20px; color: #C4C4C4">MEMORY CORRUPTED</div>
+
+<div style="position: absolute; left: 560px; top: 362px; width: 120px; height: 16px; border-top: 4px solid #FFFFFF; background-image: repeating-conic-gradient(#FFFFFF 0 25%, transparent 0 50%); background-size: 4px 4px"></div>
+<div style="position: absolute; left: 560px; top: 384px; width: 120px; text-align: center; font-size: 22px">&lt;&lt; MOVING &gt;&gt;</div>
+
+<div style="position: absolute; left: 40px; top: 540px; width: 380px; height: 40px; border-top: 4px solid #FFFFFF; background-image: repeating-conic-gradient(#FFFFFF 0 25%, transparent 0 50%); background-size: 4px 4px; opacity: 0.9"></div>
+<div style="position: absolute; left: 420px; top: 540px; width: 280px; height: 40px; border-top: 4px solid #FFFFFF; background-image: repeating-linear-gradient(45deg, #FFFFFF 0 3px, transparent 3px 9px)"></div>
+<div style="position: absolute; left: 700px; top: 540px; width: 540px; height: 40px; border-top: 4px solid #FFFFFF; background-image: repeating-conic-gradient(#FFFFFF 0 25%, transparent 0 50%); background-size: 4px 4px; opacity: 0.9"></div>
+<div style="position: absolute; left: 900px; top: 370px; width: 200px; height: 22px; border-top: 4px solid #FFFFFF; background-image: repeating-conic-gradient(#FFFFFF 0 25%, transparent 0 50%); background-size: 4px 4px; opacity: 0.9"></div>
+<div style="position: absolute; left: 1140px; top: 400px; width: 80px; height: 140px; border: 4px solid #FFFFFF; border-bottom: none; box-sizing: border-box; display: flex; align-items: center; justify-content: center; font-family: 'Silkscreen', sans-serif; font-size: 16px">EXIT</div>
+
+<div style="position: absolute; left: 130px; top: 470px; width: 40px; display: flex; flex-direction: column; align-items: center; gap: 4px">
+<div style="width: 24px; height: 24px; background-image: radial-gradient(#FFFFFF 1px, transparent 1.2px); background-size: 6px 6px"></div>
+<div style="width: 32px; height: 42px; background-image: radial-gradient(#FFFFFF 1px, transparent 1.2px); background-size: 6px 6px"></div>
+</div>
+<div style="position: absolute; left: 92px; top: 436px; width: 116px; text-align: center; font-size: 20px; color: #C4C4C4">3 LOOPS AGO</div>
+
+<div style="position: absolute; left: 540px; top: 470px; width: 40px; display: flex; flex-direction: column; align-items: center; gap: 4px">
+<div style="width: 24px; height: 24px; background-image: repeating-conic-gradient(#FFFFFF 0 25%, transparent 0 50%); background-size: 4px 4px"></div>
+<div style="width: 32px; height: 42px; background-image: repeating-conic-gradient(#FFFFFF 0 25%, transparent 0 50%); background-size: 4px 4px"></div>
+</div>
+<div style="position: absolute; left: 494px; top: 436px; width: 132px; text-align: center; font-size: 20px; color: #DCDCDC">2 LOOPS AGO</div>
+
+<div style="position: absolute; left: 980px; top: 300px; width: 40px; display: flex; flex-direction: column; align-items: center; gap: 4px">
+<div style="width: 24px; height: 24px; background-image: repeating-conic-gradient(#FFFFFF 0 25%, transparent 0 50%); background-size: 2px 2px"></div>
+<div style="width: 32px; height: 42px; background-image: repeating-conic-gradient(#FFFFFF 0 25%, transparent 0 50%); background-size: 2px 2px"></div>
+</div>
+<div style="position: absolute; left: 944px; top: 266px; width: 112px; text-align: center; font-size: 20px; color: #E6E6E6">LAST LOOP</div>
+
+<div style="position: absolute; left: 1060px; top: 470px; width: 40px; display: flex; flex-direction: column; align-items: center; gap: 4px">
+<div style="width: 24px; height: 24px; background: #FFFFFF"></div>
+<div style="width: 32px; height: 42px; background: #FFFFFF"></div>
+</div>
+<div style="position: absolute; left: 1046px; top: 436px; width: 68px; text-align: center; font-size: 20px">NOW</div>
+
+<div aria-hidden="true" style="position: absolute; left: 0; top: 0; width: 1280px; height: 720px; animation: {{drift}}">
+<div style="position: absolute; left: 212px; top: 420px; width: 4px; height: 4px; background: #FFFFFF; opacity: 0.6"></div>
+<div style="position: absolute; left: 96px; top: 500px; width: 4px; height: 4px; background: #FFFFFF; opacity: 0.4"></div>
+<div style="position: absolute; left: 620px; top: 490px; width: 4px; height: 4px; background: #FFFFFF; opacity: 0.5"></div>
+<div style="position: absolute; left: 860px; top: 250px; width: 4px; height: 4px; background: #FFFFFF; opacity: 0.5"></div>
+<div style="position: absolute; left: 1180px; top: 300px; width: 4px; height: 4px; background: #FFFFFF; opacity: 0.4"></div>
+<div style="position: absolute; left: 360px; top: 330px; width: 4px; height: 4px; background: #FFFFFF; opacity: 0.5"></div>
+</div>
+
+<div style="position: absolute; left: 40px; top: 616px; width: 1200px; height: 76px; box-sizing: border-box; border: 4px solid #FFFFFF; display: flex; align-items: center; gap: 24px; padding: 0 22px; background: rgba(0,0,0,0.35)">
+<div style="font-family: 'Silkscreen', sans-serif; font-size: 16px; white-space: nowrap">NARRATOR &gt;</div>
+<div style="font-size: 34px">The striped floor kills on contact. Your memory is wrong.</div>
+</div>
+
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"palette":{"editor":"enum","options":["Shifting","Indigo","Teal","Plum","Crimson"],"default":"Shifting"},"$preview":{"width":1280,"height":720}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const pal = this.props.palette ?? 'Shifting';
+    const colors = { Indigo: '#1E1650', Teal: '#0E3D45', Plum: '#3A1347', Crimson: '#4A1020', Shifting: '#1E1650' };
+    const moving = pal === 'Shifting';
+    return {
+      bg: colors[pal] ?? '#1E1650',
+      shift: moving ? 'edlShift 18s ease-in-out infinite' : 'none',
+      flicker: 'edlFlicker 4s steps(1) infinite',
+      drift: 'edlDrift 6s linear infinite alternate'
+    };
+  }
+}
+</script>
+</body>
+</html>

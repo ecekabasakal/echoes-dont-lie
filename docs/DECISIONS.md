@@ -50,3 +50,69 @@ Format: date, decision, who decided, short reason. Newest at the bottom.
 | — | First push of `chore/m0-wrapup` | Approved; push and open its PR. | Ece |
 
 | — | Attribution (replaces the earlier co-author rule) | Claude must not appear on GitHub: no attribution in commits, PR titles/bodies or files; `.claude/settings.json` sets `attribution` (commit "", pr "", sessionUrl false). History rewritten and the GitHub repo recreated (approved 2026-12-14). README credits decided later. | Ece |
+
+## 2026-12-14 — 7-day plan (answers from Ece)
+
+| # | Topic | Decision | By |
+|---|---|---|---|
+| Q15 | Teammate | **None.** Ece works alone; no collaborator. | Ece |
+| Q19 | Christmas | No longer relevant. | Ece |
+| Q10b | Deadline | **Hand-in in one week, planned for 2026-12-21** (exact date to be confirmed). No live presentation: the instructor plays alone on their own computer (OS unknown). | Ece |
+| Q4 (new) | Builds | **Main target WebGL**, published on GitHub Pages from the public repo (only after Ece's OK). Backup: macOS build. **No Windows build.** Every build from #1 on is WebGL. | Ece |
+| Q12 | Concept art | 4 HTML files in `docs/concept/` (title, gameplay 2-1, crash, final) are the exact visual reference (colors, positions, fonts, texts). Not part of the build. Labels like "SPIKES: TRUE", "MEMORY CORRUPTED", "3 LOOPS AGO" are annotations, not in-game text. | Ece |
+| — | Room 2-1 | The narrator lies about the **striped floor** ("The striped floor kills on contact."), as in the concept. Style E is white only, so there is no red floor. Spec Section 5 updated. | Ece |
+| — | Scope cuts | 9 rooms (drop 2-2, 2-4, 3-3); no settings menu; title NEW TEST / CONTINUE [NO MEMORY FOUND] / QUIT; pause Resume / Restart room / Quit; lie summary = count only; 4 sounds; style = color-cycling background + flickering lamp (pipes, pillars, dust only if time left); no demo path; debug room-jump key in development builds only. | Ece |
+| — | Teaching | First rooms teach the controls on screen (Move, Jump, R, hold C); nobody may get stuck without knowing about R and C. "How to play" in README and on the Pages page. | Ece |
+| — | Hold C | **(a)** Holding C for 1 s is the confirmation; a fill bar shows the hold. | Ece |
+| — | Dead echo | **(a)** Stops counting as a body immediately (plates, standing). | Ece |
+| — | Very short loop | **(b)** Minimum loop length 0.5 s; below it no echo is created and none is used up. | Ece |
+| — | Room 1-4 | Keep the gentle first lie. | Ece |
+| Q17 | Caught lies | A lie is caught when an echo touches its subject; proposals accepted for the others: forged echo (3-2) caught when another echo stands on the plate the forged echo leaves. 3-4 is not counted. | Ece |
+| — | 3-1 CLOSE GAME | Pressed by touching it in the room (no mouse). | Ece |
+| — | 2-3 fake exit | Player and echoes vanish on entering; for the player the loop ends without completing the room. | Ece |
+| — | World objects | Platforms constant speed (keep); hazard hitbox = tile shrunk 0.1 (keep); **door stays open while a body is inside**; moving platforms solid on all sides (keep); **an echo whose recorded path enters a door that is closed now glitches and vanishes there** (same effect and X as dying on a hazard), with a test. | Ece |
+| Q16 | Sound | Simple generated sounds: jump, echo created, death, narrator blip. | Ece |
+
+## 2026-12-14 — Claude's own choices
+
+- **Agent worktrees** are created by the lead from the current integration branch (`git worktree add`), not with automatic isolation, which bases them on `main`.
+- **Echo age** = loops since it was recorded (Section 7.3). Placeholder echoes in graybox: white 50% checker.
+- **Level format choices** for later rooms: new legend kinds for the crash dialog's solid parts and the CLOSE GAME button.
+- **Placeholder looks** (until the style pass): open door = sparse dots; pressed plate = half height; plate pressed by any overlap with the bottom quarter of its tile; spikes = one triangle per tile (flipped on ceilings); striped floor = diagonal stripes; real and fake exits share one doorway frame.
+
+
+## 2026-12-15 — Answers from Ece (re-confirmed, new session)
+
+| # | Topic | Decision | By |
+|---|---|---|---|
+| Q10c | Deadline | Re-stated as "[2026-12-21 / exact date]", which is still a template, so the **exact date stays open**. Planning for **2026-12-21**. No live presentation: the instructor plays alone on their own computer (OS unknown). | Ece |
+| Q4 | Builds | Confirmed: main target WebGL on GitHub Pages (publish only after Ece's OK); backup macOS; no Windows; build #1 is WebGL. | Ece |
+| Q21 | Red floor | **Style E has no red.** 2-1's lie is about the striped floor. The other red-floor mentions in the spec (Sections 3, 4.4, 4.6, 6.3 example) now say striped floor. | Ece |
+| — | Concept labels | Confirmed: "SPIKES: TRUE" and similar are annotations, not in-game text. | Ece |
+| — | Title screen | Confirmed: no OPTIONS (NEW TEST / CONTINUE [NO MEMORY FOUND] / QUIT). | Ece |
+| Q22 (part) | Teaching | The first rooms must teach on screen: **Move, Jump, R = end loop, hold C = clear echoes**. The README gets a short "How to play". (The exact hint wording is still open.) | Ece |
+
+## 2026-12-15 — Claude's own choices
+
+- **`red-floor` hazard visual** stays in the parser (harmless, covered by tests), but no room uses it and no room may (Style E).
+- **Control teaching in build #1** (no change needed): room hints 1-1 Move/Jump, 1-2 plate + R, 1-3 echo's head; plus the always-visible HUD line "R END LOOP · HOLD C CLEAR ECHOES · ESC PAUSE". Wording is placeholder (Q22).
+- **Dither technique (spec 7.3):** the world (walls, hazards, echoes) uses the screen-anchored ordered-dither shader (`Art/Shaders/Resources/EchoesDither.shader`); the HUD and title screen use small baked pattern images. Fonts are set in one place (`UIFactory.HeadingFont` / `BodyFont`) for the swap after the license check.
+- **Left out of the concept on purpose:** the title's "v0.1" and narrator line (no approved text yet); pipes and dust (scope decision); "<< MOVING >>" (annotation).
+
+## 2026-12-16 — Answers from Ece (release day)
+
+| # | Topic | Decision | By |
+|---|---|---|---|
+| Q10c | Hand-in date | **2026-12-17 (tomorrow).** Feature freeze: only fixes and release work until a stable build is published. | Ece |
+| — | Safari | The release WebGL build must run stably in **Safari and Chrome on a Mac** (Ece saw Safari reload the page while playing the m2 dev build). | Ece |
+| — | Sound | Every sound must audibly play in the WebGL build (Ece heard no echo sound). | Ece |
+| Q25 add. | 1-4 | The "It opened" line plays only when a door really opens; caught only when the door is open while only one plate is held (recommendation a). | Ece |
+| Q26 | QUIT | Hidden in WebGL (a). | Ece |
+| — | Fonts | **Approved:** Silkscreen from github.com/googlefonts/silkscreen (SIL OFL 1.1, not the old Kottke-licensed version) and VT323 (OFL); both OFL.txt files included. | Ece |
+| Q30 | Untested lies | A lie that was never tested gives no credit (a). | Ece |
+| Q22–Q29, Q25 | Rest | **Claude's recommendations accepted** (see QUESTIONS for each). Narrator script v2 accepted. The writer's extra lies stay only if already implemented and tested; otherwise dropped (may come back later as an extra, only if each is testable by an echo and the solution tests still pass). | Ece |
+| Q20 | Push | **Approved for all branches and PRs.** Merge everything into `main`. | Ece |
+| — | Pages | Publish the release WebGL build to GitHub Pages as soon as it runs stably in Safari and Chrome; give Ece the link. | Ece |
+| — | Backup | Zipped macOS build; README with "How to play" and the Pages link. | Ece |
+| — | Characters | Player and echoes become a small human 1-bit pixel figure (head, body, two arms, two legs, about the concept's size; 2–4 frame walk, idle, jump); echoes use the same figure with the age dither. Visual only: hitboxes and gameplay unchanged. Right after the Safari fix; show Ece a screenshot before building. | Ece |
+| — | Extras after publishing | In order, one commit each, tested in both browsers and republished each time: (a) pipes, pillars, dust; (b) screen shake and small particles; (c) the writer's extra lies if testable. Drop any extra that breaks stability; the published game is always the last stable version. | Ece |

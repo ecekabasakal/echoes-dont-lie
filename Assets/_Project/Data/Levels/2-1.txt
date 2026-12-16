@@ -1,0 +1,50 @@
+// Room 2-1 "Striped Floor" (Chapter 2). Purpose: spend an echo to test the narrator's claim before trusting it.
+// Narrator claim (FALSE): "The striped floor kills on contact." Striped floor s: lethal=false.
+// Not mentioned by the narrator (TRUE danger): ceiling spikes ^: lethal=true.
+// Loop 15 s. maxEchoes 3: 1 needed; 1 for the believer's wasted echo (step onto the platform); 1 spare.
+// Upper EXIT from the concept: pending Q24. The upper-left ledge (x 1-4, top y 6) is kept for it; no fake-exit here.
+//
+// Layout (x from the left, y from the bottom): left floor x 1-10, striped floor x 11-18 (8 tiles, y 1),
+// pillar/right ledge x 19-25 (3 tall, top y 4), drop to the floor x 26-30, real exit x 28-29.
+// The only face to climb the pillar is at x 18, which is striped: the step echo has to stand ON the stripes.
+//
+// Intended solution:
+//   Loop 1: run right 16 tiles across the striped floor to the foot of the pillar (x 18, about 2.7 s).
+//           Stand against the pillar and press R. Echo 1 ends its recording on the stripes.
+//   Loop 2: follow echo 1. It walks over the stripes, does not die, and freezes at the pillar.
+//           Jump onto its head (+1), full-jump onto the pillar (feet 1 + 1 + 2.5 = 4.5 > 4).
+//           Run right, drop down, enter the exit (x 28). About 5 s of the 15 s.
+// Minimum echoes: 1. Solo is impossible: the pillar is 3 tiles, the full jump 2.5, and the only place to stand
+//   a step echo is its foot (x 18, striped). Jumping over the stripes is impossible: 8 tiles vs reach 4-5.
+// Tell: echo 1 walks over the striped floor and does not dissolve (no X marker). The player can also step on it.
+//
+// Believer path (does not solve the room): avoid the stripes and use the moving platform =.
+//   It is 3 tiles above the floor, so the believer spends an echo as a step (on the left floor, x 6) to board it.
+//   It only travels x 7-12 and stops 6 tiles short of the pillar (unjumpable). The ceiling spikes hang 3 tiles
+//   above its top: standing is safe (head at 5, spikes from 7), any jump higher than about 2 tiles kills.
+//   The believer then has to test the stripes anyway (2 of 3 echoes used).
+// Movement needed: full jump between 2.05 and 3 (spikes kill a full jump from the platform; pillar 3 tiles).
+//   Platform-to-pillar gap 6 > running jump reach 4-5 (keep the gap >= 6 if movement is tuned up).
+id: 2-1
+title: Striped Floor
+loop: 15
+maxEchoes: 3
+narrator: Narrator_2_1
+---
+################################
+#......^^^^^^^^^^..............#
+#..............................#
+#####..........................#
+#..............................#
+#......===.........#######..XX.#
+#..................#######..XX.#
+#.P........ssssssss#######..XX.#
+################################
+---
+legend:
+# wall
+P spawn
+X exit
+s hazard visual=striped-floor lethal=false
+^ hazard visual=spikes lethal=true
+= platform move=3,0 period=4

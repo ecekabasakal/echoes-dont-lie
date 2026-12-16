@@ -1,0 +1,39 @@
+// Room 1-2 "One Plate" (Chapter 1). Purpose: end the loop on the plate, your echo holds it, walk through.
+// Lie: none. No hazards.
+// Loop 15 s. maxEchoes 3 (1 needed, 2 spare for a botched recording).
+//
+// Intended solution:
+//   Loop 1: run left 12 tiles onto plate a (about 2 s). Stand on it and press R (end loop)
+//           (or wait there until the timer runs out). Echo 1 ends its recording on the plate.
+//   Loop 2: echo 1 walks to plate a and freezes on it (from about 2 s on), so door A opens.
+//           Run right 7 tiles to the door (it opens around the time you get there), then 6 more to the exit.
+// Minimum echoes: 1. Solo is impossible: A is open only while a is held, and a is 19 tiles from A.
+// Tell: none (no lie in this room).
+// Anti-cheese: door A is floor-to-ceiling (wall above it), so standing on an echo's head can't get over it.
+id: 1-2
+title: One Plate
+loop: 15
+maxEchoes: 3
+narrator: Narrator_1_2
+// Placeholder hint (wording open, QUESTIONS Q22)
+hint: STAND ON THE PLATE, THEN PRESS R. YOUR ECHO STAYS.
+---
+##############################
+#....................#.......#
+#....................#.......#
+#....................#.......#
+#....................#.......#
+#....................A.......#
+#....................A.....X.#
+#.a...........P......A.....X.#
+##############################
+---
+legend:
+# wall
+P spawn
+X exit
+a plate
+A door
+
+links:
+A = a

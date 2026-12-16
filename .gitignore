@@ -51,3 +51,6 @@ Thumbs.db
 
 # Claude Code agent worktrees
 .claude/worktrees/
+
+# WebGL build leftovers (Burst) in the project root
+/Data/
