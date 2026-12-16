@@ -4,7 +4,8 @@
 - 07:40 Feature freeze. Safari crash investigation: a 4-minute soak test of the dev build in Chrome (loops, clears, 36 room jumps) shows **no memory leak** (WASM heap flat at 192 MB, no errors). Main suspect: the 115 MB development build plus WebAssembly memory growth in Safari. Release build settings changed: fixed 256 MB heap, 1 GB cap, default GPU, no IndexedDB caching (`0673714`). Release build being made. Safari automation needs Ece to switch on "Allow remote automation".
 - 09:25 Release build with the new settings: 14 MB, 0 warnings; the heap is fixed at 256 MB, capped at 1 GB (`5a5e839`). 4-minute Chrome soak: heap flat at 256 MB, no errors. Safari still untested (automation off).
 - Figure preview ready (human 16×20 px figure at 2×, exactly the hitbox; walk/idle/jump). Echoes 3+ loops old use the dots6 look (spec 7.3 has three ages); the near-invisible 4+ level is dropped.
-- Running: release fixes (echo sound, 1-4 line, 3-4 wait, CLOSE GAME top) on `fix/release`; human figure + OFL fonts on `feat/figure-fonts`.
+- 10:00 Release fixes merged (`baa5400`): EditMode 544/544, PlayMode 49/49; release WebGL 14 MB, 0 warnings. Chrome: "[Sfx] echo created" and jump traced in the dev build. **PR #2 squash-merged into main** (`8efcc4c`). Release build served for Ece's Safari playtest at http://localhost:8000. Figure + fonts committed on `feat/figure-fonts` (merges cleanly), waiting for Ece's OK on the preview.
+- Done earlier: release fixes (echo sound, 1-4 line, 3-4 wait, CLOSE GAME top) on `fix/release`; human figure + OFL fonts on `feat/figure-fonts`.
 
 ## Summary for the morning (written 05:15, work stopped: everything left needs Ece)
 
