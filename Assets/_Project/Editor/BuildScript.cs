@@ -9,12 +9,14 @@ namespace Echoes.EditorTools
     // Command-line builds:
     //   Unity -batchmode -quit -projectPath . -executeMethod Echoes.EditorTools.BuildScript.BuildWebGL [-echoesDev]
     //   Unity -batchmode -quit -projectPath . -executeMethod Echoes.EditorTools.BuildScript.BuildMacOS [-echoesDev]
-    // Output: Builds/WebGL, Builds/macOS (git-ignored). -echoesDev makes a development build.
+    // Output: Builds/WebGL, Builds/macOS (git-ignored). -echoesDev makes a development build. -echoesDemo makes a
+    // release build with the room jump (PgUp/PgDn) for demos (scripting define ECHOES_DEMO); never publish it.
     // Before building: rooms are validated (any error fails the build), the RoomCatalog is refreshed and the
     // Boot/Game scenes are generated if missing. In batchmode the editor exits with 1 on any failure.
     public static class BuildScript
     {
         public const string DevArg = "-echoesDev";
+        public const string DemoArg = "-echoesDemo";
         public const string WebGLPath = "Builds/WebGL";
         public const string MacOSPath = "Builds/macOS/EchoesDontLie.app";
 
@@ -25,6 +27,7 @@ namespace Echoes.EditorTools
         public static void BuildMacOS() => Run(BuildTarget.StandaloneOSX, BuildTargetGroup.Standalone, MacOSPath);
 
         public static bool IsDevelopment => Array.IndexOf(Environment.GetCommandLineArgs(), DevArg) >= 0;
+        public static bool IsDemo => Array.IndexOf(Environment.GetCommandLineArgs(), DemoArg) >= 0;
 
         static void Run(BuildTarget target, BuildTargetGroup group, string output)
         {
@@ -69,6 +72,7 @@ namespace Echoes.EditorTools
                 target = target,
                 targetGroup = group,
                 options = development ? BuildOptions.Development : BuildOptions.None,
+                extraScriptingDefines = IsDemo ? new[] { "ECHOES_DEMO" } : null,
             };
 
             BuildReport buildReport;

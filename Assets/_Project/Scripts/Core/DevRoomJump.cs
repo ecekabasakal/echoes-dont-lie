@@ -11,7 +11,7 @@ namespace Echoes.Core
     // F-keys are avoided on purpose: browsers use F5/F11/F12. Read from Keyboard.current (dev-only, so not in
     // PlayerInputReader's actions). Shows "DEV: PgUp/PgDn room" in the bottom-left corner.
     //
-    // Release guard: IsAvailable is a compile-time false unless UNITY_EDITOR or DEBUG (Unity defines DEBUG only in development player builds; DEVELOPMENT_BUILD is deprecated), so GameManager
+    // Release guard: IsAvailable is a compile-time false unless UNITY_EDITOR, DEBUG (Unity defines DEBUG only in development player builds; DEVELOPMENT_BUILD is deprecated) or ECHOES_DEMO (BuildScript -echoesDemo: a release build for demos), so GameManager
     // never adds this component to a release build and nothing here runs.
     public sealed class DevRoomJump : MonoBehaviour
     {
@@ -19,7 +19,7 @@ namespace Echoes.Core
         public const int LabelFontSize = 14;
 
         public static bool IsAvailable =>
-#if UNITY_EDITOR || DEBUG
+#if UNITY_EDITOR || DEBUG || ECHOES_DEMO
             true;
 #else
             false;
