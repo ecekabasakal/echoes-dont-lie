@@ -30,16 +30,16 @@ namespace Echoes.UI
         public const float Padding = 22f;
         public const float Gap = 24f;
         public const int LabelFontSize = 16;
-        public const int LineFontSize = 30;
+        public const int LineFontSize = 34; // concept size
         public const int MinLineFontSize = 18;
         public static readonly Color FillColor = new Color(0f, 0f, 0f, 0.35f);
 
         // Final-room layout (concept-final.html: column centered at top 80, 14 px gap).
         public const string FinalLabel = "NARRATOR // FINAL INSTRUCTION";
         public const float FinalTop = 80f;
-        public const int FinalLabelFontSize = 26;
+        public const int FinalLabelFontSize = 25;
         public const float FinalLabelHeight = 30f;
-        public const int FinalLineFontSize = 46;
+        public const int FinalLineFontSize = 40; // Silkscreen 1.28 em rows: two fit FinalLineHeight
         public const float FinalLineTop = FinalTop + FinalLabelHeight + 14f;
         public const float FinalLineWidth = 1000f;
         public const float FinalLineHeight = 110f; // two rows

@@ -23,8 +23,9 @@ namespace Echoes.UI
         public const string NoSaveNote = "[NO MEMORY FOUND]";
         public const string QuitLabel = "QUIT";
 
-        // Figure lineup, oldest memory to now (concept: radial 9px, radial 6px, checker 4px, checker 2px, solid).
-        static readonly DitherMode[] Lineup = { DitherMode.Dots9, DitherMode.Dots6, DitherMode.Checker4, DitherMode.Checker2, DitherMode.Solid };
+        // Figure lineup, oldest memory to now: the three echo looks (spec 7.3; the concept's extra 9 px dots figure
+        // dropped with the echo look) and the solid player.
+        static readonly DitherMode[] Lineup = { DitherMode.Dots6, DitherMode.Checker4, DitherMode.Checker2, DitherMode.Solid };
 
         public MenuView Menu { get; private set; }
 
@@ -40,12 +41,12 @@ namespace Echoes.UI
             BuildFloor(root);
             BuildLineup(root);
 
-            var tagline = UIFactory.CreateText("Tagline", root, Tagline, 26, TextAnchor.UpperLeft);
+            var tagline = UIFactory.CreateText("Tagline", root, Tagline, 25, TextAnchor.UpperLeft);
             tagline.color = UIFactory.TextDimColor;
             UIFactory.PlaceTopLeft(tagline.rectTransform, 96f, 130f, 900f, 30f);
 
-            var title = UIFactory.CreateText("Title", root, Title, 76, TextAnchor.UpperLeft, UIFactory.HeadingFont);
-            title.lineSpacing = 0.9f;
+            var title = UIFactory.CreateText("Title", root, Title, 72, TextAnchor.UpperLeft, UIFactory.HeadingFont);
+            title.lineSpacing = 0.85f; // Silkscreen line height is 1.28 em: two rows stay above the subtitle
             UIFactory.PlaceTopLeft(title.rectTransform, 96f, 174f, 900f, 152f);
 
             var subtitle = UIFactory.CreateText("Subtitle", root, Subtitle, 30, TextAnchor.UpperLeft);
@@ -67,15 +68,16 @@ namespace Echoes.UI
             UIFactory.CreateBox("FloorEdge", root, half, 0f, 600f, UIFactory.ReferenceWidth, 4f);
         }
 
-        // Concept: left 700, top 470, figures 54 wide (head 40x40, 6 gap, body 54x76), 44 apart, bottoms aligned.
+        // Concept: figures from left 700, bottoms at top 592 (470 + 122). Human figure (approved 2026-12-16) at
+        // 6 reference px per figure pixel, 96 x 120; spaced 112 apart (the concept's 98 would let the arms touch).
         static void BuildLineup(Transform root)
         {
-            const float left = 700f, top = 470f, width = 54f, gap = 44f;
+            const float firstCenter = 783f, spacing = 112f, bottom = 592f; // right edge as with five figures
+            float w = FigureFrames.Width * FigureSprites.UiScale, h = FigureFrames.Height * FigureSprites.UiScale;
             for (int i = 0; i < Lineup.Length; i++)
             {
-                float x = left + i * (width + gap);
-                Pattern(UIFactory.CreateBox("Head " + i, root, Color.white, x + 7f, top, 40f, 40f), Lineup[i]);
-                Pattern(UIFactory.CreateBox("Body " + i, root, Color.white, x, top + 46f, width, 76f), Lineup[i]);
+                var image = UIFactory.CreateBox("Figure " + i, root, Color.white, firstCenter + i * spacing - w * 0.5f, bottom - h, w, h);
+                image.sprite = FigureSprites.Ui(Lineup[i]);
             }
         }
 

@@ -14,7 +14,8 @@ namespace Echoes.UI
     {
         public const float ItemHeight = 44f;
         public const float ItemGap = 4f;
-        public const int FontSize = 22;
+        public const int FontSize = 24;     // Silkscreen, multiple of 8
+        public const int NoteFontSize = 25; // VT323 grid
 
         readonly List<MenuEntry> items = new List<MenuEntry>();
         RectTransform list;
@@ -54,7 +55,7 @@ namespace Echoes.UI
             Text noteText = null;
             if (!string.IsNullOrEmpty(note))
             {
-                noteText = UIFactory.CreateText("Note", rt, note, FontSize, TextAnchor.MiddleRight, UIFactory.BodyFont);
+                noteText = UIFactory.CreateText("Note", rt, note, NoteFontSize, TextAnchor.MiddleRight, UIFactory.BodyFont);
                 UIFactory.Stretch(noteText.rectTransform);
                 noteText.rectTransform.offsetMax = new Vector2(-16f, 0f);
             }

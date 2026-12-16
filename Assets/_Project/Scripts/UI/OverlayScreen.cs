@@ -23,7 +23,7 @@ namespace Echoes.UI
             var title = UIFactory.CreateText("Heading", canvas.transform, heading, 56, TextAnchor.MiddleCenter, UIFactory.HeadingFont);
             UIFactory.Place(title.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0f, 120f), new Vector2(1000f, 80f));
 
-            screen.note = UIFactory.CreateText("Note", canvas.transform, "", 28, TextAnchor.MiddleCenter);
+            screen.note = UIFactory.CreateText("Note", canvas.transform, "", 25, TextAnchor.MiddleCenter);
             UIFactory.Place(screen.note.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0f, 60f), new Vector2(1000f, 40f));
             screen.note.gameObject.SetActive(false);
 

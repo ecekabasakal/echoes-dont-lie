@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using Echoes.Core;
 using Echoes.Player;
 using Echoes.Recording;
+using Echoes.Style;
 using NUnit.Framework;
 using UnityEngine;
 
@@ -114,7 +115,7 @@ namespace Echoes.Tests
             var head = echo.GetComponentInChildren<PlatformEffector2D>().GetComponent<BoxCollider2D>();
             Assert.AreEqual(new Vector2(size.x, headHeight), head.size);
             Assert.AreEqual(offset + new Vector2(0f, (size.y - headHeight) * 0.5f), (Vector2)head.transform.localPosition);
-            Assert.AreEqual(new Vector3(size.x, size.y, 1f), echo.transform.Find("Visual").localScale);
+            Assert.AreEqual(FigureSprites.ScaleFor(size), echo.transform.Find("Visual").localScale);
         }
 
         [Test]
