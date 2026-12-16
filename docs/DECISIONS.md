@@ -96,3 +96,5 @@ Format: date, decision, who decided, short reason. Newest at the bottom.
 
 - **`red-floor` hazard visual** stays in the parser (harmless, covered by tests), but no room uses it and no room may (Style E).
 - **Control teaching in build #1** (no change needed): room hints 1-1 Move/Jump, 1-2 plate + R, 1-3 echo's head; plus the always-visible HUD line "R END LOOP · HOLD C CLEAR ECHOES · ESC PAUSE". Wording is placeholder (Q22).
+- **Dither technique (spec 7.3):** the world (walls, hazards, echoes) uses the screen-anchored ordered-dither shader (`Art/Shaders/Resources/EchoesDither.shader`); the HUD and title screen use small baked pattern images. Fonts are set in one place (`UIFactory.HeadingFont` / `BodyFont`) for the swap after the license check.
+- **Left out of the concept on purpose:** the title's "v0.1" and narrator line (no approved text yet); pipes and dust (scope decision); "<< MOVING >>" (annotation).
