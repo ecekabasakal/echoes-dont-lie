@@ -125,3 +125,9 @@ See `docs/QUESTIONS.md`: Q10c (exact date), Q20 (branch pushes), Q22 (hint wordi
 - `qa-tester` ran the 12 solution tests (after a test-only input fix): **10 of the 11 room tests pass**, and the 3-4 disobey ending plays through. Every documented solution works with real input and physics: 1-1, 1-2, 1-3, 1-4 (lie caught), 2-1 (lie caught; the believer's spike jump kills), 2-3 (intended and believer paths), 3-1 (CLOSE GAME never touched), 3-2 (intended). EditMode 529/529; all existing PlayMode tests still pass alongside.
 - **Real bug:** a pressure plate counted a body standing 0.015 tiles beside it (Unity's physics contact margin). In 3-2 a holder pressed against the wall left the forged echo "on" the plate after its 1-tile step-off, so 3-2 was solvable with 1 echo instead of 2.
 - **Fixed** on `m2/integration`: plates now need real overlap (trigger narrowed by the contact margin); 3-2's forged step-off is 2 tiles (floor and no wall at the end, as the rule requires). Re-running tests and both builds.
+
+### 05:10 — everything green
+- `qa-tester` at `f7ff5d7`: compile 0 warnings; **EditMode 529/529; PlayMode 46/46** (all 12 solution tests incl. the 3-2 wall case: the forged echo now ends at x 3.415, clear of the plate; no plate regression in any room).
+- Builds from `f7ff5d7`: dev `.claude/worktrees/m2/Builds/WebGL` (115 MB, 0 warnings); release `.claude/worktrees/m2/Builds/WebGL-release` (14 MB gzip; only Unity's own 2 toolchain warnings).
+- Release build loaded in headless Chrome: works with the gzip fallback, no errors, PgDn does nothing (dev jump absent).
+- `qa-tester` making a trial macOS release build (backup platform).
