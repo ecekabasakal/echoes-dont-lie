@@ -177,9 +177,9 @@ namespace Echoes.Ending
             var go = new GameObject(name) { layer = Layers.Echo };
             go.transform.SetParent(room.Root, false);
             go.transform.localPosition = center;
-            go.transform.localScale = new Vector3(PlayerController.BodySize.x, PlayerController.BodySize.y, 1f);
+            go.transform.localScale = FigureSprites.ScaleFor(PlayerController.BodySize);
             var r = go.AddComponent<SpriteRenderer>();
-            r.sprite = EchoSprites.Block;
+            r.sprite = FigureSprites.Idle;
             r.sharedMaterial = DitherMaterials.For(mode);
             r.sortingOrder = FigureSortingOrderFor(mode);
             go.SetActive(false);

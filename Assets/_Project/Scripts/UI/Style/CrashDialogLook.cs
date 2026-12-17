@@ -24,7 +24,7 @@ namespace Echoes.Style
         public const int TitleFontSize = 16;
         public const int ButtonFontSize = 16;
         public const int HeadlineFontSize = 34;
-        public const int ErrorFontSize = 24;
+        public const int ErrorFontSize = 25;
         public const float TitlePaddingPx = 14f;
         public const float BodyPaddingPx = 12f;
 

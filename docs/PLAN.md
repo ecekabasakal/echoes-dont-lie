@@ -1,12 +1,11 @@
 # Plan — Echoes Don't Lie
 
-> **Status 2026-12-16 05:15 (after the overnight run, see `docs/OVERNIGHT.md`).** Nothing pushed since PR #1; all work on local branches.
-> **Done:** build #1 (rooms 1-1…1-4) rebuilt and browser-checked, ready for Ece's playtest. `m2/integration` has the full 9-room game: narrator system + lie count, rooms 2-1…3-4, forged echo, crash dialog, fake exit, both endings + credits + summary, 4 generated sounds, Style E hookup, dev room-jump, README, GDD draft. EditMode 529/529, PlayMode 46/46 (incl. tests that play every room's solution). WebGL dev/release and macOS release builds succeed. This is ahead of plan (build #2 content plus most of build #3).
-> **Next:** Ece playtests build #1 (and optionally the build #2 preview); answers to `docs/QUESTIONS.md` (narrator script approval, font license, Q22–Q30); then PRs into `main` (after OK to push), fonts, build #3, GitHub Pages (after OK).
-> **Open questions for Ece:** see `docs/QUESTIONS.md` (Q10c, Q20, Q22–Q30, fonts).
+> **Status 2026-12-17.** Today is a **progress demo** for the instructor, not the hand-in. The final hand-in date is unknown again (tentative).
+> **Done:** full 9-room game merged into `main` (PR #2): release fixes (Safari memory settings, audible sounds, 1-4 line, 3-4 wait, CLOSE GAME top). Human figure + OFL fonts merged into `m2/integration` (tests pending). EditMode 544/544, PlayMode 49/49 before the figure merge.
+> **Tonight:** test the figure build, release build in Chrome + Safari, GitHub Pages (approved), `docs/DEMO.md`, then extras (ambient details, juice, extra lies) one by one, republishing only stable builds.
 
 Status: **7-day plan approved 2026-12-14.** Solo project (Ece). The spec is `docs/EchoesDontLie.md`; decisions in `docs/DECISIONS.md`.
-**Hand-in: 2026-12-21 (exact date to be confirmed by Ece).** No live presentation: the instructor plays the game alone on their own computer (OS unknown).
+**Hand-in: date unknown (tentative); 2026-12-17 is a progress demo.** At hand-in there is no live presentation: the instructor plays the game alone on their own computer (OS unknown).
 Unity 6000.6.9f1 · URP 2D · new Input System · **main target: WebGL on GitHub Pages** (published only after Ece's OK) · backup: macOS build · no Windows build.
 
 ## Rules for every build

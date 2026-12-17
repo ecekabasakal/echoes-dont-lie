@@ -174,7 +174,7 @@ namespace Echoes.Tests.Narrator
         public void LongLine_ShrinksToFitOneRow()
         {
             var q = new NarratorQueue();
-            q.Enqueue(new NarratorLine(new string('W', 70)));
+            q.Enqueue(new NarratorLine(new string('W', 100)));
             q.Tick(0f);
             box.Show(q);
             Assert.Less(box.LineFontSizeNow, NarratorBox.LineFontSize);

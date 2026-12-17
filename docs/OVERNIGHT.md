@@ -1,10 +1,20 @@
 # Overnight log — 2026-12-15 → 12-16
 
+**Published game: https://ecekabasakal.github.io/echoes-dont-lie/**
+
+## Night 2026-12-16/17 (progress demo today; hand-in date open)
+- Figure + fonts merged (`078193d`). EditMode 563/563, PlayMode 49/49, 0 warnings. Release WebGL 14 MB, dev WebGL, macOS release: 0 warnings. Preview: `docs/preview/figure.png`.
+- Chrome: release build checked (title lineup, figure, fonts); 4-min soak flat at 256 MB, no errors.
+- Safari: "Allow Remote Automation" is still refused by safaridriver (it probably needs a Safari restart or `sudo safaridriver --enable`), and macOS blocks simulated keystrokes. Workaround: the demo build has a self-playing soak mode (`?soak` in the URL; demo builds only). Idle Safari check of the release build: loaded once, no reload in 4 min.
+- Safari soak (demo build playing itself, `?soak`): 15 min, **no reload**. But the Safari tab's memory grows ~7.5 MB/min while playing (1.07 GB → 1.35 GB over 40 min; idle tab flat at 600 MB). Same soak in Chrome: renderer plateaus at ~490 MB after 10 min, WASM heap fixed at 256 MB, JS heap flat → the game itself doesn't leak; something Safari-side does. Bisect (one tab at a time; Safari pauses background tabs): without sound still ~7 MB/min, without room changes still ~7 MB/min → it is Safari's handling of the running game (likely WebGL buffer uploads), not our code. A Safari tab played itself for 50+ min (to 1.35 GB) **without a reload**. Judged stable enough → **published 04:05** (gh-pages `e67e885`): the site loads and plays in Chrome; in Safari the page opened (title "Echoes Don't Lie"), but a screenshot of the game wasn't possible. Known issue: in very long Safari sessions the tab's memory keeps growing.
+- `docs/DEMO.md` + `tools/demo-local.sh` (local release build with PgUp/PgDn room jumps: `BuildScript -echoesDemo`).
+
 ## Release day 2026-12-16 (hand-in 2026-12-17) — short status
 - 07:40 Feature freeze. Safari crash investigation: a 4-minute soak test of the dev build in Chrome (loops, clears, 36 room jumps) shows **no memory leak** (WASM heap flat at 192 MB, no errors). Main suspect: the 115 MB development build plus WebAssembly memory growth in Safari. Release build settings changed: fixed 256 MB heap, 1 GB cap, default GPU, no IndexedDB caching (`0673714`). Release build being made. Safari automation needs Ece to switch on "Allow remote automation".
 - 09:25 Release build with the new settings: 14 MB, 0 warnings; the heap is fixed at 256 MB, capped at 1 GB (`5a5e839`). 4-minute Chrome soak: heap flat at 256 MB, no errors. Safari still untested (automation off).
 - Figure preview ready (human 16×20 px figure at 2×, exactly the hitbox; walk/idle/jump). Echoes 3+ loops old use the dots6 look (spec 7.3 has three ages); the near-invisible 4+ level is dropped.
-- Running: release fixes (echo sound, 1-4 line, 3-4 wait, CLOSE GAME top) on `fix/release`; human figure + OFL fonts on `feat/figure-fonts`.
+- 10:00 Release fixes merged (`baa5400`): EditMode 544/544, PlayMode 49/49; release WebGL 14 MB, 0 warnings. Chrome: "[Sfx] echo created" and jump traced in the dev build. **PR #2 squash-merged into main** (`8efcc4c`). Release build served for Ece's Safari playtest at http://localhost:8000. Figure + fonts committed on `feat/figure-fonts` (merges cleanly), waiting for Ece's OK on the preview.
+- Done earlier: release fixes (echo sound, 1-4 line, 3-4 wait, CLOSE GAME top) on `fix/release`; human figure + OFL fonts on `feat/figure-fonts`.
 
 ## Summary for the morning (written 05:15, work stopped: everything left needs Ece)
 

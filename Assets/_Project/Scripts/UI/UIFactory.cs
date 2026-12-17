@@ -9,8 +9,9 @@ namespace Echoes.UI
     // Everything is created in code.
     //
     // Fonts live here and only here: HeadingFont (Silkscreen in the concept: headings, labels, menu entries,
-    // the big seconds counter) and BodyFont (VT323: narrator, HUD text, notes). Both are Unity's built-in font
-    // until the font license check; swapping in the real fonts is a change to these two properties.
+    // the big seconds counter) and BodyFont (VT323: narrator, HUD text, notes), SIL OFL 1.1, from
+    // Art/Fonts/Resources (see Art/Fonts/README.md). Pixel fonts: Silkscreen is crisp at multiples of 8 px,
+    // VT323 at 25 and 50 px. Unity's built-in font is the fallback if a font asset is missing.
     public static class UIFactory
     {
         public const float ReferenceWidth = 1280f;
@@ -25,13 +26,24 @@ namespace Echoes.UI
         public static readonly Color InkOnWhiteColor = new Color32(0x11, 0x11, 0x11, 0xFF); // concept #111111
         public static readonly Color OverlayColor = new Color(0f, 0f, 0f, 0.5f);
 
-        static Font builtinFont;
+        public const string HeadingFontResource = "Silkscreen-Regular";
+        public const string BodyFontResource = "VT323-Regular";
+
+        static Font builtinFont, headingFont, bodyFont;
 
         static Font BuiltinFont => builtinFont != null ? builtinFont : builtinFont = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
 
-        public static Font HeadingFont => BuiltinFont;
-        public static Font BodyFont => BuiltinFont;
+        public static Font HeadingFont => headingFont != null ? headingFont : headingFont = Load(HeadingFontResource);
+        public static Font BodyFont => bodyFont != null ? bodyFont : bodyFont = Load(BodyFontResource);
         public static Font DefaultFont => BodyFont;
+
+        static Font Load(string resource)
+        {
+            var font = Resources.Load<Font>(resource);
+            if (font != null) return font;
+            Debug.LogError($"Font resource '{resource}' not found; using the built-in font.");
+            return BuiltinFont;
+        }
 
         // Keyboard/gamepad navigation through the Input System UI module (its default UI actions).
         public static void EnsureEventSystem()
