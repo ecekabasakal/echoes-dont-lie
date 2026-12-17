@@ -3,9 +3,9 @@
 **Published game: https://ecekabasakal.github.io/echoes-dont-lie/**
 
 ## Morning summary (2026-12-17, usage limit reached ~04:55)
-- **Ready:** the published build (figure, fonts, release fixes, ambient details); `main` = PR #3; `docs/DEMO.md`; local demo with room jumps: `cd ~/Projects/echoes-dont-lie && tools/demo-local.sh` (PgDn/PgUp = fn+↓/↑); macOS backup `Builds/EchoesDontLie-macOS.zip`; figure preview `docs/preview/figure.png`.
+- **Ready:** the published build (figure, fonts, release fixes, ambient details, juice); `main` = PR #4; `docs/DEMO.md`; local demo with room jumps: `cd ~/Projects/echoes-dont-lie && tools/demo-local.sh` (PgDn/PgUp = fn+↓/↑); macOS backup `Builds/EchoesDontLie-macOS.zip`; figure preview `docs/preview/figure.png`.
 - **Safari:** no reloads in 15-, 50- and 10-minute self-playing runs. Known issue: during play the Safari tab's memory grows ~7 MB/min (not sound, not room loads; Chrome levels off). "Allow Remote Automation" still refused by safaridriver; it may need `sudo safaridriver --enable` once.
-- **Not finished:** extra (b) juice is merged into `m2/integration` (not into `main`, not published); QA tests were running when the limit hit. Next: test → Chrome + Safari soak → republish → PR into main.
+- **Extra (b) juice** (death shake, echo dissolve specks, landing dust): EditMode 583/583, PlayMode 49/49; Chrome 4-min soak flat, Safari 10-min soak without reload → **republished** (gh-pages `f9d6306`), live site checked in Chrome; merged into `main` (PR #4). Known low issue (demo builds only): juice isn't blocked behind the end-of-demo screen.
 - **Extra (c):** the narrator draft has only one extra lie ("Do not touch the error.", 3-1), and it's already in the game and tested. There are no other extra lies to add. **Question for Ece:** did you mean other lines?
 
 ## Night 2026-12-16/17 (progress demo today; hand-in date open)
