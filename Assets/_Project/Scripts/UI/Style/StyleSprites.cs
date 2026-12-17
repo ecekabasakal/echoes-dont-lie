@@ -15,7 +15,7 @@ namespace Echoes.Style
         // a UI sprite at 100 px per unit draws 1 texel per reference pixel.
         public const float UiPixelsPerUnit = 100f;
 
-        static Sprite square, lampCone;
+        static Sprite square, lampCone, pipeBand;
         static readonly Sprite[] uiPatterns = new Sprite[6];
 
         // A tile of the dither pattern for uGUI Images (Image.Type.Tiled): HUD memory slots, title figures,
@@ -31,6 +31,13 @@ namespace Echoes.Style
                 UiPixelsPerUnit, TextureWrapMode.Repeat);
             return uiPatterns[i] = sprite;
         }
+
+        // One tile (40 x 26 px, 40 px per unit) of the ceiling pipe band (concept: border-top/bottom 4px, a 4 px
+        // rib every 40 px). Full-rect so SpriteRenderer's Tiled draw mode repeats it along the ceiling.
+        public const int PipeTilePx = 40, PipeHeightPx = 26, PipeLinePx = 4;
+        public static Sprite PipeBand => pipeBand != null ? pipeBand : pipeBand = Create("StylePipeBand", PipeTilePx, PipeHeightPx,
+            (x, y) => y < PipeLinePx || y >= PipeHeightPx - PipeLinePx || x < PipeLinePx, new Vector2(0.5f, 0.5f), PipeTilePx,
+            TextureWrapMode.Clamp);
 
         // 1 x 1 unit white square, full-rect, uv 0..1 (needed by the shader's top edge).
         public static Sprite Square => square != null ? square : square = Create("StyleSquare", 4, 4, (x, y) => true, new Vector2(0.5f, 0.5f), 4f, TextureWrapMode.Clamp);
