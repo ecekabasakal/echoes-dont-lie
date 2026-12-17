@@ -9,6 +9,8 @@
 - Safari soak (demo build playing itself, `?soak`): 15 min, **no reload**. But the Safari tab's memory grows ~7.5 MB/min while playing (1.07 GB → 1.35 GB over 40 min; idle tab flat at 600 MB). Same soak in Chrome: renderer plateaus at ~490 MB after 10 min, WASM heap fixed at 256 MB, JS heap flat → the game itself doesn't leak; something Safari-side does. Bisect (one tab at a time; Safari pauses background tabs): without sound still ~7 MB/min, without room changes still ~7 MB/min → it is Safari's handling of the running game (likely WebGL buffer uploads), not our code. A Safari tab played itself for 50+ min (to 1.35 GB) **without a reload**. Judged stable enough → **published 04:05** (gh-pages `e67e885`): the site loads and plays in Chrome; in Safari the page opened (title "Echoes Don't Lie"), but a screenshot of the game wasn't possible. Known issue: in very long Safari sessions the tab's memory keeps growing.
 - 04:10 **PR #3 squash-merged into main** (`ddd2ab0`): figure, fonts, demo build option, docs. The main project folder is now on `main`, with `Builds/WebGL-demo` (room jumps), `Builds/WebGL-release` and `Builds/EchoesDontLie-macOS.zip` (old build #1 copies moved to the scratchpad). `tools/demo-local.sh` checked.
 - 04:12 Extra (a) ambient details started on `feat/ambient`.
+- 04:45 Extra (a) ambient details: EditMode 575/575, PlayMode 49/49; Chrome 4-min soak flat, Safari 10-min soak without reload → **republished** (gh-pages `9d02255`), live site checked in Chrome.
+- Extra (b) juice (shake, dissolve specks, landing dust) merged into m2 for testing.
 - `docs/DEMO.md` + `tools/demo-local.sh` (local release build with PgUp/PgDn room jumps: `BuildScript -echoesDemo`).
 
 ## Release day 2026-12-16 (hand-in 2026-12-17) — short status
