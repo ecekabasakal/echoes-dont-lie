@@ -226,6 +226,7 @@ namespace Echoes.Core
             RoomIndex = index;
             room = LevelLoader.Build(def, roomParent, Loop);
             if (!def.IsFinalRoom) RoomLamp.Add(def, room.Root);
+            RoomAmbience.Build(def, room.Root); // pipes, pillars, dust (Section 7.4); dust only in the final room
             foreach (var exit in room.Exits)
             {
                 if (exit.IsFake) exit.Bind(Loop);
