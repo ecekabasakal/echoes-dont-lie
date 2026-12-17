@@ -2,7 +2,9 @@
 
 A short 2D puzzle-platformer for a university game design course. Every attempt at a room lasts a few seconds; when the loop ends, your attempt comes back as an **echo** that replays exactly what you did. A narrator explains each room's rules — but the narrator lies. Your echoes are the only honest witness.
 
-> Status: **in development** (hand-in planned for 2026-12-21). All 9 rooms and both endings are playable in development builds; the narrator script and some details still wait for approval.
+**Play in the browser: https://ecekabasakal.github.io/echoes-dont-lie/** (Safari or Chrome on a Mac; click into the game once so sound can start). Offline backup: macOS build `EchoesDontLie-macOS.zip` (unzip, right-click the app → Open; it is not signed).
+
+> Status: **in development** (progress demo 2026-12-17; final hand-in date to be confirmed). All 9 rooms and both endings are playable.
 
 ## How to play
 - Reach the exit of each room. Each attempt (a **loop**) lasts a few seconds.

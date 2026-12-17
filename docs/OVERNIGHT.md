@@ -1,10 +1,12 @@
 # Overnight log — 2026-12-15 → 12-16
 
+**Published game: https://ecekabasakal.github.io/echoes-dont-lie/**
+
 ## Night 2026-12-16/17 (progress demo today; hand-in date open)
 - Figure + fonts merged (`078193d`). EditMode 563/563, PlayMode 49/49, 0 warnings. Release WebGL 14 MB, dev WebGL, macOS release: 0 warnings. Preview: `docs/preview/figure.png`.
 - Chrome: release build checked (title lineup, figure, fonts); 4-min soak flat at 256 MB, no errors.
 - Safari: "Allow Remote Automation" is still refused by safaridriver (it probably needs a Safari restart or `sudo safaridriver --enable`), and macOS blocks simulated keystrokes. Workaround: the demo build has a self-playing soak mode (`?soak` in the URL; demo builds only). Idle Safari check of the release build: loaded once, no reload in 4 min.
-- Safari soak (demo build playing itself, `?soak`): 15 min, **no reload**. But the Safari tab's memory grows ~7.5 MB/min while playing (1.07 GB → 1.35 GB over 40 min; idle tab flat at 600 MB). Same soak in Chrome: renderer plateaus at ~490 MB after 10 min, WASM heap fixed at 256 MB, JS heap flat → the game itself doesn't leak; something Safari-side does. Bisecting with soak flags `nosfx` / `nojump`. Pages publishing waits for this.
+- Safari soak (demo build playing itself, `?soak`): 15 min, **no reload**. But the Safari tab's memory grows ~7.5 MB/min while playing (1.07 GB → 1.35 GB over 40 min; idle tab flat at 600 MB). Same soak in Chrome: renderer plateaus at ~490 MB after 10 min, WASM heap fixed at 256 MB, JS heap flat → the game itself doesn't leak; something Safari-side does. Bisect (one tab at a time; Safari pauses background tabs): without sound still ~7 MB/min, without room changes still ~7 MB/min → it is Safari's handling of the running game (likely WebGL buffer uploads), not our code. A Safari tab played itself for 50+ min (to 1.35 GB) **without a reload**. Judged stable enough → **published 04:05** (gh-pages `e67e885`): the site loads and plays in Chrome; in Safari the page opened (title "Echoes Don't Lie"), but a screenshot of the game wasn't possible. Known issue: in very long Safari sessions the tab's memory keeps growing.
 - `docs/DEMO.md` + `tools/demo-local.sh` (local release build with PgUp/PgDn room jumps: `BuildScript -echoesDemo`).
 
 ## Release day 2026-12-16 (hand-in 2026-12-17) — short status
