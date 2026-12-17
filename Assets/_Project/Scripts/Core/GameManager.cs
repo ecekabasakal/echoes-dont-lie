@@ -70,6 +70,7 @@ namespace Echoes.Core
         public bool IsEndOfDemo => EndScreen != null && EndScreen.IsShown;
         public FinalRoom Final { get; private set; }
         public bool IsEnding => Final != null && Final.EndingStarted;
+        public GameJuice Juice { get; private set; }
         public Camera GameCamera => gameCamera != null ? gameCamera : Camera.main;
         public DevRoomJump DevJump { get; private set; } // null in release builds
 
@@ -174,6 +175,8 @@ namespace Echoes.Core
             Player.InputEnabled = false;
 
             Bridge.Bind(Player, InputReader, Loop);
+            Juice = gameObject.AddComponent<GameJuice>(); // death shake, dissolve and landing specks (visual only)
+            Juice.Bind(Player, Loop, () => GameCamera, () => paused || IsEnding);
             InputReader.PausePressed += TogglePause;
 
             UIFactory.EnsureEventSystem();
@@ -226,6 +229,8 @@ namespace Echoes.Core
             RoomIndex = index;
             room = LevelLoader.Build(def, roomParent, Loop);
             if (!def.IsFinalRoom) RoomLamp.Add(def, room.Root);
+            RoomAmbience.Build(def, room.Root); // pipes, pillars, dust (Section 7.4); dust only in the final room
+            Juice.Clear();
             foreach (var exit in room.Exits)
             {
                 if (exit.IsFake) exit.Bind(Loop);

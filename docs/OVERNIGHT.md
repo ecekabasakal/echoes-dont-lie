@@ -2,11 +2,21 @@
 
 **Published game: https://ecekabasakal.github.io/echoes-dont-lie/**
 
+## Morning summary (2026-12-17, usage limit reached ~04:55)
+- **Ready:** the published build (figure, fonts, release fixes, ambient details, juice); `main` = PR #4; `docs/DEMO.md`; local demo with room jumps: `cd ~/Projects/echoes-dont-lie && tools/demo-local.sh` (PgDn/PgUp = fn+↓/↑); macOS backup `Builds/EchoesDontLie-macOS.zip`; figure preview `docs/preview/figure.png`.
+- **Safari:** no reloads in 15-, 50- and 10-minute self-playing runs. Known issue: during play the Safari tab's memory grows ~7 MB/min (not sound, not room loads; Chrome levels off). "Allow Remote Automation" still refused by safaridriver; it may need `sudo safaridriver --enable` once.
+- **Extra (b) juice** (death shake, echo dissolve specks, landing dust): EditMode 583/583, PlayMode 49/49; Chrome 4-min soak flat, Safari 10-min soak without reload → **republished** (gh-pages `f9d6306`), live site checked in Chrome; merged into `main` (PR #4). Known low issue (demo builds only): juice isn't blocked behind the end-of-demo screen.
+- **Extra (c):** the narrator draft has only one extra lie ("Do not touch the error.", 3-1), and it's already in the game and tested. There are no other extra lies to add. **Question for Ece:** did you mean other lines?
+
 ## Night 2026-12-16/17 (progress demo today; hand-in date open)
 - Figure + fonts merged (`078193d`). EditMode 563/563, PlayMode 49/49, 0 warnings. Release WebGL 14 MB, dev WebGL, macOS release: 0 warnings. Preview: `docs/preview/figure.png`.
 - Chrome: release build checked (title lineup, figure, fonts); 4-min soak flat at 256 MB, no errors.
 - Safari: "Allow Remote Automation" is still refused by safaridriver (it probably needs a Safari restart or `sudo safaridriver --enable`), and macOS blocks simulated keystrokes. Workaround: the demo build has a self-playing soak mode (`?soak` in the URL; demo builds only). Idle Safari check of the release build: loaded once, no reload in 4 min.
 - Safari soak (demo build playing itself, `?soak`): 15 min, **no reload**. But the Safari tab's memory grows ~7.5 MB/min while playing (1.07 GB → 1.35 GB over 40 min; idle tab flat at 600 MB). Same soak in Chrome: renderer plateaus at ~490 MB after 10 min, WASM heap fixed at 256 MB, JS heap flat → the game itself doesn't leak; something Safari-side does. Bisect (one tab at a time; Safari pauses background tabs): without sound still ~7 MB/min, without room changes still ~7 MB/min → it is Safari's handling of the running game (likely WebGL buffer uploads), not our code. A Safari tab played itself for 50+ min (to 1.35 GB) **without a reload**. Judged stable enough → **published 04:05** (gh-pages `e67e885`): the site loads and plays in Chrome; in Safari the page opened (title "Echoes Don't Lie"), but a screenshot of the game wasn't possible. Known issue: in very long Safari sessions the tab's memory keeps growing.
+- 04:10 **PR #3 squash-merged into main** (`ddd2ab0`): figure, fonts, demo build option, docs. The main project folder is now on `main`, with `Builds/WebGL-demo` (room jumps), `Builds/WebGL-release` and `Builds/EchoesDontLie-macOS.zip` (old build #1 copies moved to the scratchpad). `tools/demo-local.sh` checked.
+- 04:12 Extra (a) ambient details started on `feat/ambient`.
+- 04:45 Extra (a) ambient details: EditMode 575/575, PlayMode 49/49; Chrome 4-min soak flat, Safari 10-min soak without reload → **republished** (gh-pages `9d02255`), live site checked in Chrome.
+- Extra (b) juice (shake, dissolve specks, landing dust) merged into m2 for testing.
 - `docs/DEMO.md` + `tools/demo-local.sh` (local release build with PgUp/PgDn room jumps: `BuildScript -echoesDemo`).
 
 ## Release day 2026-12-16 (hand-in 2026-12-17) — short status
