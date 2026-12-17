@@ -4,6 +4,7 @@
 - Figure + fonts merged (`078193d`). EditMode 563/563, PlayMode 49/49, 0 warnings. Release WebGL 14 MB, dev WebGL, macOS release: 0 warnings. Preview: `docs/preview/figure.png`.
 - Chrome: release build checked (title lineup, figure, fonts); 4-min soak flat at 256 MB, no errors.
 - Safari: "Allow Remote Automation" is still refused by safaridriver (it probably needs a Safari restart or `sudo safaridriver --enable`), and macOS blocks simulated keystrokes. Workaround: the demo build has a self-playing soak mode (`?soak` in the URL; demo builds only). Idle Safari check of the release build: loaded once, no reload in 4 min.
+- Safari soak (demo build playing itself, `?soak`): 15 min, **no reload**. But the Safari tab's memory grows ~7.5 MB/min while playing (1.07 GB → 1.35 GB over 40 min; idle tab flat at 600 MB). Same soak in Chrome: renderer plateaus at ~490 MB after 10 min, WASM heap fixed at 256 MB, JS heap flat → the game itself doesn't leak; something Safari-side does. Bisecting with soak flags `nosfx` / `nojump`. Pages publishing waits for this.
 - `docs/DEMO.md` + `tools/demo-local.sh` (local release build with PgUp/PgDn room jumps: `BuildScript -echoesDemo`).
 
 ## Release day 2026-12-16 (hand-in 2026-12-17) — short status
