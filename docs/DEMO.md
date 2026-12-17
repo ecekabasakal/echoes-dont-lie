@@ -8,7 +8,7 @@
   tools/demo-local.sh            # opens Safari; or: tools/demo-local.sh "Google Chrome"
   ```
   Then **PgDn / PgUp** jump to the next / previous room from anywhere in the game (on a MacBook keyboard: **fn + ↓ / fn + ↑**). Bottom-left shows "DEV: PgUp/PgDn room". Stop the server with Ctrl+C.
-- **Offline backup:** `EchoesDontLie-macOS.zip` (release page or `Builds/`): unzip, right-click the app → Open (it is not signed).
+- **Offline backup:** `Builds/EchoesDontLie-macOS.zip`: unzip, right-click the app → Open (it is not signed).
 
 Controls: A/D or ←/→ move · Space jump · **R** end the loop (your run becomes an echo) · **hold C** clear echoes · Esc pause.
 

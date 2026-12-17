@@ -33,8 +33,18 @@ namespace Echoes.Core
             Debug.Log("[Echoes] SOAK mode on");
         }
 
+        // Diagnosis flags in the URL: "nosfx" removes the sound effects, "nojump" never changes rooms.
+        static bool NoSfx => Application.absoluteURL.Contains("nosfx");
+        static bool NoJump => Application.absoluteURL.Contains("nojump");
+        float sfxCheck;
+
         void Update()
         {
+            if (NoSfx && (sfxCheck -= Time.unscaledDeltaTime) <= 0f)
+            {
+                sfxCheck = 1f;
+                foreach (var sfx in FindObjectsByType<Echoes.Audio.GameSfx>(FindObjectsSortMode.None)) Destroy(sfx);
+            }
             timer -= Time.unscaledDeltaTime;
             if (timer > 0f) return;
             if (holding) { Release(); return; }
@@ -46,6 +56,7 @@ namespace Echoes.Core
             cycle++;
             if (cycle % 6 == 0) { Press(Key.C, 1.3f, 0.3f); return; }
             if (cycle % 10 == 0) { Press(Key.Enter, 0.1f, 1f); return; }   // leaves the title or credits if it lands there
+            if (NoJump) { timer = 0.05f; return; }
             if (cycle % 36 == 0) { Press(Key.PageUp, 0.06f, 0.1f); pageUps = 8; return; }
             if (pageUps > 0) { pageUps--; Press(Key.PageUp, 0.06f, 0.1f); return; }
             if (cycle % 4 == 0) { Press(Key.PageDown, 0.08f, 0.5f); return; }
