@@ -43,7 +43,7 @@ namespace Echoes.Core
             if (NoSfx && (sfxCheck -= Time.unscaledDeltaTime) <= 0f)
             {
                 sfxCheck = 1f;
-                foreach (var sfx in FindObjectsByType<Echoes.Audio.GameSfx>(FindObjectsSortMode.None)) Destroy(sfx);
+                foreach (var sfx in FindObjectsByType<Echoes.Audio.GameSfx>()) Destroy(sfx);
             }
             timer -= Time.unscaledDeltaTime;
             if (timer > 0f) return;
