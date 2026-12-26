@@ -64,7 +64,7 @@ namespace Echoes.Style
 
         // The room fade `elapsed` seconds after it started: linear from `from` to `to`, then `to` for good.
         public static Color EvaluateFade(Color from, Color to, float elapsed) =>
-            Color.Lerp(from, to, elapsed / FadeSeconds);
+            elapsed >= FadeSeconds ? to : Color.Lerp(from, to, elapsed / FadeSeconds);
 
         public static Color Evaluate(PaletteLock palette, float seconds)
         {
