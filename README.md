@@ -54,10 +54,12 @@ Then open http://localhost:8000. Click the game once so it gets keyboard focus.
 
 ## Docs
 - Spec: [`docs/EchoesDontLie.md`](docs/EchoesDontLie.md) · Plan: [`docs/PLAN.md`](docs/PLAN.md)
-- [`docs/GDD.md`](docs/GDD.md) · [`docs/DECISIONS.md`](docs/DECISIONS.md) · [`docs/QUESTIONS.md`](docs/QUESTIONS.md) · [`docs/LEVEL_FORMAT.md`](docs/LEVEL_FORMAT.md) · [`docs/NARRATOR_SCRIPT.md`](docs/NARRATOR_SCRIPT.md)
+- [`docs/GDD.md`](docs/GDD.md) · [`docs/CREDITS.md`](docs/CREDITS.md) · [`docs/DECISIONS.md`](docs/DECISIONS.md) · [`docs/QUESTIONS.md`](docs/QUESTIONS.md) · [`docs/LEVEL_FORMAT.md`](docs/LEVEL_FORMAT.md) · [`docs/NARRATOR_SCRIPT.md`](docs/NARRATOR_SCRIPT.md)
 
 ## Credits
 - Ece Kabasakal
+
+Sound effects: every sound is synthesized in code for this project (`Assets/_Project/Scripts/Audio/`); no third-party audio. Full list of sounds and assets: [`docs/CREDITS.md`](docs/CREDITS.md).
 
 Fonts: [Silkscreen](https://github.com/googlefonts/silkscreen) (Copyright 2001 The Silkscreen Project Authors) and [VT323](https://github.com/google/fonts/tree/main/ofl/vt323) (Copyright 2011 The VT323 Project Authors), both under the SIL Open Font License 1.1. License texts: [`Assets/_Project/Art/Fonts/`](Assets/_Project/Art/Fonts/).
 

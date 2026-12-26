@@ -12,6 +12,9 @@ namespace Echoes.Recording
     //               Visual  (SpriteRenderer: the human figure, FigureSprites; shrinks while dissolving)
     //               Head    (layer EchoHead: thin BoxCollider2D + one-way PlatformEffector2D)
     //               Marker  (SpriteRenderer "X", shown after death until the loop ends)
+    // Why an echo was removed (for sound; the effect is the same for all three).
+    public enum EchoDeathCause { Hazard, ClosedDoor, FakeExit }
+
     public sealed class Echo : MonoBehaviour, IResettable
     {
         public const float DissolveSeconds = 0.3f;
@@ -35,6 +38,7 @@ namespace Echoes.Recording
         public int AgeInLoops { get; private set; }
 
         public bool IsDead { get; private set; }
+        public EchoDeathCause DeathCause { get; private set; } // valid while IsDead
         public bool IsBuilt => body != null;
 
         // Recording frame the echo is currently at (or moving to).
@@ -220,10 +224,11 @@ namespace Echoes.Recording
         // pressing plates and the head stops carrying the player immediately. The echo stays exactly where
         // it was killed: the move ReplayStep queued for this step is replaced by a move to the current
         // position (the last MovePosition call before the physics step wins).
-        public void Kill()
+        public void Kill(EchoDeathCause cause = EchoDeathCause.Hazard)
         {
             if (IsDead || !IsBuilt || Recording == null) return;
             IsDead = true;
+            DeathCause = cause;
             Velocity = Vector2.zero;
             TargetPosition = body.position;
             body.MovePosition(body.position);

@@ -172,9 +172,11 @@ X exit
             ShortenEnding();
             Time.timeScale = 4f; // 15 s of countdown in about 4 s
             int toldBefore = game.Ledger.ToldCount;
+            int obeySounds = game.Sfx.PlayCount(Echoes.Audio.SfxSound.EndingObey);
 
             yield return WaitUntil(() => game.Final.Choice.Current != FinalChoice.State.Countdown, "the countdown to end");
             Assert.AreEqual(FinalChoice.State.Obeyed, game.Final.Choice.Current);
+            Assert.AreEqual(obeySounds + 1, game.Sfx.PlayCount(Echoes.Audio.SfxSound.EndingObey), "the obey ending sound");
             Assert.IsTrue(game.Narrator.Room.HasFired(NarratorEvent.Countdown10));
             Assert.IsTrue(game.Narrator.Room.HasFired(NarratorEvent.Countdown5));
             Assert.IsTrue(game.Narrator.Room.HasFired(NarratorEvent.Obey));

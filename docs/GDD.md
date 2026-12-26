@@ -48,7 +48,7 @@
 - **Wall crack (3-4):** becomes passable only if the player disobeys.
 
 ### 2.5 Narrator
-- Text only, typewriter effect at 45 characters/s, one short line at a time, with a generated blip sound.
+- Text only, typewriter effect at 45 characters/s, one short line at a time, with a soft cue when a line starts and a generated blip while it types.
 - Per room: intro lines, claims, and reactive lines spoken once per visit (first death, first echo, echo survived a "deadly" tile, loop limit, room completed, fake exit entered, CLOSE GAME touched, forged echo stepped off, lie caught).
 - Each claim has a hidden true/false flag and a **subject** (the room object it is about). Lines live in data (`Assets/_Project/Data/Narrator/Resources/EchoesNarrator.txt`), not in code.
 - **The script is a draft and not approved** (Q25). All lines in the build are placeholders.
@@ -73,6 +73,9 @@ The first rooms teach Move/Jump, R and hold C on screen, and a HUD line is alway
 
 ### 2.8 Structure and screens
 Title (NEW TEST / CONTINUE [NO MEMORY FOUND] / QUIT; QUIT hidden in WebGL, Q26) → 1-1 … 3-2 → 3-4 → ending text → credits → lie summary → BACK TO TITLE. Pause: Resume / Restart room / Quit. No settings menu.
+
+### 2.9 Audio
+Short retro 1-bit sound effects for every event, all synthesized in code (`Assets/_Project/Scripts/Audio/`, list in `docs/CREDITS.md`): jump, land, "whoops" when the player falls off a ledge without jumping, a sad "wah-wah" on death (also CLOSE GAME), a rewind at the end of a loop with a chime when it becomes an echo, a quieter crunch when an echo dies, a glitch when an echo vanishes in a closed door, plate on/off clicks, door open/close, room complete, narrator line cue and typing blips, "a-ha" when a lie is caught, the fake crash, the fake-exit vanish, the two endings (obey: slow falling notes over a fading drone; disobey: rising and opening) and menu move/confirm. Mix: rare important sounds loudest, frequent small ones (plates, landing, blips) quietest, an echo's sounds quieter than the player's; at most 6 at once, with a repeat guard per sound (details in DECISIONS 2026-12-26). No music.
 
 ## 3. Formal and dramatic elements (Fullerton)
 
@@ -121,7 +124,7 @@ With the current draft data the summary counts 6 lies (1-4, 2-1, 2-3, 3-1 ×2, 3
 
 | Decision | Why |
 |---|---|
-| **9 rooms instead of 12** (2-2 Short Fuse, 2-4 Well Done, 3-3 Fading cut on 2026-12-14) | Hand-in moved to about one week (planned 2026-12-21) with one developer. Pillar 4: small and finished beats large and rough. Each chapter still has its lie type. Also cut: settings menu, demo path; the lie summary shows a count only; 4 sounds. |
+| **9 rooms instead of 12** (2-2 Short Fuse, 2-4 Well Done, 3-3 Fading cut on 2026-12-14) | Hand-in moved to about one week (planned 2026-12-21) with one developer. Pillar 4: small and finished beats large and rough. Each chapter still has its lie type. Also cut: settings menu, demo path; the lie summary shows a count only; 4 sounds (expanded to a sound for every event on 2026-12-26, instructor feedback). |
 | **WebGL as main target**, macOS backup, no Windows | No live presentation: the instructor plays alone on their own computer, OS unknown. A browser build runs anywhere without install. |
 | **Style E, white only** (no red floor) | Everything is white on a colored background, so a "dangerous" color can't exist. The lie can never be read from visuals; the striped floor in 2-1 replaced the spec's red floor. |
 | **Lies are never visible** | Hazards look the same whatever their lethal flag; linked and unlinked plates look the same, with no wires; real and fake exits share one look. Otherwise the player could catch lies by looking instead of testing, and pillar 2 breaks. |
@@ -135,7 +138,7 @@ With the current draft data the summary counts 6 lies (1-4, 2-1, 2-3, 3-1 ×2, 3
 | **Forged echo has a learnable tell** | A memory lie must be fair: a glitch every 2 s and shifted dither, never shown on the HUD. |
 | **CLOSE GAME resets the room, never quits** | The fake crash is a puzzle, not a real exit; quitting from a level would lose progress. |
 | **Teach controls on screen** in the first rooms + a permanent HUD line | The instructor plays alone; nobody may get stuck without knowing R and C. |
-| **Generated sound effects only** (jump, echo created, death, narrator blip) | No third-party audio, no license questions. |
+| **Generated sound effects only**, one for every event (instructor feedback 2026-12-26) | No third-party audio, no license questions; feedback for every action and every lie the player uncovers. The instructor asked for a sound for each situation (e.g. a sad "wah-wah" on death, a "whoops" on a fall). (TODO Ece: add the design reason in your words if you want one here.) |
 | **Levels as text files, narrator lines as data** | Rooms and lines can be changed and reviewed without touching code; the parser is tested. |
 
 ## 6. Known issues and open items

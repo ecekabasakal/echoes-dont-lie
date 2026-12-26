@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using Echoes.Core;
 using Echoes.Levels;
+using Echoes.Recording;
 using UnityEngine;
 
 namespace Echoes.World
@@ -30,6 +31,10 @@ namespace Echoes.World
         SpriteRenderer visual;
         Vector2 doorwaySize;
         ContactFilter2D filter;
+
+        // Raised when the door opens or closes during play (not by Build or a loop reset): door, open. For sound;
+        // changes nothing.
+        public event System.Action<Door, bool> OpenChanged;
 
         public DoorLogic Logic { get; private set; } = DoorLogic.And;
         public int LinkCount => plates.Length;
@@ -75,19 +80,19 @@ namespace Echoes.World
         {
             if (EvaluateLinks())
             {
-                if (!IsOpen) SetOpen(true);
+                if (!IsOpen) Switch(true);
                 return;
             }
 
             if (IsOpen)
             {
-                if (!HasLiveBody(doorway)) SetOpen(false);
+                if (!HasLiveBody(doorway)) Switch(false);
                 return;
             }
 
             for (int i = 0; i < doorway.Count; i++)
                 if (WorldBodies.TryGetLive(doorway[i], out _, out var echo, out _) && echo != null)
-                    echo.Kill();
+                    echo.Kill(EchoDeathCause.ClosedDoor);
         }
 
         public void ResetToLoopStart() => SetOpen(false);
@@ -102,6 +107,12 @@ namespace Echoes.World
             for (int i = 0; i < doorway.Count; i++)
                 if (WorldBodies.TryGetLive(doorway[i], out _)) return true;
             return false;
+        }
+
+        void Switch(bool open)
+        {
+            SetOpen(open);
+            OpenChanged?.Invoke(this, open);
         }
 
         void SetOpen(bool open)

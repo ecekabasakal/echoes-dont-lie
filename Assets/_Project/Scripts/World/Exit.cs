@@ -74,7 +74,7 @@ namespace Echoes.World
             FakeExitEntered?.Invoke(body);
             if (echo != null)
             {
-                echo.Kill();
+                echo.Kill(EchoDeathCause.FakeExit);
                 EchoVanished?.Invoke(echo);
             }
             else

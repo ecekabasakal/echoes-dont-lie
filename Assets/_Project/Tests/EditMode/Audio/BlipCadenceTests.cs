@@ -124,6 +124,23 @@ namespace Echoes.Tests.Audio
         }
 
         [Test]
+        public void Quiet_HoldsTheFirstTickBack_ThenThePatterResumes()
+        {
+            var cadence = new BlipCadence();
+            cadence.Quiet(0.1f);
+            const string text = "Hello there, test subject.";
+            var ticks = new List<float>();
+            float t = 0f;
+            for (int v = 1; v <= text.Length; v++)
+            {
+                t += Frame;
+                if (cadence.Update(text, v, Frame, out _)) ticks.Add(t);
+            }
+            Assert.That(ticks.Count, Is.GreaterThan(2), "still patters");
+            Assert.That(ticks[0], Is.GreaterThanOrEqualTo(0.1f - 1e-4f), "nothing while the line cue plays");
+        }
+
+        [Test]
         public void NewLine_StartsWithATick()
         {
             var cadence = new BlipCadence();

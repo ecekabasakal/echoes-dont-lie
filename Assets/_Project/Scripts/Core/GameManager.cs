@@ -71,6 +71,7 @@ namespace Echoes.Core
         public FinalRoom Final { get; private set; }
         public bool IsEnding => Final != null && Final.EndingStarted;
         public GameJuice Juice { get; private set; }
+        public Echoes.Audio.GameSfx Sfx { get; private set; }
         public Camera GameCamera => gameCamera != null ? gameCamera : Camera.main;
         public DevRoomJump DevJump { get; private set; } // null in release builds
 
@@ -127,6 +128,7 @@ namespace Echoes.Core
             Time.timeScale = 1f;
             if (InputReader != null) InputReader.PausePressed -= TogglePause;
             UnloadRoom();
+            if (Sfx != null) Sfx.Unbind();
         }
 
         void ParseRooms(IReadOnlyList<RoomSource> sources)
@@ -194,7 +196,8 @@ namespace Echoes.Core
 
             Narrator = NarratorDirector.Create(transform);
 
-            gameObject.AddComponent<Echoes.Audio.GameSfx>().Bind(Player, Loop, Narrator); // sound effects
+            Sfx = Echoes.Audio.GameSfx.Ensure(); // sound effects (persistent: menu sounds survive scene loads)
+            Sfx.Bind(Player, Loop, Narrator);
             DevJump = DevRoomJump.Attach(this); // editor and development builds only
         }
 
@@ -248,6 +251,7 @@ namespace Echoes.Core
             Loop.StartRoom(state);
             EnsureNarrator();
             Narrator.BeginRoom(room, Loop, Player);
+            if (Sfx != null) Sfx.BindRoom(room, Narrator.Room);
 
             FrameCamera(def);
             // One fixed background per room, warmer later in the order (RoomPalette); restarting keeps it.
@@ -255,7 +259,11 @@ namespace Echoes.Core
             Hud.gameObject.SetActive(!def.IsFinalRoom);
             Hud.SetRoom(def);
             save?.SaveRoom(def.Id);
-            if (def.IsFinalRoom) Final = FinalRoom.Begin(this);
+            if (def.IsFinalRoom)
+            {
+                Final = FinalRoom.Begin(this);
+                if (Sfx != null) Sfx.BindFinal(Final.Choice);
+            }
         }
 
         void UnloadRoom()
@@ -264,6 +272,7 @@ namespace Echoes.Core
             if (Final != null) Final.RoomUnloaded();
             if (Narrator != null) Narrator.EndRoom(keepNarratorLine);
             keepNarratorLine = false;
+            if (Sfx != null) Sfx.UnbindRoom();
             foreach (var exit in room.Exits)
             {
                 if (exit == null) continue;

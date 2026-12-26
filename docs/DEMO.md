@@ -31,7 +31,7 @@ Optional if there is time: **3-2 Forged** — an echo that does *not* do what yo
 - Narrator with typed lines and 6 lies (striped floor, fake exit, fake crash ×2, forged echo, two plates); lies are counted only when an echo tests them; summary "You caught X of Y lies." at the end.
 - Two endings (obey / disobey), credits, title screen with Continue, pause menu.
 - Style E "1-bit memory": dithered echoes by age, human pixel figure with walk/jump animation, animated background colour, lamp, fake crash dialog, pixel fonts (Silkscreen, VT323, OFL).
-- Generated sound effects (jump, echo, death, narrator voice).
+- Generated sound effects for every event (jump, land, "whoops" fall, "wah-wah" death, loop end and echo, plates, doors, room complete, narrator, lie caught, fake crash, fake exit, both endings, menus), all synthesized in code; list in `docs/CREDITS.md`.
 - WebGL release build on GitHub Pages (Safari and Chrome), macOS backup build.
 
 ## Next

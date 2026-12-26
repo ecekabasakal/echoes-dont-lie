@@ -7,75 +7,203 @@ namespace Echoes.Tests.Audio
 {
     public class SfxSynthTests
     {
-        static IEnumerable<TestCaseData> AllSounds()
+        static readonly SfxSound[] AllSoundIds = (SfxSound[])Enum.GetValues(typeof(SfxSound));
+
+        // Every clip the game plays: each cue, and the blip's pitch variants.
+        static IEnumerable<TestCaseData> AllClips()
         {
-            yield return new TestCaseData(SfxLibrary.Jump).SetName("Jump");
-            yield return new TestCaseData(SfxLibrary.EchoCreated).SetName("EchoCreated");
-            yield return new TestCaseData(SfxLibrary.Death).SetName("Death");
+            foreach (var sound in AllSoundIds)
+            {
+                if (sound == SfxSound.Blip) continue;
+                yield return new TestCaseData(SfxLibrary.For(sound).Notes, SfxLibrary.For(sound).MaxSeconds).SetName(sound.ToString());
+            }
             for (int i = 0; i < SfxLibrary.BlipRatios.Length; i++)
-                yield return new TestCaseData(SfxLibrary.BlipVariant(i)).SetName("Blip" + i);
+                yield return new TestCaseData(new[] { new SfxNote(0f, SfxLibrary.BlipVariant(i)) }, SfxLibrary.ShortSeconds).SetName("Blip" + i);
         }
 
-        [TestCaseSource(nameof(AllSounds))]
-        public void Render_IsDeterministic(SfxParams p)
+        static float Peak(SfxSound sound) => SfxSynth.Peak(SfxSynth.Render(SfxLibrary.For(sound).Notes));
+
+        [Test]
+        public void EverySoundId_HasACue()
         {
-            CollectionAssert.AreEqual(SfxSynth.Render(p), SfxSynth.Render(p));
+            Assert.AreEqual(AllSoundIds.Length, SfxLibrary.Cues.Length);
+            foreach (var sound in AllSoundIds)
+            {
+                var cue = SfxLibrary.For(sound);
+                Assert.IsNotNull(cue, sound.ToString());
+                Assert.IsNotEmpty(cue.Notes, sound.ToString());
+                Assert.Greater(cue.Priority, 0, sound.ToString());
+                Assert.Greater(cue.MinInterval, 0f, sound.ToString());
+            }
         }
 
-        [TestCaseSource(nameof(AllSounds))]
-        public void Render_IsShortMono44kAndMatchesDuration(SfxParams p)
+        [TestCaseSource(nameof(AllClips))]
+        public void Render_IsDeterministic(SfxNote[] notes, float maxSeconds)
+        {
+            CollectionAssert.AreEqual(SfxSynth.Render(notes), SfxSynth.Render(notes));
+        }
+
+        [TestCaseSource(nameof(AllClips))]
+        public void Render_IsMono44k_AndWithinItsLengthBudget(SfxNote[] notes, float maxSeconds)
         {
             Assert.That(SfxSynth.SampleRate, Is.EqualTo(44100));
-            Assert.That(p.Duration, Is.GreaterThan(0f).And.LessThan(SfxLibrary.MaxSeconds));
-            var samples = SfxSynth.Render(p);
-            Assert.That(samples.Length, Is.EqualTo((int)Math.Ceiling(p.Duration * SfxSynth.SampleRate)));
+            float duration = SfxSynth.Duration(notes);
+            Assert.That(duration, Is.GreaterThan(0f).And.LessThanOrEqualTo(maxSeconds));
+            Assert.That(SfxSynth.Render(notes).Length, Is.EqualTo(SfxSynth.SampleCount(duration)));
         }
 
-        [TestCaseSource(nameof(AllSounds))]
-        public void Render_HasNoNaNNoClippingAndIsAudible(SfxParams p)
+        [TestCaseSource(nameof(AllClips))]
+        public void Render_HasNoNaNNoClippingAndIsAudible(SfxNote[] notes, float maxSeconds)
         {
-            var samples = SfxSynth.Render(p);
-            float peak = 0f;
-            foreach (float s in samples)
-            {
-                Assert.That(float.IsNaN(s) || float.IsInfinity(s), Is.False);
-                peak = Math.Max(peak, Math.Abs(s));
-            }
+            var samples = SfxSynth.Render(notes);
+            foreach (float s in samples) Assert.That(float.IsNaN(s) || float.IsInfinity(s), Is.False);
+            float peak = SfxSynth.Peak(samples);
             Assert.That(peak, Is.LessThanOrEqualTo(SfxLibrary.MaxPeak));
-            Assert.That(peak, Is.GreaterThan(0.02f), "should not be silent");
+            Assert.That(peak, Is.GreaterThan(0.1f), "should be clearly audible");
         }
 
-        [TestCaseSource(nameof(AllSounds))]
-        public void Render_StartsAndEndsNearZero(SfxParams p)
+        [TestCaseSource(nameof(AllClips))]
+        public void Render_StartsAndEndsNearZero(SfxNote[] notes, float maxSeconds)
         {
-            var samples = SfxSynth.Render(p);
+            var samples = SfxSynth.Render(notes);
             Assert.That(Math.Abs(samples[0]), Is.LessThan(0.01f));
             Assert.That(Math.Abs(samples[samples.Length - 1]), Is.LessThan(0.01f));
         }
 
         [Test]
+        public void MostSoundsAreShort_OnlyDeathCompleteCrashAndEndingsAreLonger()
+        {
+            var longer = new List<SfxSound>();
+            foreach (var sound in AllSoundIds)
+                if (SfxLibrary.For(sound).Duration >= SfxLibrary.ShortSeconds) longer.Add(sound);
+            CollectionAssert.AreEquivalent(new[]
+            {
+                SfxSound.Death, SfxSound.RoomComplete, SfxSound.FakeCrash, SfxSound.EndingObey, SfxSound.EndingDisobey,
+            }, longer);
+            Assert.That(SfxLibrary.For(SfxSound.Death).Duration, Is.LessThanOrEqualTo(0.7f));
+            Assert.That(SfxLibrary.For(SfxSound.EndingObey).Duration, Is.LessThanOrEqualTo(3.5f));
+        }
+
+        [Test]
         public void Library_TwoOverlappingSoundsStayBelowFullScale()
         {
-            float loudest = Math.Max(SfxLibrary.Jump.Volume, Math.Max(SfxLibrary.EchoCreated.Volume, SfxLibrary.Death.Volume));
+            float loudest = 0f;
+            foreach (var sound in AllSoundIds) loudest = Math.Max(loudest, Peak(sound));
             Assert.That(2f * loudest, Is.LessThan(1f));
         }
 
-        // Release fix: every sound loud enough for laptop speakers in WebGL; the echo chime is not quieter
-        // than the death crunch it usually follows by one step.
+        // Release fix 2026-12-16: the echo chime is not quieter than the sounds it meets (death, jump, blips).
+        // Instructor feedback 2026-12-26: frequent small sounds sit below the rare important ones; an echo's
+        // death below the player's.
         [Test]
-        public void Library_PeaksAreLevelled_EchoChimeIsTheLoudest()
+        public void Library_MixTiers()
         {
-            foreach (var p in new[] { SfxLibrary.Jump, SfxLibrary.EchoCreated, SfxLibrary.Death, SfxLibrary.Blip })
-                Assert.That(p.Volume, Is.InRange(0.2f, SfxLibrary.MaxPeak));
-            Assert.That(SfxLibrary.EchoCreated.Volume, Is.GreaterThanOrEqualTo(SfxLibrary.Death.Volume));
-            Assert.That(SfxLibrary.EchoCreated.Volume, Is.GreaterThanOrEqualTo(SfxLibrary.Jump.Volume));
-            Assert.That(SfxLibrary.EchoCreated.Volume, Is.GreaterThan(SfxLibrary.Blip.Volume));
+            float chime = Peak(SfxSound.EchoCreated);
+            foreach (var s in new[] { SfxSound.Death, SfxSound.Jump, SfxSound.Blip, SfxSound.EchoDied, SfxSound.LoopEnd })
+                Assert.That(chime, Is.GreaterThanOrEqualTo(Peak(s)), s.ToString());
+
+            var frequent = new[] { SfxSound.Blip, SfxSound.PlateOn, SfxSound.PlateOff, SfxSound.Land, SfxSound.LineCue, SfxSound.UiMove };
+            var important = new[]
+            {
+                SfxSound.Death, SfxSound.EchoCreated, SfxSound.LieCaught, SfxSound.RoomComplete,
+                SfxSound.FakeCrash, SfxSound.EndingObey, SfxSound.EndingDisobey,
+            };
+            foreach (var f in frequent)
+            {
+                Assert.That(Peak(f), Is.LessThanOrEqualTo(0.25f), f.ToString());
+                foreach (var i in important)
+                {
+                    Assert.That(Peak(f), Is.LessThan(Peak(i)), $"{f} vs {i}");
+                    Assert.That(SfxLibrary.For(f).Priority, Is.LessThan(SfxLibrary.For(i).Priority), $"{f} vs {i}");
+                }
+            }
+
+            Assert.That(Peak(SfxSound.EchoDied), Is.LessThan(Peak(SfxSound.Death)));
+            Assert.That(Peak(SfxSound.PlateOff), Is.LessThanOrEqualTo(Peak(SfxSound.PlateOn)));
+            Assert.That(SfxLibrary.EchoVolume, Is.InRange(0.3f, 0.9f), "echo sounds a bit quieter than the player's");
+        }
+
+        [Test]
+        public void Death_IsADescendingWahWah()
+        {
+            var notes = SfxLibrary.For(SfxSound.Death).Notes;
+            Assert.That(notes.Length, Is.GreaterThanOrEqualTo(2));
+            for (int i = 1; i < notes.Length; i++)
+            {
+                Assert.That(notes[i].Start, Is.GreaterThan(notes[i - 1].Start));
+                Assert.That(notes[i].Sound.StartHz, Is.LessThan(notes[i - 1].Sound.StartHz), "each wah lower");
+            }
+            Assert.That(notes[notes.Length - 1].Sound.Duration, Is.GreaterThan(notes[0].Sound.Duration), "the last one long");
+        }
+
+        [Test]
+        public void Fall_IsAWhoops_UpThenDown()
+        {
+            var notes = SfxLibrary.For(SfxSound.Fall).Notes;
+            Assert.That(notes[0].Sound.EndHz, Is.GreaterThan(notes[0].Sound.StartHz));
+            Assert.That(notes[notes.Length - 1].Sound.EndHz, Is.LessThan(notes[notes.Length - 1].Sound.StartHz));
+        }
+
+        [Test]
+        public void PlateOn_GoesUp_PlateOff_GoesDown()
+        {
+            var on = SfxLibrary.For(SfxSound.PlateOn).Notes[0].Sound;
+            var off = SfxLibrary.For(SfxSound.PlateOff).Notes[0].Sound;
+            Assert.That(on.EndHz, Is.GreaterThan(on.StartHz));
+            Assert.That(off.EndHz, Is.LessThan(off.StartHz));
+            Assert.That(on.StartHz, Is.GreaterThan(off.StartHz), "on higher than off");
+        }
+
+        [Test]
+        public void LoopEndEcho_IsTheRewindThenTheChime()
+        {
+            var both = SfxLibrary.For(SfxSound.LoopEndEcho).Notes;
+            var rewind = SfxLibrary.For(SfxSound.LoopEnd).Notes;
+            var chime = SfxLibrary.For(SfxSound.EchoCreated).Notes;
+            Assert.AreEqual(rewind.Length + chime.Length, both.Length);
+            Assert.AreEqual(0f, both[0].Start);
+            Assert.AreEqual(SfxLibrary.EchoCreated.StartHz, both[both.Length - 1].Sound.StartHz);
+            Assert.That(both[both.Length - 1].Start, Is.GreaterThan(0.1f), "the chime after the rewind");
+        }
+
+        [Test]
+        public void Endings_ObeyFalls_DisobeyRises()
+        {
+            var obey = Melody(SfxSound.EndingObey);
+            var disobey = Melody(SfxSound.EndingDisobey);
+            Assert.That(obey[obey.Count - 1], Is.LessThan(obey[0]));
+            Assert.That(disobey[disobey.Count - 1], Is.GreaterThan(disobey[0]));
+        }
+
+        // The square notes above the drone, in time order.
+        static List<float> Melody(SfxSound sound)
+        {
+            var notes = SfxLibrary.For(sound).Notes;
+            var hz = new List<float>();
+            foreach (var n in notes)
+                if (n.Sound.Wave == SfxWave.Square && n.Sound.StartHz > 200f) hz.Add(n.Sound.StartHz);
+            return hz;
+        }
+
+        [Test]
+        public void Render_MixesNotesAtTheirStartTimes()
+        {
+            var tone = new SfxParams
+            {
+                Wave = SfxWave.Square, StartHz = 441f, EndHz = 441f, Duty = 0.5f,
+                Attack = 0f, Sustain = 0.1f, Release = 0f, Volume = 0.2f,
+            };
+            var samples = SfxSynth.Render(new[] { new SfxNote(0f, tone), new SfxNote(0.05f, tone) });
+            Assert.That(samples.Length, Is.EqualTo(SfxSynth.SampleCount(0.15f)).Within(1));
+            Assert.That(Math.Abs(samples[100]), Is.EqualTo(0.2f).Within(1e-5f), "one note");
+            Assert.That(Math.Abs(samples[SfxSynth.SampleRate / 20 + 100]), Is.LessThanOrEqualTo(0.4f + 1e-5f), "two notes add");
+            Assert.That(Math.Abs(samples[SfxSynth.SampleCount(0.12f)]), Is.EqualTo(0.2f).Within(1e-5f), "the second alone");
         }
 
         [Test]
         public void Noise_DifferentSeedGivesDifferentSamples()
         {
-            var a = SfxLibrary.Death;
+            var a = SfxLibrary.EchoDeath;
             var b = a;
             b.Seed = a.Seed + 1;
             CollectionAssert.AreNotEqual(SfxSynth.Render(a), SfxSynth.Render(b));
@@ -95,6 +223,17 @@ namespace Echoes.Tests.Audio
                 if (samples[i - 1] < 0f && samples[i] > 0f) rising++;
             // 0.202 s at 441 Hz = ~89 periods.
             Assert.That(rising, Is.InRange(87, 90));
+        }
+
+        [Test]
+        public void Vibrato_KeepsTheAveragePitch()
+        {
+            var p = new SfxParams
+            {
+                Wave = SfxWave.Square, StartHz = 441f, EndHz = 441f, Duty = 0.5f, VibratoHz = 10f, VibratoDepth = 0.05f,
+                Attack = 0.001f, Sustain = 0.2f, Release = 0.001f, Volume = 0.5f,
+            };
+            Assert.That(Crossings(SfxSynth.Render(p), 0, int.MaxValue), Is.InRange(86, 91));
         }
 
         [Test]
@@ -124,6 +263,20 @@ namespace Echoes.Tests.Audio
         {
             for (int i = 0; i < SfxLibrary.BlipRatios.Length; i++)
                 Assert.That(SfxLibrary.BlipVariant(i).StartHz, Is.EqualTo(SfxLibrary.Blip.StartHz * SfxLibrary.BlipRatios[i]));
+        }
+
+        [Test]
+        public void Wav_HasAPcmHeaderAndOneShortPerSample()
+        {
+            var samples = new[] { 0f, 0.5f, -0.5f, 1f, -2f };
+            var bytes = SfxWav.Encode(samples, SfxSynth.SampleRate);
+            Assert.AreEqual(44 + samples.Length * 2, bytes.Length);
+            Assert.AreEqual("RIFF", System.Text.Encoding.ASCII.GetString(bytes, 0, 4));
+            Assert.AreEqual("WAVE", System.Text.Encoding.ASCII.GetString(bytes, 8, 4));
+            Assert.AreEqual(SfxSynth.SampleRate, BitConverter.ToInt32(bytes, 24));
+            Assert.AreEqual(16, BitConverter.ToInt16(bytes, 34));
+            Assert.AreEqual(short.MaxValue, BitConverter.ToInt16(bytes, 44 + 6), "full scale");
+            Assert.AreEqual(-short.MaxValue, BitConverter.ToInt16(bytes, 44 + 8), "clamped");
         }
 
         static int Crossings(float[] s, int from, int to)

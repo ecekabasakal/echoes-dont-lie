@@ -4,7 +4,8 @@ namespace Echoes.Audio
     // the line on screen and how many of its characters are visible. A blip plays every 2-3 newly typed
     // non-whitespace characters (alternating), only on a frame that typed one, at most one per frame and
     // never closer than MinInterval seconds apart, so 45-60 chars/s gives a light ~12/s patter instead of a
-    // machine gun. The first character of each line ticks straight away. Variants follow a fixed pitch pattern.
+    // machine gun. The first character of each line ticks straight away, unless Quiet holds the ticks back
+    // (GameSfx does while the narrator's line cue plays). Variants follow a fixed pitch pattern.
     public sealed class BlipCadence
     {
         public const float MinInterval = 0.08f;
@@ -55,6 +56,14 @@ namespace Echoes.Audio
             variant = PitchPattern[pitchIndex];
             pitchIndex = (pitchIndex + 1) % PitchPattern.Length;
             return true;
+        }
+
+        // No tick for the next `seconds` (e.g. while the line cue plays); letters typed meanwhile still count
+        // towards the next tick.
+        public void Quiet(float seconds)
+        {
+            float wait = MinInterval - seconds;
+            if (wait < sinceBlip) sinceBlip = wait;
         }
 
         public void Reset()

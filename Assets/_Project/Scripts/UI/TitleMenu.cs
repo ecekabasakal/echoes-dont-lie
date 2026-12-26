@@ -34,6 +34,7 @@ namespace Echoes.UI
         void Awake()
         {
             UIFactory.EnsureEventSystem();
+            Echoes.Audio.GameSfx.Ensure(); // menu sounds; persistent, so the NEW TEST confirm plays on into the game
             BackgroundCycler.Ensure(Camera.main);
             var canvas = UIFactory.CreateCanvas("TitleCanvas", 0, transform);
             var root = canvas.transform;

@@ -32,6 +32,8 @@ namespace Echoes.UI
         {
             selected = true;
             Refresh();
+            // Only a move by the player (keyboard / gamepad navigation), not a menu selecting its first entry.
+            if (eventData is AxisEventData) Echoes.Audio.GameSfx.PlayUi(Echoes.Audio.SfxSound.UiMove);
         }
 
         public void OnDeselect(BaseEventData eventData)

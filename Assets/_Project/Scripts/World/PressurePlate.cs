@@ -23,6 +23,11 @@ namespace Echoes.World
         SpriteRenderer visual;
         Vector2 size;
         ContactFilter2D filter;
+        bool playerOn;
+
+        // Raised when the plate turns on or off during play (not by a loop reset): plate, active, and whether the
+        // player is the cause (on: the player is on it; off: the player was on it). For sound; changes nothing.
+        public event System.Action<PressurePlate, bool, bool> ActiveChanged;
 
         public PlateState State => state;
         public bool IsActive => state.IsActive;
@@ -54,15 +59,20 @@ namespace Echoes.World
         public void Refresh(IReadOnlyList<Collider2D> overlapping)
         {
             state.BeginStep();
+            bool playerWasOn = playerOn;
+            playerOn = false;
             for (int i = 0; i < overlapping.Count; i++)
-                if (WorldBodies.TryGetLive(overlapping[i], out var body))
-                    state.Add(body);
-            if (state.Changed) UpdateVisual();
+                if (WorldBodies.TryGetLive(overlapping[i], out var body, out _, out var player) && state.Add(body))
+                    playerOn |= player != null;
+            if (!state.Changed) return;
+            UpdateVisual();
+            ActiveChanged?.Invoke(this, state.IsActive, state.IsActive ? playerOn : playerWasOn);
         }
 
         public void ResetToLoopStart()
         {
             state.Reset();
+            playerOn = false;
             UpdateVisual();
         }
 

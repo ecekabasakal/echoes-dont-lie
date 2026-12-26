@@ -46,7 +46,11 @@ namespace Echoes.UI
             button.transition = Selectable.Transition.None;
             button.targetGraphic = bg;
             button.interactable = interactable;
-            if (onSubmit != null) button.onClick.AddListener(() => onSubmit());
+            button.onClick.AddListener(() =>
+            {
+                Echoes.Audio.GameSfx.PlayUi(Echoes.Audio.SfxSound.UiConfirm);
+                onSubmit?.Invoke();
+            });
 
             var labelText = UIFactory.CreateText("Label", rt, label, FontSize, TextAnchor.MiddleLeft, UIFactory.HeadingFont);
             UIFactory.Stretch(labelText.rectTransform);
