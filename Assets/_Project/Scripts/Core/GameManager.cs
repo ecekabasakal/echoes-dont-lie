@@ -188,7 +188,7 @@ namespace Echoes.Core
             PauseScreen.Add(RestartRoomLabel, RestartRoom);
             PauseScreen.Add(QuitLabel, QuitToTitle);
 
-            // Clear: the cycling camera background shows through (the room and player are gone by then).
+            // Clear: the last room's fixed camera background shows through (the room and player are gone by then).
             EndScreen = OverlayScreen.Create(transform, "EndOfDemo", EndOfDemoHeading, Color.clear, 30);
             EndScreen.Add(BackToTitleLabel, QuitToTitle);
 
@@ -250,6 +250,8 @@ namespace Echoes.Core
             Narrator.BeginRoom(room, Loop, Player);
 
             FrameCamera(def);
+            // One fixed background per room, warmer later in the order (RoomPalette); restarting keeps it.
+            BackgroundCycler.Ensure(GameCamera)?.ShowRoom(RoomPalette.ColorFor(index, rooms.Count));
             Hud.gameObject.SetActive(!def.IsFinalRoom);
             Hud.SetRoom(def);
             save?.SaveRoom(def.Id);

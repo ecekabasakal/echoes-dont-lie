@@ -50,6 +50,93 @@ namespace Echoes.Tests.Style
         }
     }
 
+    // One fixed background per room (approved change 2026-12-26). Expected values (0..255, sRGB) computed
+    // independently: anchors #1E1650, #0E3D45, #3A1347, #4A1020 at t = 0, 1/3, 2/3, 1, t = index / 8.
+    public class RoomPaletteTests
+    {
+        const int Rooms = 9; // Data/RoomOrder.txt: 1-1 1-2 1-3 1-4 2-1 2-3 3-1 3-2 3-4
+
+        [Test]
+        public void FirstRoom_IsIndigo_LastRoom_IsCrimson()
+        {
+            Assert.AreEqual(new Color32(0x1E, 0x16, 0x50, 0xFF), (Color32)RoomPalette.ColorFor(0, Rooms));
+            Assert.AreEqual(new Color32(0x4A, 0x10, 0x20, 0xFF), (Color32)RoomPalette.ColorFor(Rooms - 1, Rooms));
+        }
+
+        [TestCase(1, 24f, 36.625f, 75.875f)]
+        [TestCase(2, 18f, 51.25f, 71.75f)]   // just before teal (t = 1/3)
+        [TestCase(3, 19.5f, 55.75f, 69.25f)] // just after teal
+        [TestCase(4, 36f, 40f, 70f)]
+        [TestCase(5, 52.5f, 24.25f, 70.75f)] // just before plum (t = 2/3)
+        [TestCase(6, 62f, 18.25f, 61.25f)]   // just after plum
+        [TestCase(7, 68f, 17.125f, 46.625f)]
+        public void MiddleRooms_InterpolateBetweenAnchors(int index, float r, float g, float b)
+        {
+            Color c = RoomPalette.ColorFor(index, Rooms);
+            Assert.AreEqual(r, c.r * 255f, 0.01f, "red");
+            Assert.AreEqual(g, c.g * 255f, 0.01f, "green");
+            Assert.AreEqual(b, c.b * 255f, 0.01f, "blue");
+            Assert.AreEqual(1f, c.a, 1e-6f);
+        }
+
+        [Test]
+        public void AnchorRooms_AreNearTealAndPlum()
+        {
+            // Teal sits between rooms 2 and 3, plum between rooms 5 and 6: each is within 8/255 of its anchor.
+            AssertNear(BackgroundCycler.Teal, RoomPalette.ColorFor(3, Rooms), 8f);
+            AssertNear(BackgroundCycler.Plum, RoomPalette.ColorFor(5, Rooms), 8f);
+            // With 4 rooms the anchors land exactly on rooms.
+            for (int i = 0; i < 4; i++)
+            {
+                Color32 expected = new[] { BackgroundCycler.Indigo, BackgroundCycler.Teal, BackgroundCycler.Plum, BackgroundCycler.Crimson }[i];
+                Assert.AreEqual(expected, (Color32)RoomPalette.ColorFor(i, 4), $"room {i} of 4");
+            }
+        }
+
+        [Test]
+        public void Order_MovesMonotonicallyAlongTheGradient()
+        {
+            float previous = -1f;
+            for (int i = 0; i < Rooms; i++)
+            {
+                float t = RoomPalette.PositionOf(i, Rooms);
+                Assert.Greater(t, previous, $"room {i}");
+                previous = t;
+            }
+            Assert.AreEqual(1f, previous, 1e-6f);
+            // Warmer: red grows from the first to the last room, blue shrinks.
+            Color first = RoomPalette.ColorFor(0, Rooms), last = RoomPalette.ColorFor(Rooms - 1, Rooms);
+            Assert.Greater(last.r, first.r);
+            Assert.Less(last.b, first.b);
+        }
+
+        [Test]
+        public void SingleRoom_IsIndigo()
+        {
+            Assert.AreEqual(BackgroundCycler.Indigo, (Color32)RoomPalette.ColorFor(0, 1));
+        }
+
+        [Test]
+        public void Fade_StartsAtPrevious_EndsAtTarget_ThenHolds()
+        {
+            Color from = BackgroundCycler.Indigo, to = BackgroundCycler.Crimson;
+            Assert.AreEqual((Color32)from, (Color32)BackgroundCycler.EvaluateFade(from, to, 0f));
+            Color half = BackgroundCycler.EvaluateFade(from, to, BackgroundCycler.FadeSeconds * 0.5f);
+            Assert.AreEqual((from.r + to.r) * 0.5f, half.r, 1e-4f);
+            Assert.AreEqual((from.b + to.b) * 0.5f, half.b, 1e-4f);
+            foreach (float t in new[] { BackgroundCycler.FadeSeconds, 1f, 7.3f, 18f, 60f, 600f })
+                Assert.AreEqual((Color32)to, (Color32)BackgroundCycler.EvaluateFade(from, to, t), $"t = {t}");
+            Assert.LessOrEqual(BackgroundCycler.FadeSeconds, 0.5f, "a short fade");
+        }
+
+        static void AssertNear(Color32 expected, Color actual, float tolerance255)
+        {
+            Assert.AreEqual(expected.r, actual.r * 255f, tolerance255, "red");
+            Assert.AreEqual(expected.g, actual.g * 255f, tolerance255, "green");
+            Assert.AreEqual(expected.b, actual.b * 255f, tolerance255, "blue");
+        }
+    }
+
     public class LampFlickerTests
     {
         // edlFlicker 4s steps(1): 0% .25, 45% .18, 50% .32, 53% .12, 58% .28, (100% .25).
