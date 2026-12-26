@@ -4,6 +4,9 @@ Questions waiting for Ece's answer. Once answered, each one moves to `DECISIONS.
 
 ## Open now
 
+- **Q31 Two solutions per room (item 4).** Approve the table in `docs/PLAN.md` (2026-12-26)? Tutorial rooms 1-1, 1-2, 1-3: (a) keep single-solution (recommended), (b) add the optional second routes. Blocks all level edits for item 4.
+- **Q32 Two new files from the editor session:** `ProjectSettings/PackageManagerSettings.asset`, `ProjectSettings/URPProjectSettings.asset` (Unity creates them when the project is opened). (a) commit them (recommended: standard Unity project settings, harmless), (b) delete them, (c) ignore them in `.gitignore`.
+
 - **Q10c Exact hand-in date.** Your answer on 2026-12-15 still held the template "[2026-12-21 / exact date]". Planning for 2026-12-21; please confirm or give the exact date.
 - **Q20 Branch pushes.** May the lead push new branches for PRs without asking each time (still asking before GitHub Pages publishing and anything destructive)?
 - **Q22 Hint wording.** The content is decided (Move, Jump, R, hold C). Build #1 uses placeholder text: 1-1 "A/D OR ARROW KEYS MOVE · SPACE JUMP" (the ← → glyphs do not render in the built-in font), 1-2 "STAND ON THE PLATE, THEN PRESS R. YOUR ECHO STAYS.", 1-3 "JUMP ON YOUR ECHO'S HEAD", and an always-visible HUD line "R END LOOP · HOLD C CLEAR ECHOES · ESC PAUSE". Change anything after the playtest?
