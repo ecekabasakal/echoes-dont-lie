@@ -4,7 +4,7 @@ Questions waiting for Ece's answer. Once answered, each one moves to `DECISIONS.
 
 ## Open now
 
-- **Q31 Two solutions per room (item 4).** Approve the table in `docs/PLAN.md` (2026-12-26)? Tutorial rooms 1-1, 1-2, 1-3: (a) keep single-solution (recommended), (b) add the optional second routes. Blocks all level edits for item 4.
+- **Q31 Two solutions per room (item 4).** Approve the table in `docs/PLAN.md` (2026-12-26)? Tutorial rooms 1-1, 1-2, 1-3: (a) keep single-solution (recommended), (b) add the optional second routes. Blocks all level edits for item 4. **Also (c):** the "learn this kills" change in `docs/PLAN.md` (2026-12-27): real floor spikes in the 1-1 pit plus one true narrator warning and a first-death reaction. OK, and is the wording OK?
 - **Q32 Two new files from the editor session:** `ProjectSettings/PackageManagerSettings.asset`, `ProjectSettings/URPProjectSettings.asset` (Unity creates them when the project is opened). (a) commit them (recommended: standard Unity project settings, harmless), (b) delete them, (c) ignore them in `.gitignore`.
 
 - **Q10c Exact hand-in date.** Your answer on 2026-12-15 still held the template "[2026-12-21 / exact date]". Planning for 2026-12-21; please confirm or give the exact date.

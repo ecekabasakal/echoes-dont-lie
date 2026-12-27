@@ -83,6 +83,20 @@ Units: tiles; floor top = 1 in every room; full jump 2.5 high, about 4 wide; sta
 | 3-2 Forged | **A:** honest holder leaves the plate after you pass `A`, before you reach trapdoor `T` | **B: through the trapdoor.** A frozen holder keeps `A` and `T` open; a step echo on a new block under `T` lets you jump *up through* the open trapdoor onto the upper floor and walk to the exit. Fast variant: if the forged echo 1 is the holder, climb before it steps off at 2.5 s ("outrun the forgery"). | New 2-high, 2-wide block under `T` (top 3): solo from it 5.5 < 6; with an echo on it 6.5. | 2 / 2 (3) |
 | 3-4 Do Nothing | **Obey:** wait 15 s | **Disobey:** move, walk out through the crack. Already two ways to finish (the two endings). | none | 0 / 0 (0) |
 
+### 2026-12-27 — Learn "this kills" early (Ece's playtest; PROPOSAL, part of Q31, waiting for Ece's OK)
+
+Problem: rooms 1-1 to 1-4 have no lethal hazard. The first one is 2-1's ceiling spikes, which only a jump from the moving platform reaches, so a player alone may never die and never learn what death looks and sounds like before the lies start.
+
+Proposal (no new room, one small change in 1-1):
+
+| | Now | Proposed |
+|---|---|---|
+| 1-1 pit (x 16-18) | 2 deep with a floor; falling in only costs time | **Floor spikes fill the pit bottom** (3 tiles, real, lethal). The pit is on the only path; the gap is 3 tiles and a running jump reaches 4-5, so it is easy to clear but easy to miss once. A death restarts the loop (1-1 makes no echoes). |
+| 1-1 narrator | 4 lines, one true claim (the exit) | **One more true claim, said once at the start:** `claim true spikes deadly: See the spikes in that pit? Those are real.` Plus, the first time the player dies there, a short reaction: `on first-death: Told you. I do not lie about everything.` (draft wording, yours to change) |
+
+Why it fits: 1-1 teaches "spikes kill, and the narrator told the truth". 2-1 then lies about the striped floor (which does not look like spikes) and stays quiet about the real ceiling spikes, so the player has to test words, not looks. No other room changes for this; the 2-1 believer route B in the table above also passes right under the ceiling spikes, so a second natural chance to die (and to hear an echo die) comes in 2-1.
+Checks: a PlayMode test that walking into the pit kills and restarts the loop, a test that the jump over it still works (1-1 solution), the narrator script parser test for the new lines.
+
 **Checks for every changed room (automated):**
 - One PlayMode test per solution (A, B and the believer paths), played with real input and physics, like `Tests/PlayMode/Solutions/RoomSolutionTests.cs`.
 - "Not too easy" tests: each changed room is not solvable with fewer echoes than its minimum (solo, and one echo where the minimum is 2), including the **mid-air echo** trick: ending a loop during a jump freezes the echo in the air (spec 4.3), which is about one tile higher than a standing echo. On paper it never lowers a room's minimum; the tests try it.
