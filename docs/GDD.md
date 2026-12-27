@@ -96,7 +96,7 @@ Title (NEW TEST / CONTINUE [NO MEMORY FOUND] / QUIT; QUIT hidden in WebGL, Q26) 
 | **Premise** | A test facility ("NEW TEST") where a voice runs you through rooms. The only honest witness is your own past. |
 | **Character** | The narrator: dry, slightly unsettling, never admits a lie ("Hm. It opened. I must have counted twice."). The player: a block figure, the test subject. The echoes: past selves, who in 3-4 become "every version of you that waited". |
 | **Story** | Trust (Ch. 1: the narrator is helpful, one small lie in 1-4) → doubt (Ch. 2: the world and interface lie) → memory attacked (Ch. 3: a fake crash, a forged echo) → a final choice between obedience and freedom (3-4). Told through narrator lines and room events, no cutscenes. |
-| **World building** | Style E "1-bit memory": everything pure white on one fixed background colour per room that warms from indigo through teal and plum to crimson as the test gets harder (the title screen cycles slowly), dithered echoes that fade with age, a flickering lamp. White-only means the lie can't hide in color. |
+| **World building** | Style E "1-bit memory": everything pure white on one fixed background colour per room that warms from clear blue through violet and magenta to clear red as the test gets harder (the title screen cycles slowly through indigo, teal and plum), dithered echoes that fade with age, a flickering lamp. White-only means the lie can't hide in color. |
 | **Dramatic arc** | Rising tension through the three chapter titles (Trust, Interface, Memory); climax in 3-4's 15 s countdown with the narrator's last lie "There is no other way out." |
 
 ## 4. Rooms

@@ -30,7 +30,7 @@ Optional if there is time: **3-2 Forged** — an echo that does *not* do what yo
 - 9 rooms in 3 chapters plus the final room, each with a tested intended solution (automated tests play every room with real input).
 - Narrator with typed lines and 6 lies (striped floor, fake exit, fake crash ×2, forged echo, two plates); lies are counted only when an echo tests them; summary "You caught X of Y lies." at the end.
 - Two endings (obey / disobey), credits, title screen with Continue, pause menu.
-- Style E "1-bit memory": dithered echoes by age, human pixel figure with walk/jump animation, one background colour per room (indigo → crimson as the game gets harder), lamp, fake crash dialog, pixel fonts (Silkscreen, VT323, OFL).
+- Style E "1-bit memory": dithered echoes by age, human pixel figure with walk/jump animation, one background colour per room (blue → violet → magenta → red as the game gets harder), lamp, fake crash dialog, pixel fonts (Silkscreen, VT323, OFL).
 - Generated sound effects (jump, echo, death, narrator voice).
 - WebGL release build on GitHub Pages (Safari and Chrome), macOS backup build.
 

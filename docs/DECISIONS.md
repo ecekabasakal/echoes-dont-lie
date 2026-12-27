@@ -138,7 +138,9 @@ Format: date, decision, who decided, short reason. Newest at the bottom.
 |---|---|---|---|
 | — | Background colour | **One fixed background colour per room**, warmer as the game gets harder (replaces the 18 s cycle during play). Anchors indigo `#1E1650` → teal `#0E3D45` → plum `#3A1347` → crimson `#4A1020`, placed evenly over the room order (room *i* of *N*: t = i/(N−1); anchors at t = 0, 1/3, 2/3, 1), linear interpolation per segment in sRGB (gamma) space. Computed from the room's position in `Data/RoomOrder.txt` (`Style.RoomPalette.ColorFor`), so it follows the order file. A **0.5 s linear fade** (unscaled time) from the previous colour when a new room loads; restarting the room, loop resets and clearing echoes change nothing. The **title screen keeps its 18 s cycle**; the end-of-demo, credits and summary screens keep the last room's colour (crimson). A `PaletteLock` other than Shifting (inspector/debug only) still overrides. | Ece (instructor feedback) |
 
-Room → colour (hex = the camera colour ×255, rounded like Unity's `Color` → `Color32`):
+**Replaced on 2026-12-27** (see "2026-12-27 — Brighter room colours (Ece)" below): the anchors and the table below are kept for the record only; the 0.5 s fade, the order-file rule and the title cycle still apply.
+
+Room → colour (replaced; hex = the camera colour ×255, rounded like Unity's `Color` → `Color32`):
 
 | Index | Room | Title | t | Colour |
 |---|---|---|---|---|
@@ -153,3 +155,23 @@ Room → colour (hex = the camera colour ×255, rounded like Unity's `Color` →
 | 8 | 3-4 | Do Nothing | 8/8 = 1.000 | `#4A1020` (= crimson) |
 
 Teal (t = 1/3) falls between 1-3 and 1-4, plum (t = 2/3) between 2-3 and 3-1; 2-3's red channel is exactly 52.5, which Unity rounds to even (0x34).
+
+## 2026-12-27 — Brighter room colours (Ece)
+
+| # | Topic | Decision | By |
+|---|---|---|---|
+| — | Room colours | The 2026-12-26 room colours were too dark and too alike to see the progression. **Replaced** by a bright, saturated palette of its own (`Style.RoomPalette.Anchors`; the title screen keeps its indigo → teal → plum 18 s cycle, unchanged): **room 1 clearly blue, the last room clearly red, violet and magenta in between**. Rule: nine anchors, saturation S = 0.82, hue climbing 220° → 360° (red), each as bright as white allows at a 6:1 contrast (value capped at 0.80), hues spaced so that neighbours differ by the same CIE76 ΔE (≈ 20.5). Anchors sit evenly over the room order (t = i/(N−1)); with 9 rooms each room is exactly one anchor, with another count the rooms in between interpolate in **HSV** (no grey midpoint). Tested (EditMode `RoomPaletteTests`): white on every room ≥ 4.5:1 (WCAG AA; actual 6.0–8.3), `#DCDCDC` ≥ 3:1, adjacent rooms ΔE76 ≥ 15, first → last ΔE ≥ 60, first hue 210–250°, last hue −15–10°, every saturation ≥ 0.55, hue climbs monotonically. The 0.5 s fade, the order-file rule and `PaletteLock` are unchanged; end screens keep the last room's colour (now red). | Ece |
+
+Room → colour (current):
+
+| Index | Room | Title | Colour | Name | Hue | Sat | White contrast | ΔE76 to previous |
+|---|---|---|---|---|---|---|---|---|
+| 0 | 1-1 | Wake | `#255CCC` | blue | 220° | 0.82 | 6.03:1 | — |
+| 1 | 1-2 | One Plate | `#2542CC` | royal blue | 230° | 0.82 | 7.69:1 | 20.9 |
+| 2 | 1-3 | Stand On Me | `#5725CC` | indigo violet | 258° | 0.82 | 8.26:1 | 20.2 |
+| 3 | 1-4 | Two Plates? | `#9B24C9` | violet | 283° | 0.82 | 6.02:1 | 20.4 |
+| 4 | 2-1 | Striped Floor | `#AB1FA7` | magenta | 302° | 0.82 | 6.02:1 | 20.2 |
+| 5 | 2-3 | Exit, Trust Me | `#B42086` | fuchsia | 319° | 0.82 | 6.01:1 | 20.4 |
+| 6 | 3-1 | The Crash | `#BA2165` | raspberry | 333° | 0.82 | 6.01:1 | 20.8 |
+| 7 | 3-2 | Forged | `#BD2244` | crimson | 347° | 0.82 | 6.04:1 | 20.7 |
+| 8 | 3-4 | Do Nothing | `#C02222` | red | 0° | 0.82 | 6.01:1 | 20.5 |

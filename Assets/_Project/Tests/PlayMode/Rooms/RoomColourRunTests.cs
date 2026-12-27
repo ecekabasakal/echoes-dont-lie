@@ -10,10 +10,10 @@ using UnityEngine.TestTools;
 
 namespace Echoes.Tests
 {
-    // The game camera holds one fixed background color per room (RoomPalette, approved 2026-12-26): after the
-    // 0.5 s fade nothing changes while the room is played (loop ends, deaths, restart), and the last room in
-    // Data/RoomOrder.txt is crimson #4A1020. Runs through the real GameManager with every room in the play order,
-    // so ColorFor(index, count) sees the real count.
+    // The game camera holds one fixed background color per room (RoomPalette, approved 2026-12-26, brighter
+    // 2026-12-27): after the 0.5 s fade nothing changes while the room is played (loop ends, deaths, restart), the
+    // first room is blue #255CCC and the last room in Data/RoomOrder.txt is red #C02222. Runs through the real
+    // GameManager with every room in the play order, so ColorFor(index, count) sees the real count.
     public class RoomColourRunTests
     {
         const string SaveKey = "echoes.tests.roomColour";
@@ -84,7 +84,7 @@ namespace Echoes.Tests
         }
 
         [UnityTest]
-        public IEnumerator RoomBackground_IsFixedWhilePlaying_SurvivesRestart_AndTheLastRoomIsCrimson()
+        public IEnumerator RoomBackground_IsFixedWhilePlaying_SurvivesRestart_AndTheLastRoomIsRed()
         {
             var ids = RoomOrderIds();
             Assert.Greater(ids.Count, 1, "at least two rooms in the order");
@@ -108,10 +108,10 @@ namespace Echoes.Tests
             Assert.AreSame(cam, game.GameCamera);
             Assert.IsNotNull(cam.GetComponent<BackgroundCycler>(), "the game camera has a cycler");
 
-            // Room 1-1: indigo after the fade, unchanged over ~2 s of play with loop ends and a death.
+            // Room 1-1: blue after the fade, unchanged over ~2 s of play with loop ends and a death.
             game.LoadRoom(0);
             Color first = RoomPalette.ColorFor(0, ids.Count);
-            Assert.AreEqual((Color)(Color32)BackgroundCycler.Indigo, first, "1-1 is indigo #1E1650");
+            Assert.AreEqual(new Color32(0x25, 0x5C, 0xCC, 0xFF), (Color32)first, "1-1 is blue #255CCC");
             yield return WaitRealSeconds(AfterFade);
             Assert.AreEqual(first, Background, "1-1 color after the fade");
 
@@ -131,14 +131,14 @@ namespace Echoes.Tests
             Assert.AreEqual(first, Background, "restart changes nothing (same frame)");
             yield return AssertHolds(first, 0.6f, "after RESTART ROOM");
 
-            // The last room in the order: crimson #4A1020 after the fade.
+            // The last room in the order: red #C02222 after the fade.
             int last = ids.Count - 1;
             game.LoadRoom(last);
             yield return null;
             Assert.AreNotEqual(first, Background, "a new room fades rather than staying on the old color");
             yield return WaitRealSeconds(AfterFade);
             Color32 shown = Background;
-            Assert.AreEqual(new Color32(0x4A, 0x10, 0x20, 0xFF), shown, $"last room {ids[last]} is crimson");
+            Assert.AreEqual(new Color32(0xC0, 0x22, 0x22, 0xFF), shown, $"last room {ids[last]} is red");
             Assert.AreEqual(RoomPalette.ColorFor(last, ids.Count), Background, "last room exact palette color");
             yield return AssertHolds(Background, 0.4f, $"while in {ids[last]}");
         }

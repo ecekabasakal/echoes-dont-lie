@@ -17,7 +17,7 @@ namespace Echoes.UI
         public const float ReferenceWidth = 1280f;
         public const float ReferenceHeight = 720f;
 
-        // Indigo, the first key of the background cycle and the first room's color (Section 7.1). The live background is
+        // Indigo, the first key of the title background cycle (Section 7.1; rooms use Style.RoomPalette). The live background is
         // Style.BackgroundCycler.Current.
         public static readonly Color BackgroundColor = new Color32(0x1E, 0x16, 0x50, 0xFF);
         public static readonly Color TextColor = Color.white;
