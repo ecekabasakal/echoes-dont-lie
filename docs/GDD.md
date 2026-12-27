@@ -48,7 +48,7 @@
 - **Wall crack (3-4):** becomes passable only if the player disobeys.
 
 ### 2.5 Narrator
-- Text only, typewriter effect at 45 characters/s, one short line at a time, with a soft cue when a line starts and a generated blip while it types.
+- Text only, typewriter effect at 45 characters/s, one short line at a time, with a soft cue when a line starts and a soft, low generated blip on each word while it types.
 - Per room: intro lines, claims, and reactive lines spoken once per visit (first death, first echo, echo survived a "deadly" tile, loop limit, room completed, fake exit entered, CLOSE GAME touched, forged echo stepped off, lie caught).
 - Each claim has a hidden true/false flag and a **subject** (the room object it is about). Lines live in data (`Assets/_Project/Data/Narrator/Resources/EchoesNarrator.txt`), not in code.
 - **The script is a draft and not approved** (Q25). All lines in the build are placeholders.

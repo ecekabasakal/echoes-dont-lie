@@ -6,9 +6,10 @@ namespace Echoes.Audio
     {
         Square,
         Noise, // sample-and-hold noise: a new random level every period of the current frequency
+        Triangle, // NES-style: 32 steps per period (16 levels down, then up), softer than a square
     }
 
-    // One sfxr-style sound: a square or noise oscillator with an exponential pitch slide, an optional pitch
+    // One sfxr-style sound: a square, triangle or noise oscillator with an exponential pitch slide, an optional pitch
     // step, an optional vibrato, and a linear attack / sustain / release envelope that ends at exactly zero
     // (no click).
     [Serializable]
@@ -111,7 +112,9 @@ namespace Echoes.Audio
                     if (p.Wave == SfxWave.Noise) noiseLevel = NextNoise(ref rng);
                 }
 
-                float wave = p.Wave == SfxWave.Noise ? noiseLevel : (phase < duty ? 1f : -1f);
+                float wave = p.Wave == SfxWave.Noise ? noiseLevel
+                    : p.Wave == SfxWave.Triangle ? Triangle(phase)
+                    : (phase < duty ? 1f : -1f);
                 output[offset + i] += wave * Envelope(p, t) * p.Volume;
             }
         }
@@ -132,6 +135,14 @@ namespace Echoes.Audio
             float peak = 0f;
             for (int i = 0; i < samples.Length; i++) peak = Math.Max(peak, Math.Abs(samples[i]));
             return peak;
+        }
+
+        // NES triangle sequence 15, 14 .. 0, 0, 1 .. 15 -> [-1, 1]
+        static float Triangle(double phase)
+        {
+            int step = (int)(phase * 32.0) & 31;
+            int level = step < 16 ? 15 - step : step - 16;
+            return level * (2f / 15f) - 1f;
         }
 
         // xorshift32 -> [-1, 1]

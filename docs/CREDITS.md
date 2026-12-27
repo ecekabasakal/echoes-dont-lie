@@ -27,7 +27,7 @@ Every sound in the game is **synthesized in code** for this project (square-wave
 | `DoorClose` | A door closes. | Falling buzz with a thud. | same | same |
 | `RoomComplete` | The player reaches the real exit. | Rising four-note arpeggio. | same | same |
 | `LineCue` | A narrator line starts. | Soft, thin two-note "du-dip". | same | same |
-| `Blip` | The narrator's text types (every 2–3 letters, four pitches). | Tiny tick. | same | same |
+| `Blip` | The narrator's text types (one per word, at most one every 0.15 s, three pitches). | Soft, low triangle "tok", the quietest sound. | same | same |
 | `LieCaught` | An echo catches one of the narrator's lies. | "A-HA!": a short note, then a higher held one with a sparkle. | same | same |
 | `FakeCrash` | Room 3-1 loads and the fake crash dialog appears. | Harsh low buzz, bursts of static and an error beep. | same | same |
 | `FakeExit` | The player or an echo vanishes into the fake EXIT in 2-3 (quieter for an echo). | Wobbling upward sweep with a rising hiss. | same | same |

@@ -76,11 +76,17 @@ namespace Echoes.Audio
             Attack = 0.002f, Sustain = 0.04f, Release = 0.24f, Volume = 0.28f, Seed = 0x5EED1u,
         };
 
-        // Narrator tick. Played as BlipVariant pitches in a fixed order (see BlipCadence).
-        public static readonly SfxParams Blip = Sq(760f, 760f, 0.5f, 0.002f, 0.012f, 0.018f, 0.22f);
+        // Narrator tick, one per typed word (see BlipCadence): a low, soft triangle "tok" with a gentle
+        // envelope, the quietest small sound. Played as BlipVariant pitches in a fixed order.
+        // Ece 2026-12-27: softer, lower, quieter than the old 760 Hz square.
+        public static readonly SfxParams Blip = new SfxParams
+        {
+            Wave = SfxWave.Triangle, StartHz = 300f, EndHz = 300f,
+            Attack = 0.006f, Sustain = 0.02f, Release = 0.035f, Volume = 0.12f,
+        };
 
-        // Pitch ratios of the blip variants: unison, +2, -1, +3 semitones.
-        public static readonly float[] BlipRatios = { 1f, 1.1225f, 0.9439f, 1.1892f };
+        // Pitch ratios of the blip variants: unison, +1, -1 semitone.
+        public static readonly float[] BlipRatios = { 1f, 1.0595f, 0.9439f };
 
         public static SfxParams BlipVariant(int index)
         {

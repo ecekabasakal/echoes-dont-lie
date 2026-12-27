@@ -118,6 +118,11 @@ namespace Echoes.Tests.Audio
                 }
             }
 
+            // Ece 2026-12-27: the narrator blip is the quietest of the frequent small sounds.
+            foreach (var f in frequent)
+                if (f != SfxSound.Blip) Assert.That(Peak(SfxSound.Blip), Is.LessThan(Peak(f)), $"Blip vs {f}");
+            Assert.That(Peak(SfxSound.Blip), Is.LessThanOrEqualTo(0.12f + 1e-5f));
+
             Assert.That(Peak(SfxSound.EchoDied), Is.LessThan(Peak(SfxSound.Death)));
             Assert.That(Peak(SfxSound.PlateOff), Is.LessThanOrEqualTo(Peak(SfxSound.PlateOn)));
             Assert.That(SfxLibrary.EchoVolume, Is.InRange(0.3f, 0.9f), "echo sounds a bit quieter than the player's");
@@ -256,6 +261,67 @@ namespace Echoes.Tests.Audio
             Assert.That(SfxSynth.Envelope(p, 0.15f), Is.EqualTo(1f));
             Assert.That(SfxSynth.Envelope(p, 0.25f), Is.EqualTo(0.5f).Within(1e-4f));
             Assert.That(SfxSynth.Envelope(p, 0.3f), Is.EqualTo(0f));
+        }
+
+        // Ece 2026-12-27: a soft, low triangle tick with a gentle envelope and narrow pitch variants.
+        [Test]
+        public void Blip_IsASoftLowTriangle()
+        {
+            var b = SfxLibrary.Blip;
+            Assert.That(b.Wave, Is.EqualTo(SfxWave.Triangle));
+            Assert.That(b.StartHz, Is.InRange(280f, 330f));
+            Assert.That(b.EndHz, Is.EqualTo(b.StartHz));
+            Assert.That(b.Attack, Is.InRange(0.005f, 0.008f), "no click on the attack");
+            Assert.That(b.Release, Is.InRange(0.03f, 0.04f));
+            Assert.That(b.Volume, Is.InRange(0.1f, 0.12f));
+            foreach (float r in SfxLibrary.BlipRatios) Assert.That(r, Is.InRange(0.94f, 1.06f), "within a semitone");
+        }
+
+        [Test]
+        public void Triangle_StepsBetweenPlusAndMinusVolume_AndEndsAtZero()
+        {
+            var p = new SfxParams
+            {
+                Wave = SfxWave.Triangle, StartHz = 441f, EndHz = 441f,
+                Attack = 0.006f, Sustain = 0.05f, Release = 0.03f, Volume = 0.2f,
+            };
+            var samples = SfxSynth.Render(p);
+            Assert.That(SfxSynth.Peak(samples), Is.LessThanOrEqualTo(p.Volume + 1e-6f));
+            Assert.That(SfxSynth.Peak(samples), Is.GreaterThan(p.Volume * 0.95f));
+            Assert.That(Math.Abs(samples[0]), Is.LessThan(1e-6f));
+            Assert.That(Math.Abs(samples[samples.Length - 1]), Is.LessThan(0.01f));
+
+            // Softer than a square: in the sustain, neighbouring samples move by at most one of the 16 steps.
+            int from = (int)((p.Attack + 0.001f) * SfxSynth.SampleRate), to = (int)((p.Attack + p.Sustain) * SfxSynth.SampleRate);
+            for (int i = from + 1; i < to; i++)
+                Assert.That(Math.Abs(samples[i] - samples[i - 1]), Is.LessThanOrEqualTo(p.Volume * 2f / 15f + 1e-5f), $"sample {i}");
+
+            // Same pitch as a square of the same frequency.
+            var sq = p;
+            sq.Wave = SfxWave.Square;
+            sq.Duty = 0.5f;
+            int squareCrossings = Crossings(SfxSynth.Render(sq), 1, samples.Length);
+            Assert.That(Crossings(samples, 1, samples.Length), Is.InRange(squareCrossings - 2, squareCrossings + 2));
+        }
+
+        // Adding the triangle must not change the square: same samples as the original formula.
+        [Test]
+        public void Square_IsUnchangedByTheTriangle()
+        {
+            var p = new SfxParams
+            {
+                Wave = SfxWave.Square, StartHz = 523f, EndHz = 523f, Duty = 0.25f,
+                Attack = 0f, Sustain = 0.05f, Release = 0f, Volume = 0.3f,
+            };
+            var samples = SfxSynth.Render(p);
+            double phase = 0.0;
+            for (int i = 0; i < samples.Length; i++)
+            {
+                phase += p.StartHz / SfxSynth.SampleRate;
+                if (phase >= 1.0) phase -= Math.Floor(phase);
+                float t = (float)i / SfxSynth.SampleRate;
+                Assert.That(samples[i], Is.EqualTo((phase < p.Duty ? 1f : -1f) * SfxSynth.Envelope(p, t) * p.Volume), $"sample {i}");
+            }
         }
 
         [Test]
