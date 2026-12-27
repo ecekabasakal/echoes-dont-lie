@@ -1,3 +1,13 @@
+# Overnight log — 2026-12-27 → 12-28 (polish night)
+
+## Morning report
+(written at the end of the night)
+
+## Log (newest first)
+- 23:05 Start. Branch `preview/all` (= origin, `f8d78b5`). Pipeline per change: build (specialist) → independent review (another agent) → QA (qa-tester, muted) → lead check (screenshots + full EditMode/PlayMode) → commit. "Before" screenshots of all 9 rooms saved (Builds/before-shots, from the preview build).
+
+---
+
 # Overnight log — 2026-12-15 → 12-16
 
 **Published game: https://ecekabasakal.github.io/echoes-dont-lie/**
