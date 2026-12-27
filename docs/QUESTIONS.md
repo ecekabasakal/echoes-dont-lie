@@ -37,3 +37,7 @@ Questions waiting for Ece's answer. Once answered, each one moves to `DECISIONS.
 ## Open, not blocking yet
 
 - **Font license check** (Silkscreen, VT323, OFL) together with Ece, by Dec 16.
+
+## 2026-12-28 overnight (polish night)
+- **Q33 2-3 "EXIT ->" sign.** A small sign decor pointing at the fake EXIT would strengthen the interface lie (it says nothing about the real exit). Add it? (a) yes; (b) no (current).
+- **Q34 Lines are drafts.** All new reactive narrator lines added tonight are drafts in the same voice (max 70 characters). Approve or change in the morning.

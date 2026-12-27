@@ -4,6 +4,9 @@
 (written at the end of the night)
 
 ## Log (newest first)
+- 23:35 Room design plan (level-designer, read-only). Lead decisions: 2-3 gets a spike pit + slow shuttle (approved "secondary hazards"); "EXIT ->" sign at the fake exit and a 2-1 upper fake exit NOT done (questions); Chapter 1 stays hazard-free outside 1-1. Shared features first: `decor` legend kind (non-solid dither detail), `zone` trigger + narrator `on zone-<sym>` event, `player-on-echo` event, door/plate animation, lie-caught pulse, player death specks.
+- 23:10 Task 2 (typing sound) checked in code: triangle wave 300 Hz, peak **0.12** (quietest sound; was 0.22), one blip per word with at least 0.15 s between blips, 3 pitches within ±1 semitone; master volume (AudioManager) 1, narrator AudioSource volume 1. Not on every character, not removed. QA to confirm in logs.
+- 23:05 Task 1 (text layout) started: visual-engineer.
 - 23:05 Start. Branch `preview/all` (= origin, `f8d78b5`). Pipeline per change: build (specialist) → independent review (another agent) → QA (qa-tester, muted) → lead check (screenshots + full EditMode/PlayMode) → commit. "Before" screenshots of all 9 rooms saved (Builds/before-shots, from the preview build).
 
 ---
