@@ -125,6 +125,7 @@ X exit
             Assert.AreEqual("15", game.Final.View.CountdownText);
             yield return WaitUntil(() => game.Narrator.Box.VisibleText.StartsWith("THIS TIME"), "the instruction");
             Assert.IsFalse(game.CurrentRoom.CrackedWalls[0].IsPassable);
+            Assert.IsFalse(game.Final.CorridorWhiteVisible, "the white corridor stays hidden until the wall opens");
             Assert.AreEqual(2, game.Ledger.ToldCount, "3-4 tells no counted lie (2 were told before it)");
         }
 
@@ -227,6 +228,7 @@ X exit
             yield return WaitUntil(() => final.Choice.Current != FinalChoice.State.Countdown, "the move to count");
             Assert.AreEqual(FinalChoice.State.Disobeyed, final.Choice.Current);
             Assert.IsTrue(wall.IsPassable);
+            Assert.IsTrue(final.CorridorWhiteVisible, "the white corridor shows once the wall opens");
             Assert.IsFalse(wall.GetComponent<BoxCollider2D>().enabled, "the wall is passable");
             Assert.IsTrue(game.Narrator.Box.Glitch);
             // Wait for enough typed characters to compare (batchmode frames are fast: 1 char after the first one).

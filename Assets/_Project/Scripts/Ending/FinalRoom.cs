@@ -79,6 +79,10 @@ namespace Echoes.Ending
         public bool NarratorGone => narratorGone;
         public bool PlayerIsFaint => playerFaint;
         public float CorridorStartX { get; private set; }
+        // The white corridor strips: hidden until the wall opens (disobey), so its first column never shows at
+        // the right edge of the first view (concept-final.html: plain background right of the wall).
+        public bool CorridorWhiteVisible => corridorWhite.Count > 0 && corridorWhite[0] != null && corridorWhite[0].activeSelf;
+        readonly List<GameObject> corridorWhite = new List<GameObject>();
         public int FillTotal => fill.Count;
         public int FillVisible => fillShown;
         public IReadOnlyList<GameObject> FillFigures => fill;
@@ -157,6 +161,8 @@ namespace Echoes.Ending
             {
                 var strip = WorldSprites.AddStrip(room.Root, "CorridorWhite", LevelLoader.Center(rect), rect.size, Layers.World);
                 strip.sortingOrder = 1;
+                strip.gameObject.SetActive(false);
+                corridorWhite.Add(strip.gameObject);
             }
 
             // Light through the crack: narrow end on the wall's left face, from the floor up 4.5 tiles.
@@ -273,6 +279,8 @@ namespace Echoes.Ending
         void OnDisobeyed()
         {
             cameraFollows = true;
+            foreach (var strip in corridorWhite)
+                if (strip != null) strip.SetActive(true);
             if (room != null)
                 foreach (var wall in room.CrackedWalls)
                     if (wall != null) wall.SetPassable(true);
