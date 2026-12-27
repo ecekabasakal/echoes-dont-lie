@@ -29,12 +29,16 @@ say: Every option on this screen is real. Trust me.
 
 // ---------- Chapter 1 "Trust" ----------
 
-// 1-1 Wake. No lie.
+// 1-1 Wake. No lie. Two TRUE claims: the pit spikes kill (said early, before the player reaches the pit) and the
+// exit. Ece's playtest (DECISIONS 2026-12-27): learn "this kills" and "the narrator is sometimes right" before
+// the lies start. The first death in the pit gets the first-death line.
 [Narrator_1_1]
 say: Good. You are awake.
+claim true spikes deadly: See the spikes in that pit? Those are real.
 say: I will explain the rules of each room. Listen closely.
 say: Move left and right. Jump when you need to.
 claim true exit: Reach the exit. That is the whole room.
+on first-death: Told you. I do not lie about everything.
 on room-completed: Well done. You follow instructions. I like that.
 
 // 1-2 One Plate. No lie.

@@ -131,3 +131,20 @@ Format: date, decision, who decided, short reason. Newest at the bottom.
 | — | Figure, fonts | Approved: merge if all tests pass and the figure matches the concept's 1-bit style. Preview for Ece: `docs/preview/figure.png`. | Ece |
 | — | Pages | Approved: publish the release build once it is clean in Chrome and Safari; link at the top of `docs/OVERNIGHT.md` and in the README. | Ece |
 | — | Demo | `docs/DEMO.md`: how to open the game, a 3–5 minute path (striped-floor lie, fake exit, fake crash, final choice), room jumps (local dev build if the published one can't), done / next list. | Ece |
+
+## 2026-12-27 — Two solutions per room (Ece approved Q31; tutorials 1-1/1-2 single)
+
+| # | Topic | Decision | By |
+|---|---|---|---|
+| Q31 | Two solutions | **Approved** (instructor feedback item 4, `docs/PLAN.md` 2026-12-26). Every room except the tutorials 1-1 and 1-2 has at least two genuinely different solutions (different echo plans or routes, not timing). 1-3 gets one too, but only one that still teaches "stand on your echo's head". Same 9 rooms, same lies, tells and caught-lie rules; a solution that skips a test simply catches nothing. Every solution has an automated playthrough test, plus "not too easy" tests (solo, and one echo where the minimum is 2, including the mid-air echo). | Ece |
+| Q31 (c) | Learn "this kills" | **Approved:** real lethal floor spikes fill the 1-1 pit bottom (x 16-18) on the only path; the narrator truthfully warns once at the start ("See the spikes in that pit? Those are real.", a true claim, never counted) and reacts to the first death ("Told you. I do not lie about everything."). 1-1 stays `maxEchoes: 0`; a death restarts the loop. | Ece |
+| Q32 | ProjectSettings files | `PackageManagerSettings.asset` and `URPProjectSettings.asset` are Unity project settings: **committed** (on another branch, `ad286b8`). | Ece |
+
+What was built (details in `docs/LEVELS.md` and each room file's header):
+- 1-3 B: a 4-tile tower (x 1-3, top 5) against the left wall with a second exit on top, reached from a stack of two echoes (spawn moved to x 6).
+- 1-4 B: the wall above door A ends at top 5; climb over it from a stack of two echoes (no plate).
+- 2-1 B: the moving platform now travels 8 tiles (x 15-17 ↔ 7-9, period 8 s, starting at the right end); ride it over the stripes from an echo step, then hop onto the pillar past the spikes.
+- 2-3 B: plate `a` on the upper ledge next to the fake EXIT opens a new door `D` in the bottom of wall x 4.
+- 3-1 B: a high shelf (x 29-30, top 10) with a second exit, reached from an echo on the right ledge; never touches the dialog.
+- 3-2 B: a 2-high block (x 10-11, top 3) under trapdoor `T`; a frozen holder keeps `A` and `T` open and a step echo on the block lets you jump up through `T`. Solution A now hops the block on the way to `A`.
+- 3-4: obey / disobey (unchanged).

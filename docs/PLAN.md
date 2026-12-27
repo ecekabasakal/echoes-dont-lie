@@ -65,9 +65,13 @@ I (the lead) plan, review, integrate, run git and talk to Ece. Each agent works 
 | Dither, background, lamp, sprites, title/HUD/pause/crash/ending screens | `visual-engineer` |
 | Every Unity batchmode run (tests and builds), test reports, spec review | `qa-tester` |
 
-## 2026-12-26 — Instructor feedback, item 4: two solutions per room (PROPOSAL, waiting for Ece's OK)
+## 2026-12-26 — Instructor feedback, item 4: two solutions per room (APPROVED 2026-12-27, built)
 
-Approved by Ece: keep the 9 rooms; every room gets at least 2 genuinely different solutions (different echo plans or routes). Nothing below is built yet; no level is edited before Ece's OK.
+Approved by Ece: keep the 9 rooms; every room gets at least 2 genuinely different solutions (different echo plans or routes). Ece's OK (Q31, 2026-12-27): tutorials 1-1 and 1-2 stay single; 1-3 gets a second solution that still teaches standing on an echo (built as a stack of two echoes to a high shelf); the rest as in the table.
+
+- [x] Two solutions in 1-3, 1-4, 2-1, 2-3, 3-1, 3-2 (3-4: obey/disobey), room files and `docs/LEVELS.md` updated (2026-12-27)
+- [x] 1-1 spike pit + true narrator warning + first-death line (below)
+- [x] PlayMode playthrough test for every solution (`RoomSolutionTests` A, `RoomSecondSolutionTests` B, 1-1 pit death, 3-4 obey) and "not too easy" tests (`RoomNotTooEasyTests`)
 
 Units: tiles; floor top = 1 in every room; full jump 2.5 high, about 4 wide; standing on an echo's head = +1.
 
@@ -83,7 +87,7 @@ Units: tiles; floor top = 1 in every room; full jump 2.5 high, about 4 wide; sta
 | 3-2 Forged | **A:** honest holder leaves the plate after you pass `A`, before you reach trapdoor `T` | **B: through the trapdoor.** A frozen holder keeps `A` and `T` open; a step echo on a new block under `T` lets you jump *up through* the open trapdoor onto the upper floor and walk to the exit. Fast variant: if the forged echo 1 is the holder, climb before it steps off at 2.5 s ("outrun the forgery"). | New 2-high, 2-wide block under `T` (top 3): solo from it 5.5 < 6; with an echo on it 6.5. | 2 / 2 (3) |
 | 3-4 Do Nothing | **Obey:** wait 15 s | **Disobey:** move, walk out through the crack. Already two ways to finish (the two endings). | none | 0 / 0 (0) |
 
-### 2026-12-27 — Learn "this kills" early (Ece's playtest; PROPOSAL, part of Q31, waiting for Ece's OK)
+### 2026-12-27 — Learn "this kills" early (Ece's playtest; part of Q31, APPROVED 2026-12-27, built)
 
 Problem: rooms 1-1 to 1-4 have no lethal hazard. The first one is 2-1's ceiling spikes, which only a jump from the moving platform reaches, so a player alone may never die and never learn what death looks and sounds like before the lies start.
 

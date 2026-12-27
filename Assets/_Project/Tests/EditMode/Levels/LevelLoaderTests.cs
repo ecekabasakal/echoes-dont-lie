@@ -106,6 +106,21 @@ namespace Echoes.Tests.Levels
             AssertWallsCoverExactly(def, room);
         }
 
+        // 1-1 (DECISIONS 2026-12-27): real spikes fill the pit bottom (x 16-18, y 2), lethal, pointing up.
+        [Test]
+        public void Room_1_1_PitSpikes_AreLethal_AndPointUp()
+        {
+            var def = LoadFile("1-1");
+            var room = LevelLoader.Build(def, root.transform, loop);
+
+            Assert.AreEqual(1, room.Hazards.Count);
+            var spikes = room.Hazards[0];
+            Assert.AreEqual(HazardVisual.Spikes, spikes.Visual);
+            Assert.IsTrue(spikes.IsLethal);
+            Assert.IsFalse(spikes.Renderer.flipY, "floor spikes point up");
+            Assert.AreEqual(new Vector2(17.5f, 2.5f), (Vector2)spikes.transform.localPosition, "pit bottom x 16-18, y 2");
+        }
+
         [Test]
         public void EveryResettable_IsRegisteredWithTheLoop()
         {

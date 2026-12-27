@@ -268,6 +268,7 @@ namespace Echoes.Tests
 
             // Loop 3: run to A (open: echo 2 on a), climb step and pillar, run left on the upper floor; echo 2 left
             // a at about 5 s, so T is closed. Echo 1 left a at 2.5 s while echo 2 was on it: lie caught.
+            yield return JumpAt(1, 8f, 1f, 3f, "hop onto the block under the trapdoor (x 10-11, top 3)");
             yield return JumpAt(1, 26.4f, 1f, 3f, "through door A onto the step (x 28, top 3)");
             yield return JumpAt(1, 28f, 3f, 5f, "up onto the pillar (x 29-30, top 5)");
             yield return JumpAt(-1, 30.2f, 5f, 6f, "jump left onto the upper floor (top 6)");

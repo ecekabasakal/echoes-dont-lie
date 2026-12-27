@@ -161,6 +161,31 @@ claim false door: Never counted.
             Assert.IsFalse(scripts.Get("Narrator_3_4").CountsLies);
         }
 
+        // 1-1 (DECISIONS 2026-12-27): one TRUE warning about the pit spikes, said at the start, and a first-death
+        // reaction. A true claim is never a lie, so 1-1 still counts 0 lies.
+        [Test]
+        public void GameData_1_1_TrueSpikesWarning_AndFirstDeathLine()
+        {
+            var script = NarratorScriptParser.Parse(File.ReadAllText(DataPath)).Scripts.Get("Narrator_1_1");
+            NarratorLine spikes = null;
+            foreach (var line in script.Lines)
+                if (line.IsClaim && line.Subject == LieSubjects.Spikes) spikes = line;
+            Assert.IsNotNull(spikes, "1-1 has a claim about the spikes");
+            Assert.IsTrue(spikes.IsTrue, "the spikes claim is true");
+            Assert.IsFalse(spikes.IsLie);
+            Assert.AreEqual(ClaimSays.Deadly, spikes.Says);
+            Assert.Less(IndexOf(script, spikes), 3, "said early, before the player reaches the pit");
+            Assert.AreEqual(0, script.Lies.Count);
+            Assert.AreEqual(1, script.Reactive(NarratorEvent.FirstDeath).Count);
+        }
+
+        static int IndexOf(RoomScript script, NarratorLine line)
+        {
+            for (int i = 0; i < script.Lines.Count; i++)
+                if (script.Lines[i] == line) return i;
+            return -1;
+        }
+
         [Test]
         public void GameData_LinesAreShort()
         {

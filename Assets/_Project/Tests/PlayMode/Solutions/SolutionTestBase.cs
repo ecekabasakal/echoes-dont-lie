@@ -214,6 +214,29 @@ namespace Echoes.Tests
                 Assert.AreEqual(expectFeet, Feet, FeetTolerance, $"{what}: landed on the wrong surface ({Where()})");
         }
 
+        // Highest feet reached during the last JumpSteer / JumpTracked.
+        protected float jumpMaxFeet;
+
+        // A full jump with `dir` held; once the feet are above `steerAboveFeet` it holds `steerDir` instead (e.g.
+        // straight up through a hole, then sideways). Lands anywhere (or completes the room in the air) and
+        // records the highest feet in jumpMaxFeet. Used by solutions and by the "not too easy" checks.
+        protected IEnumerator JumpSteer(int dir, float steerAboveFeet, int steerDir, string what)
+        {
+            Hold(dir);
+            JumpKey(true);
+            jumpMaxFeet = Feet;
+            yield return Until(() => !P.IsGrounded || completed, what + " (take-off)", 0.3f);
+            yield return Until(() =>
+            {
+                jumpMaxFeet = Mathf.Max(jumpMaxFeet, Feet);
+                if (Feet > steerAboveFeet) Hold(steerDir);
+                return P.IsGrounded || completed;
+            }, what + " (landing)", 3f);
+            JumpKey(false);
+        }
+
+        protected IEnumerator JumpTracked(int dir, string what) => JumpSteer(dir, float.PositiveInfinity, dir, what);
+
         // Holds `dir`, waits until the player stands on the surface at `fromFeet` at or past `x` (in `dir`) and
         // is not moving against `dir`, then makes a full jump that must land at `toFeet`.
         protected IEnumerator JumpAt(int dir, float x, float fromFeet, float toFeet, string what, float maxSeconds = 6f)
