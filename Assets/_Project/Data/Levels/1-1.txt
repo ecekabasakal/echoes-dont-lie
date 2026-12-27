@@ -1,16 +1,22 @@
 // Room 1-1 "Wake" (Chapter 1). Purpose: move and jump; the narrator introduces itself.
-// Lie: none. No hazards; the pit is 2 tiles deep with a floor (falling in costs only time).
+// Also teaches "this kills" before the first lie (Ece's playtest, DECISIONS 2026-12-27): real spikes fill the
+// pit bottom, and the narrator truthfully says so once at the start ("See the spikes in that pit? Those are
+// real."). The first death there gets "Told you. I do not lie about everything."
+// Lie: none. The narrator's spikes claim is TRUE (claim true spikes deadly; true claims are never counted).
+// Hazards: ^ spikes in the pit bottom (x 16-18, y 2), lethal=true. They sit on the pit floor, so they point up.
 // Loop 15 s. maxEchoes 0: no echoes needed and none can be made (the first echo is the reveal of 1-2).
+// Single solution on purpose (Ece, Q31: tutorials 1-1 and 1-2 stay single).
 //
 // Intended solution (one loop, about 5 s of the 15 s):
 //   1. Run right from the spawn.
 //   2. Hop the 1-tile step (x 8).
 //   3. Full-jump the 2-tile step (x 13).
-//   4. Jump the 3-wide pit (x 16-18). If you fall in, full-jump the 2-tile wall out.
+//   4. Jump the 3-wide pit (x 16-18). It is on the only path. Falling in touches the spikes: you die, the loop
+//      restarts at the spawn (no echo, maxEchoes 0) and the narrator reacts the first time.
 //   5. Run right into the exit (x 25).
 // Minimum echoes: 0.
-// Tell: none (no lie in this room).
-// Movement needed: full jump > 2 tiles (2.5 now). Gap 3 tiles (reach 4-5 now).
+// Tell: none (no lie in this room). The spikes are real, exactly as the narrator says.
+// Movement needed: full jump > 2 tiles (2.5 now). Gap 3 tiles (a running jump clears about 4.5 now).
 id: 1-1
 title: Wake
 loop: 15
@@ -27,7 +33,7 @@ hint: A/D OR ARROW KEYS MOVE · SPACE JUMP
 #........................X.#
 #........................X.#
 #............###...#########
-#............###...#########
+#............###^^^#########
 #.P.....####################
 ############################
 ---
@@ -35,3 +41,4 @@ legend:
 # wall
 P spawn
 X exit
+^ hazard visual=spikes lethal=true

@@ -1,13 +1,30 @@
 // Room 1-3 "Stand On Me" (Chapter 1). Purpose: stand on your echo's head to reach a ledge too high to jump.
 // Lie: none. No hazards.
-// Loop 15 s. maxEchoes 3 (1 needed, 2 spare).
+// Loop 15 s. maxEchoes 3 (A needs 1, B needs 2; 1-2 spare).
+// Two solutions (Ece, Q31); both are "stand on your echo's head", so the lesson that 2-1, 2-3 and 3-1 need
+// cannot be skipped. B also previews 1-4's stack.
 //
-// Intended solution:
-//   Loop 1: run right 13 tiles to the foot of the 3-tile wall (x 15, about 2.2 s). Stand still against it
+// Layout (x from the left, y from the bottom): floor top 1, spawn x 6. Right: 3-tile wall/ledge x 16-25 (top 4)
+// with the exit X at x 23. Left: a 4-tile tower x 1-3 (top 5) against the left wall with a second real exit X
+// (x 2) on top.
+//
+// Solution A (the wall, 1 echo):
+//   Loop 1: run right 9 tiles to the foot of the 3-tile wall (x 15, about 1.6 s). Stand still against it
 //           and press R. Echo 1 ends its recording there.
 //   Loop 2: follow echo 1; it stops at the wall and freezes. Jump onto its head (+1 tile),
 //           then full-jump onto the ledge (feet reach 1 + 2.5 = 3.5 > 3). Run right to the exit (x 23).
-// Minimum echoes: 1. Solo is impossible: the wall face is 3 tiles, a full jump reaches 2.5.
+// Solution B (the tower, a stack of 2 echoes):
+//   Loop 1: run left against the tower (x 4, under 1 s). Press R (after 0.5 s). Echo 1 stands there.
+//   Loop 2: run to the tower; echo 1 freezes there. Jump onto its head (feet 2) and press R.
+//           Echo 2 is recorded standing on echo 1's head.
+//   Loop 3: wait a little to the right until echo 2 stands on echo 1 (about 1.5 s). Take a running jump left
+//           at the stack: the tower stops you right above it and you land on echo 2's head (feet 3). Full-jump
+//           left onto the tower (3 + 2.5 = 5.5 > 5) and enter X.
+//           (A straight jump from inside the stack also works.)
+// Minimum echoes: 1 (A). B needs 2: one echo gives 2 + 2.5 = 4.5 < 5. Solo is impossible: the wall face is 3
+//   tiles and the tower 4, a full jump reaches 2.5.
+//   (Mid-air echo, spec 4.3: an echo frozen in a jump is a higher step; it only makes B possible with 1 echo,
+//   never A or B with 0.)
 // Tell: none (no lie in this room).
 // Movement needed: full jump must stay between 2 and 3 tiles (now 2.5, margin 0.5 each way).
 id: 1-3
@@ -22,12 +39,12 @@ hint: JUMP ON YOUR ECHO'S HEAD
 #........................#
 #........................#
 #........................#
-#........................#
-#......................X.#
-#......................X.#
-#...............##########
-#...............##########
-#.P.............##########
+#.X......................#
+#.X....................X.#
+####...................X.#
+####............##########
+####............##########
+####..P.........##########
 ##########################
 ---
 legend:

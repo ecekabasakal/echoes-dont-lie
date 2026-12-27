@@ -10,8 +10,8 @@ using UnityEngine.TestTools;
 
 namespace Echoes.Tests
 {
-    // Real 2D physics checks for echoes (spec 4.1, 4.3): the player passes through an echo sideways,
-    // stands on its head, and a replaying echo ends each physics step on the recorded position.
+    // Real 2D physics checks for echoes (spec 4.1, 4.3): the player stands on an echo's head, and a replaying
+    // echo ends each physics step on the recorded position. Passing through echoes: EchoHeadOneWayTests.
     public class EchoPhysicsTests
     {
         GameObject root;
@@ -44,37 +44,6 @@ namespace Echoes.Tests
             echo.Bind(recording, 0);
             echo.ResetToLoopStart();
             return echo;
-        }
-
-        Rigidbody2D PlayerBox(Vector2 position)
-        {
-            var go = new GameObject("PlayerBox") { layer = Layers.Player };
-            go.transform.SetParent(root.transform);
-            go.transform.position = position;
-            var rb = go.AddComponent<Rigidbody2D>();
-            rb.gravityScale = 4f;
-            rb.freezeRotation = true;
-            var box = go.AddComponent<BoxCollider2D>();
-            box.size = PlayerController.BodySize;
-            box.sharedMaterial = new PhysicsMaterial2D { friction = 0f, bounciness = 0f };
-            return rb;
-        }
-
-        [UnityTest]
-        public IEnumerator PlayerWalksThroughEchoSideways()
-        {
-            Floor();
-            StandingEcho(new Vector2(0f, 0.5f));
-            var player = PlayerBox(new Vector2(-3f, 0.5f));
-
-            for (int i = 0; i < 100 && player.position.x < 3f; i++)
-            {
-                player.linearVelocity = new Vector2(5f, player.linearVelocity.y);
-                yield return new WaitForFixedUpdate();
-            }
-
-            Assert.Greater(player.position.x, 3f, "the player was blocked by the echo (body or head collider)");
-            Assert.AreEqual(0.5f, player.position.y, 0.05f, "the player was lifted or pushed down while passing the echo");
         }
 
         [UnityTest]

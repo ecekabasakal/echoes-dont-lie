@@ -2,36 +2,46 @@
 // Narrator claim (FALSE): "Every echo does exactly what you did. Nothing more."
 // Tell: the forged echo's visual jumps 1/8 tile for one frame every 2 s (1 s, 3 s, ...) and its dither is offset
 //   by one pixel, from loop start. At 2.5 s it walks 2 tiles right, off plate a, which the player never did.
-// No hazards. Loop 15 s. maxEchoes 3: 2 needed (echo 1 can never be the holder), 1 spare.
+// No hazards. Loop 15 s. maxEchoes 3: each solution needs 2, 1 spare.
 //
 // Layout (x from the left, y from the bottom): lower corridor (floor top 1, ceiling y 5) with plate a at x 1
-// against the left wall, spawn x 4, door A at x 26. Behind A: step x 28-30 (top 3), pillar x 29-30 (top 5) up to
-// the upper floor (top 6), which runs left to the exit X (x 2-3). Trapdoor T (x 10-15, 6 wide) in the upper floor
-// is a door. A = a and T = a: plate a opens door A AND the trapdoor. So the holder must stay on a until you are
-// through A, and then leave a before you reach T. A holder that never leaves keeps T open (6 tiles: too wide to
-// jump), and you fall back into the lower corridor.
+// against the left wall, spawn x 4, a 2-high block x 10-11 (top 3) under the trapdoor, door A at x 26.
+// Behind A: step x 28-30 (top 3), pillar x 29-30 (top 5) up to the upper floor (top 6), which runs left to the
+// exit X (x 2-3). Trapdoor T (x 10-15, 6 wide) in the upper floor is a door. A = a and T = a: plate a opens door A
+// AND the trapdoor. A holder that never leaves keeps T open (6 tiles: too wide to jump) and you fall back into
+// the lower corridor, unless you come up through T (solution B).
 //
 // Forgery: echo=1 at=2.5 step-off dx=+2. Echo 1 on a (x 1) at 2.5 s walks to x 3: floor at the same height,
-//   no wall in between (designer rule). Earliest arrival at A is about 3.5 s (21 tiles), so nobody is in the
-//   doorway when A closes at about 2.7 s: it shuts in front of you. If echo 1's recording ended on a before 2.5 s,
-//   it is frozen there instead: A stays open but so does T (fails too). If echo 1 walks onto a after 2.5 s it is
-//   already shifted and stops at x 2, off the plate. a is against the wall, so no pre-shifted recording helps.
-//   So echo 1 can never be the holder, whatever order the player uses (counting restarts after C).
+//   no wall in between (designer rule). Earliest arrival at A is about 3.5 s (21 tiles and a hop over the block),
+//   so nobody is in the doorway when A closes at about 2.7 s: it shuts in front of you. If echo 1's recording
+//   ended on a before 2.5 s, it is frozen there instead: A and T stay open for the whole loop. If echo 1 walks
+//   onto a after 2.5 s it is already shifted and stops at x 2, off the plate. a is against the wall, so no
+//   pre-shifted recording helps. So echo 1 can never be the honest, leaving holder of solution A.
 //
 // Naive solution (fails): Loop 1: stand on a from about 0.5 s, wait until about 5 s, walk right, press R.
 //   Loop 2: run right; at 2.5 s echo 1 steps off a and door A closes about 1 s before you reach it.
-// Intended solution (2 echoes):
+// Solution A (outwait the forgery: a holder that leaves, 2 echoes):
 //   Loop 1: as above (echo 1 = forged holder), or any throwaway loop of at least 0.5 s.
 //   Loop 2: stand on a from about 0.5 s to about 5 s (echo 1 leaves at 2.5 s; you keep A open), then step 1-2
 //           tiles right and press R. Echo 2 is an honest holder. Lie caught: echo 2 is on a after echo 1 left.
-//   Loop 3: run right to A (about 3.6 s, open: echo 2 holds a), climb the step and pillar (about 4.8 s), run left
-//           on the upper floor. Echo 2 left a at about 5 s, so T is closed when you reach it (about 6.5 s).
-//           Cross T, enter X (about 8.5 s).
+//   Loop 3: run right, hop the block, reach A (about 3.6 s, open: echo 2 holds a), climb the step and pillar
+//           (about 4.8 s), run left on the upper floor. Echo 2 left a at about 5 s, so T is closed when you reach
+//           it (about 6.5 s). Cross T, enter X (about 8.5 s).
 //   Release window for the holder: after about 4 s (you are through A; a door stays open while a body is in it)
 //   and before about 6.5 s (you reach T). Leaving a at 5 s is safe.
-// Minimum echoes: 2. Echo 1 is forged and cannot hold a (above); 1 honest holder is needed.
-// Cheese checks: T is 6 wide (running jump reach 4-5). From the lower corridor the upper floor is 5 up through an
-//   open T (2 stacked echoes + jump = 5.5 < 6; 3 stacked + a holder would need 4 echoes, max 3).
+// Solution B (up through the open trapdoor: a frozen holder and a step, 2 echoes):
+//   Loop 1: run left onto a (about 0.5 s) and press R right away (after 0.5 s). Echo 1 is frozen on a from
+//           about 0.6 s on: its recording ends before 2.5 s, so it never steps off. A and T stay open all loop.
+//   Loop 2: run right, jump onto the block (top 3), stand at its middle (x 11), press R. Echo 2 stands there.
+//   Loop 3: jump onto the block, then onto echo 2's head (feet 4), jump up through the open T
+//           (4 + 2.5 = 6.5 > 6) and steer left onto the upper floor. Run left to X. About 5 s.
+//   (Either order works: a forged echo 1 that is the step freezes on the block before 2.5 s too.)
+//   B dodges the forgery instead of exposing it, so the lie is not caught on this path.
+// Minimum echoes: 2 (A or B). Solo is impossible: A and T open only while a is held, and a is 9 tiles from T and
+//   25 from A. With 1 echo: if it holds a frozen, T is open but too wide to jump (6 vs reach about 4.5) and the
+//   block alone reaches 3 + 2.5 = 5.5 < 6; if it holds a and leaves, it is echo 1 and the forgery shuts A; any
+//   other single echo (a step, also a mid-air echo frozen in a jump, spec 4.3) leaves A and T closed, and the
+//   lower corridor is a closed box (ceiling 5).
 // Believer: re-records the holder thinking they mistimed. Without C the retry is echo 2 and works (caught by
 //   the rule). With C the retry is echo 1 again and fails the same way, until the tell is noticed.
 id: 3-2
@@ -47,8 +57,8 @@ narrator: Narrator_3_2
 ##########TTTTTT###########....#
 #.........................A..###
 #.........................A..###
-#.........................A.####
-#a..P.....................A.####
+#.........##..............A.####
+#a..P.....##..............A.####
 ################################
 ---
 legend:

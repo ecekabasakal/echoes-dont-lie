@@ -64,3 +64,44 @@ I (the lead) plan, review, integrate, run git and talk to Ece. Each agent works 
 | `docs/NARRATOR_SCRIPT.md` | `narrative-writer` |
 | Dither, background, lamp, sprites, title/HUD/pause/crash/ending screens | `visual-engineer` |
 | Every Unity batchmode run (tests and builds), test reports, spec review | `qa-tester` |
+
+## 2026-12-26 — Instructor feedback, item 4: two solutions per room (APPROVED 2026-12-27, built)
+
+Approved by Ece: keep the 9 rooms; every room gets at least 2 genuinely different solutions (different echo plans or routes). Ece's OK (Q31, 2026-12-27): tutorials 1-1 and 1-2 stay single; 1-3 gets a second solution that still teaches standing on an echo (built as a stack of two echoes to a high shelf); the rest as in the table.
+
+- [x] Two solutions in 1-3, 1-4, 2-1, 2-3, 3-1, 3-2 (3-4: obey/disobey), room files and `docs/LEVELS.md` updated (2026-12-27)
+- [x] 1-1 spike pit + true narrator warning + first-death line (below)
+- [x] PlayMode playthrough test for every solution (`RoomSolutionTests` A, `RoomSecondSolutionTests` B, 1-1 pit death, 3-4 obey) and "not too easy" tests (`RoomNotTooEasyTests`)
+
+Units: tiles; floor top = 1 in every room; full jump 2.5 high, about 4 wide; standing on an echo's head = +1.
+
+| Room | Now (solution A) | New solution(s) | Change in the room | Echoes A / B (max) |
+|---|---|---|---|---|
+| 1-1 Wake | Run and jump to the exit | **Recommend: keep single.** No echoes exist yet (max 0), so there is nothing to plan; a second path would only be a fork in the corridor. Option: an upper path of 2-tile hops along the ceiling to the exit. | none (option: 3 small ledges) | 0 / 0 (0) |
+| 1-2 One Plate | Echo holds plate `a`, walk through door `A` | **Recommend: keep single.** First echo of the game; the hint walks the player through exactly one idea. Option: a second plate `b` on a 2-high shelf mid-room, `A = a \| b`: same lesson, different route. | none (option: shelf + plate `b`) | 1 / 1 (3) |
+| 1-3 Stand On Me | Echo at the wall foot is a step onto the 3-high ledge | **Recommend: keep single.** It is the only room that teaches "stand on your echo", which 2-1, 2-3 and 3-1 require. Option: a plate-and-door tunnel to a low second exit; risk: a player can skip the lesson and get stuck in 2-1. | none (option: plate + door + low exit) | 1 / 1 (3) |
+| 1-4 Two Plates? | **A:** echo on plate `a` (skeptic). Believer: echoes on `a` and `b` | **B: climb over the door.** Stack two echoes at the door (echo 2 recorded standing on echo 1's head) and jump over it. No plate needed. | Cut the wall above door `A` from the ceiling down to top 5 (3-tile gap above it). One echo + jump = 4.5 < 5, so B needs the stack. | 1 / 2 (2) |
+| 2-1 Striped Floor | **A (skeptic):** echo stands on the stripes at the pillar, step onto the pillar (tests the lie) | **B (believer):** never touch the stripes. Echo as a step on the left floor, board the moving platform, ride it over the stripes, then hop to the pillar only after the spike strip ends. A full jump under the spikes kills (the unmentioned real danger). | Platform travel 3 → 8 tiles (ends 1 tile before the pillar, just past the spikes); period retuned so it is reachable in one loop; keep the A step spot clear of the platform. | 1 / 1 (3) |
+| 2-3 Exit, Trust Me | **A:** echo as step, catch the lift at its low point, ride it over wall x4 into the exit pocket | **B: plate by the fake EXIT.** A new plate `a` on the top ledge, next to the fake EXIT, opens a new door at the bottom of wall x4. Echo holds `a`, walk left through the door. Draws the player toward the fake EXIT (good lie-testing). | New door (bottom 3 tiles of wall x4) + plate `a` on the top ledge (x24); `door = a`. | 1 / 1 (3) |
+| 3-1 The Crash | **A:** echo stands on the error's title bar, step to the left exit ledge | **B: around the error.** Echo stands on the right ledge (x24-26, top 7); from its head jump to a new high shelf on the right with a second real exit. Never touches the dialog. | New shelf (x29-30, top 10) with a second exit `X`. Solo from the title bar is too far (6 tiles), solo from the ledge too low (9.5 < 10). | 1 / 1 (3) |
+| 3-2 Forged | **A:** honest holder leaves the plate after you pass `A`, before you reach trapdoor `T` | **B: through the trapdoor.** A frozen holder keeps `A` and `T` open; a step echo on a new block under `T` lets you jump *up through* the open trapdoor onto the upper floor and walk to the exit. Fast variant: if the forged echo 1 is the holder, climb before it steps off at 2.5 s ("outrun the forgery"). | New 2-high, 2-wide block under `T` (top 3): solo from it 5.5 < 6; with an echo on it 6.5. | 2 / 2 (3) |
+| 3-4 Do Nothing | **Obey:** wait 15 s | **Disobey:** move, walk out through the crack. Already two ways to finish (the two endings). | none | 0 / 0 (0) |
+
+### 2026-12-27 — Learn "this kills" early (Ece's playtest; part of Q31, APPROVED 2026-12-27, built)
+
+Problem: rooms 1-1 to 1-4 have no lethal hazard. The first one is 2-1's ceiling spikes, which only a jump from the moving platform reaches, so a player alone may never die and never learn what death looks and sounds like before the lies start.
+
+Proposal (no new room, one small change in 1-1):
+
+| | Now | Proposed |
+|---|---|---|
+| 1-1 pit (x 16-18) | 2 deep with a floor; falling in only costs time | **Floor spikes fill the pit bottom** (3 tiles, real, lethal). The pit is on the only path; the gap is 3 tiles and a running jump reaches 4-5, so it is easy to clear but easy to miss once. A death restarts the loop (1-1 makes no echoes). |
+| 1-1 narrator | 4 lines, one true claim (the exit) | **One more true claim, said once at the start:** `claim true spikes deadly: See the spikes in that pit? Those are real.` Plus, the first time the player dies there, a short reaction: `on first-death: Told you. I do not lie about everything.` (draft wording, yours to change) |
+
+Why it fits: 1-1 teaches "spikes kill, and the narrator told the truth". 2-1 then lies about the striped floor (which does not look like spikes) and stays quiet about the real ceiling spikes, so the player has to test words, not looks. No other room changes for this; the 2-1 believer route B in the table above also passes right under the ceiling spikes, so a second natural chance to die (and to hear an echo die) comes in 2-1.
+Checks: a PlayMode test that walking into the pit kills and restarts the loop, a test that the jump over it still works (1-1 solution), the narrator script parser test for the new lines.
+
+**Checks for every changed room (automated):**
+- One PlayMode test per solution (A, B and the believer paths), played with real input and physics, like `Tests/PlayMode/Solutions/RoomSolutionTests.cs`.
+- "Not too easy" tests: each changed room is not solvable with fewer echoes than its minimum (solo, and one echo where the minimum is 2), including the **mid-air echo** trick: ending a loop during a jump freezes the echo in the air (spec 4.3), which is about one tile higher than a standing echo. On paper it never lowers a room's minimum; the tests try it.
+- The lies stay the same: the same claims, the same tells, the same caught-lie rules. A solution that skips a test simply catches nothing (as today in 2-3 and 3-1).

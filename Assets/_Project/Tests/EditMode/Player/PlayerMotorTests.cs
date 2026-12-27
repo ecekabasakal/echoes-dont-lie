@@ -269,5 +269,22 @@ namespace Echoes.Tests
             Assert.IsTrue(PlayerController.CountsAsEchoHeadGround(HeadTop, 3f, HeadTop, headVelocityY: 3f));
             Assert.IsFalse(PlayerController.CountsAsEchoHeadGround(HeadTop, 5f, HeadTop, headVelocityY: 3f));
         }
+
+        // One-way heads (spec 4.3): solid only while the feet are at or above the head's top.
+        [Test]
+        public void HeadIsSolidOnlyWhileTheFeetAreAtOrAboveItsTop()
+        {
+            Assert.IsTrue(PlayerController.IsEchoHeadSolid(HeadTop + 1f, HeadTop), "above it: lands on it");
+            Assert.IsTrue(PlayerController.IsEchoHeadSolid(HeadTop + 0.015f, HeadTop), "standing on it");
+            Assert.IsTrue(PlayerController.IsEchoHeadSolid(HeadTop - 0.04f, HeadTop), "within the epsilon");
+        }
+
+        [Test]
+        public void HeadIsNotSolidWhileTheFeetAreBelowItsTop()
+        {
+            Assert.IsFalse(PlayerController.IsEchoHeadSolid(HeadTop - 0.05f - 1e-3f, HeadTop), "inside the strip");
+            Assert.IsFalse(PlayerController.IsEchoHeadSolid(HeadTop - 1f, HeadTop), "standing inside the echo (stack)");
+            Assert.IsFalse(PlayerController.IsEchoHeadSolid(HeadTop - 2f, HeadTop), "under a stack's top head");
+        }
     }
 }

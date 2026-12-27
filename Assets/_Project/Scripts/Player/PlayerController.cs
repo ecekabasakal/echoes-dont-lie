@@ -20,9 +20,14 @@ namespace Echoes.Player
         const float FacingDeadzone = 0.01f;
 
         // An echo head counts as ground only if the feet are at most this far below its top (not entered
-        // from the side) and the player is not moving up relative to the head.
+        // from the side) and the player is not moving up relative to the head. The same epsilon decides when
+        // a head is solid for the player (IsEchoHeadSolid).
         public const float EchoHeadTopEpsilon = 0.05f;
         public const float EchoHeadVelocityEpsilon = 0.01f;
+
+        // Extra reach of the echo head query around the player's swept box: covers how far an echo can move
+        // in one step (recorded speeds are at most the player's, about 0.4 units per step).
+        const float EchoHeadQueryMargin = 1f;
 
         [SerializeField] PlayerInputReader inputReader;
         [SerializeField] PlayerTuning tuning = new PlayerTuning();
@@ -55,7 +60,9 @@ namespace Echoes.Player
         BoxCollider2D _collider;
         PlayerMotor _motor;
         ContactFilter2D _groundFilter;
+        ContactFilter2D _echoHeadFilter;
         readonly List<Collider2D> _groundHits = new List<Collider2D>(8);
+        readonly List<Collider2D> _echoHeadHits = new List<Collider2D>(8);
         bool _inputEnabled = true;
         bool _jumpQueued;
 
@@ -87,6 +94,12 @@ namespace Echoes.Player
             {
                 useLayerMask = true,
                 layerMask = (1 << Layers.World) | (1 << Layers.EchoHead),
+                useTriggers = false,
+            };
+            _echoHeadFilter = new ContactFilter2D
+            {
+                useLayerMask = true,
+                layerMask = 1 << Layers.EchoHead,
                 useTriggers = false,
             };
 
@@ -122,6 +135,7 @@ namespace Echoes.Player
 
             Vector2 velocity = _motor.Step(_rb.linearVelocity, input, ProbeGround(), Time.fixedDeltaTime);
             _rb.linearVelocity = velocity;
+            UpdateEchoHeadCollisions(velocity);
 
             Velocity = velocity;
             IsGrounded = _motor.IsGrounded;
@@ -149,6 +163,32 @@ namespace Echoes.Player
             }
             return false;
         }
+
+        // Echo heads are one-way platforms for the player (spec 4.3): a head is solid only while the player's
+        // feet are at or above its top, so the player lands on it from above and passes through it from the side
+        // or from below. Decided again every step, before physics runs, for every head the player can reach
+        // this step (LoopManager, order -100, has already reset and moved the echoes). No hidden contact state:
+        // a PlatformEffector2D decides once when a contact begins and keeps that decision for the contact's
+        // life, so a player who started inside an echo (e.g. at a stack of echoes) was pushed down by the head
+        // above or fell through the head below.
+        void UpdateEchoHeadCollisions(Vector2 velocity)
+        {
+            Bounds b = _collider.bounds;
+            float dt = Time.fixedDeltaTime;
+            var size = new Vector2(
+                b.size.x + 2f * (Mathf.Abs(velocity.x) * dt + EchoHeadQueryMargin),
+                b.size.y + 2f * (Mathf.Abs(velocity.y) * dt + EchoHeadQueryMargin));
+            int count = Physics2D.OverlapBox(b.center, size, 0f, _echoHeadFilter, _echoHeadHits);
+            for (int i = 0; i < count; i++)
+            {
+                var head = _echoHeadHits[i];
+                bool solid = IsEchoHeadSolid(b.min.y, head.bounds.max.y);
+                if (Physics2D.GetIgnoreCollision(_collider, head) == solid)
+                    Physics2D.IgnoreCollision(_collider, head, !solid);
+            }
+        }
+
+        public static bool IsEchoHeadSolid(float feetY, float headTopY) => feetY >= headTopY - EchoHeadTopEpsilon;
 
         // Standing on an echo head: feet at or above the head's top (minus a small epsilon) and not moving
         // up relative to the head. Feet that entered the thin head strip from the side are below its top.

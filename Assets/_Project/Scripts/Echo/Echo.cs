@@ -10,7 +10,8 @@ namespace Echoes.Recording
     //
     // Hierarchy:  Echo (layer Echo: kinematic Rigidbody2D + body BoxCollider2D)
     //               Visual  (SpriteRenderer: the human figure, FigureSprites; shrinks while dissolving)
-    //               Head    (layer EchoHead: thin BoxCollider2D + one-way PlatformEffector2D)
+    //               Head    (layer EchoHead: thin BoxCollider2D; one-way for the player, see
+    //                        PlayerController.UpdateEchoHeadCollisions)
     //               Marker  (SpriteRenderer "X", shown after death until the loop ends)
     // Why an echo was removed (for sound; the effect is the same for all three).
     public enum EchoDeathCause { Hazard, ClosedDoor, FakeExit }
@@ -19,7 +20,6 @@ namespace Echoes.Recording
     {
         public const float DissolveSeconds = 0.3f;
         public const float MarkerSize = 0.5f;
-        public const float HeadSurfaceArc = 160f;
 
         Rigidbody2D body;
         BoxCollider2D bodyCollider;
@@ -51,6 +51,7 @@ namespace Echoes.Recording
         public Vector2 BodySize => bodySize;
         public bool MarkerVisible => marker != null && marker.enabled;
         public Rigidbody2D Body => body;
+        public BoxCollider2D HeadCollider => headCollider;
         public SpriteRenderer Visual => visual;
 
         // Set by EchoSpawner when this echo is the forged one (room data, ForgedEchoModifier); null otherwise.
@@ -93,15 +94,6 @@ namespace Echoes.Recording
 
             head = CreateChild("Head", Layers.EchoHead).transform;
             headCollider = head.gameObject.AddComponent<BoxCollider2D>();
-            headCollider.usedByEffector = true;
-            var effector = head.gameObject.AddComponent<PlatformEffector2D>();
-            effector.useOneWay = true;
-            effector.useColliderMask = false; // the layer collision matrix decides who stands on heads
-            // Less than 180 so a purely sideways contact (normal at 90 degrees) is outside the arc and the
-            // player walks through the head strip sideways (Section 4.3); landing from above still holds.
-            effector.surfaceArc = HeadSurfaceArc;
-            effector.useSideFriction = false;
-            effector.useSideBounce = false;
 
             marker = CreateChild("Marker", Layers.Echo).AddComponent<SpriteRenderer>();
             marker.sprite = EchoSprites.Cross;

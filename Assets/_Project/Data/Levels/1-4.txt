@@ -1,15 +1,29 @@
 // Room 1-4 "Two Plates?" (Chapter 1). First lie.
 // Narrator claim (FALSE): "This door needs two plates." Door A is linked to plate a only.
 // Plate b is a decoy: same kind and look as a, linked to nothing (the parser warns "plate not linked"; expected).
-// No hazards. Loop 15 s. maxEchoes 2: the skeptic uses 1, the believer uses both (wasted echo shows on the HUD).
+// No hazards. Loop 15 s. maxEchoes 2: the skeptic uses 1, the believer and solution B use both.
+// The wall above door A ends at top 5 (x 22, y 4): a 3-tile gap under the ceiling for solution B.
 //
-// Intended solution (skeptic):
+// Solution A (skeptic, 1 echo):
 //   Loop 1: run right 5 tiles onto plate a (under 1 s). Door A opens while you stand on it. Press R.
 //   Loop 2: echo 1 holds a from about 1 s on; A stays open. Run right 14 tiles through A to the exit.
+// Solution B (climb over the door, a stack of 2 echoes, no plate):
+//   Loop 1: run right against door A (x 21, about 2 s). Press R. Echo 1 stands at the door.
+//   Loop 2: run to the door; echo 1 freezes there. Jump onto its head (feet 2), press R. Echo 2 is recorded
+//           standing on echo 1's head.
+//   Loop 3: wait a little left of the door until echo 2 stands on echo 1 (about 3 s). Take a running jump right
+//           at the stack: the door stops you right above it and you land on echo 2's head (feet 3). Full-jump
+//           right over the wall (3 + 2.5 = 5.5 > 5). Drop to the floor and enter the exit (x 27).
+//           (A straight jump from inside the stack also works.)
+//   B needs no plate, but the way to the door runs over plate a: the door blinks open each time (the tell), and
+//   echo 1 crossing a while the door opens catches the lie like in A.
 // Believer path (still solvable, wastes 1 echo):
 //   Loop 1: echo on a (or b). Loop 2: echo on the other plate (b is on the 2-tile ledge, x 2).
 //   Loop 3: walk through. Uses 2/2 echoes.
-// Minimum echoes: 1. Solo is impossible: A is open only while a is held, and a is 9 tiles from A.
+// Minimum echoes: 1 (A). Solo is impossible: A is open only while a is held, and a is 9 tiles from A; the wall
+//   over A is 4 tiles above the floor (jump 2.5). B with one standing echo reaches 2 + 2.5 = 4.5 < 5.
+//   (Mid-air echo, spec 4.3: an echo frozen in a jump next to the door can be a step at about 3.4, enough for B
+//   with 1 echo. That never lowers the room's minimum of 1.)
 // Tell: door A opens the moment ONE body (you or echo 1) stands on plate a, with plate b empty.
 //       An echo alone on b never opens A.
 // Layout intent: a is on the natural path (near the spawn, toward the door), b is off to the side,
@@ -21,9 +35,9 @@ maxEchoes: 2
 narrator: Narrator_1_4
 ---
 ##############################
-#.....................#......#
-#.....................#......#
-#.....................#......#
+#............................#
+#............................#
+#............................#
 #.....................#......#
 #.b...................A......#
 #####.................A....X.#
