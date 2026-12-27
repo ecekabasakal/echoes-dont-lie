@@ -44,7 +44,7 @@ namespace Echoes.UI
         {
             var canvas = UIFactory.CreateCanvas("Ending", 25, parent);
             var view = canvas.gameObject.AddComponent<EndingView>();
-            view.Build(canvas.transform, parent, backToTitleLabel, backToTitle);
+            view.Build(UIFactory.CreateFrame(canvas.transform), parent, backToTitleLabel, backToTitle);
             return view;
         }
 

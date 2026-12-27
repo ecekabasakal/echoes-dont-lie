@@ -28,7 +28,7 @@ Reference for room files (`Assets/_Project/Data/Levels/*.txt`). Parser: `Echoes.
 | `maxEchoes` | no | whole number | `4` | Echo limit. `0` or more. |
 | `narrator` | no | text | none | Narrator script id, e.g. `Narrator_2_1`. |
 | `displayedLoop` | no | seconds | none (HUD shows `loop`) | **Interface lie (M2, room 2-2):** the loop length the HUD timer pretends. Must be > 0. |
-| `hint` | no, **repeatable** | text | none | On-screen hint shown near the top of the room (control teaching in Chapter 1). Each `hint:` line is one line of text, in file order. May contain `:`. |
+| `hint` | no, **repeatable** | text | none | On-screen hint (control teaching in Chapter 1). Each `hint:` line starts a new line of text, in file order; long lines are word-wrapped. May contain `:`. Placed automatically (`Scripts/UI/HintLayout.cs`): in open air as high as possible and near the room's middle, at least half a tile above/below and one tile left/right of every wall, object (door, plate, exit, hazard, platform path, dialog), the ceiling pipes, dotted pillars and the lamp, and clear of the HUD and narrator box (any new object list in `LevelDefinition` is avoided unless listed in `HintLayout.IgnoredLists`). Rooms up to 13 tiles tall sit fully between the HUD and the narrator box (`RoomFraming`); taller rooms sit on the box and reach under the HUD. No position key: if a room has no such space the hint is not shown and the EditMode test `HintLayoutTests` fails. |
 
 - Two hint lines: `hint: A/D OR ←/→ MOVE` then `hint: SPACE: JUMP` on the next line.
 - Keys are **case-sensitive**. An unknown key (typo) is an error that lists the valid keys. A key set twice is an error, except `hint` (each `hint:` adds a line).

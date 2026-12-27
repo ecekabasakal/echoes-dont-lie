@@ -33,7 +33,7 @@ namespace Echoes.Core
             var dev = gameManager.gameObject.AddComponent<DevRoomJump>();
             dev.game = gameManager;
             var canvas = UIFactory.CreateCanvas("DevLabel", 40, gameManager.transform);
-            var label = UIFactory.CreateText("Label", canvas.transform, LabelText, LabelFontSize, TextAnchor.LowerLeft);
+            var label = UIFactory.CreateText("Label", UIFactory.CreateFrame(canvas.transform), LabelText, LabelFontSize, TextAnchor.LowerLeft);
             label.color = UIFactory.TextDimColor;
             UIFactory.Place(label.rectTransform, Vector2.zero, new Vector2(8f, 4f), new Vector2(240f, 20f));
             return dev;

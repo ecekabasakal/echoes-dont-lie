@@ -329,7 +329,8 @@ namespace Echoes.Core
         {
             var cam = gameCamera != null ? gameCamera : Camera.main;
             if (cam == null) return;
-            cam.transform.position = new Vector3(def.Width * 0.5f, def.Height * 0.5f, cam.transform.position.z);
+            var center = RoomFraming.CameraCenter(def); // between the HUD and the narrator box
+            cam.transform.position = new Vector3(center.x, center.y, cam.transform.position.z);
         }
 
         // ---------- pause ----------
@@ -348,6 +349,7 @@ namespace Echoes.Core
             if (paused == value) return;
             paused = value;
             Time.timeScale = value ? 0f : 1f;
+            Hud.HintSuppressed = value; // the PAUSED heading would cover it
             if (value)
             {
                 Player.InputEnabled = false;

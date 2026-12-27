@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using Echoes.Narrator;
 using UnityEngine;
 using UnityEngine.UI;
@@ -100,8 +101,9 @@ namespace Echoes.UI
         {
             var canvas = UIFactory.CreateCanvas("NarratorBox", sortingOrder, parent);
             var view = canvas.gameObject.AddComponent<NarratorBox>();
-            view.Build(canvas.transform);
-            view.BuildFinal(canvas.transform);
+            var frame = UIFactory.CreateFrame(canvas.transform);
+            view.Build(frame);
+            view.BuildFinal(frame);
             return view;
         }
 
@@ -228,10 +230,12 @@ namespace Echoes.UI
         void PrepareLine(string text)
         {
             bool hideRest = layout == Layout.FinalInstruction;
-            prefixes = BuildPrefixes(text, prefixes, hideRest);
+            var breaks = hideRest ? FinalLineBreaks(text) : null;
+            string laid = WithBreaks(text, breaks);
+            prefixes = BuildPrefixes(laid, prefixes, hideRest);
             if (glitch)
                 for (int v = 0; v < GlitchVariants; v++)
-                    glitchPrefixes[v] = BuildPrefixes(Corrupt(text, v + 1), glitchPrefixes[v], hideRest, text);
+                    glitchPrefixes[v] = BuildPrefixes(WithBreaks(Corrupt(text, v + 1), breaks), glitchPrefixes[v], hideRest, laid);
 
             if (layout != Layout.Box) return;
 
@@ -246,6 +250,34 @@ namespace Echoes.UI
                 line.fontSize = size;
             }
             line.text = "";
+        }
+
+        // Final instruction: balanced rows (TextWrap), so the second row is never a lone word or two.
+        List<int> FinalLineBreaks(string text)
+        {
+            var overflow = finalLine.horizontalOverflow;
+            bool rich = finalLine.supportRichText;
+            finalLine.horizontalOverflow = HorizontalWrapMode.Overflow;
+            finalLine.supportRichText = false;
+            var breaks = TextWrap.BreakIndices(text, FinalLineWidth, t =>
+            {
+                finalLine.text = t;
+                return finalLine.preferredWidth;
+            });
+            finalLine.text = "";
+            finalLine.horizontalOverflow = overflow;
+            finalLine.supportRichText = rich;
+            return breaks;
+        }
+
+        // The text with the spaces at `breaks` turned into line breaks (same length, so typing indices hold).
+        static string WithBreaks(string text, List<int> breaks)
+        {
+            if (breaks == null || breaks.Count == 0) return text;
+            var chars = text.ToCharArray();
+            foreach (int i in breaks)
+                if (i >= 0 && i < chars.Length && chars[i] == ' ') chars[i] = '\n';
+            return new string(chars);
         }
 
         // prefixes[i] = the first i characters; with hideRest the rest follows invisibly (stable wrapping).

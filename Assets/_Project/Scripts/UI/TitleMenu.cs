@@ -37,7 +37,7 @@ namespace Echoes.UI
             Echoes.Audio.GameSfx.Ensure(); // menu sounds; persistent, so the NEW TEST confirm plays on into the game
             BackgroundCycler.Ensure(Camera.main);
             var canvas = UIFactory.CreateCanvas("TitleCanvas", 0, transform);
-            var root = canvas.transform;
+            var root = UIFactory.CreateFrame(canvas.transform); // the 16:9 view; bars around it stay plain
 
             BuildFloor(root);
             BuildLineup(root);

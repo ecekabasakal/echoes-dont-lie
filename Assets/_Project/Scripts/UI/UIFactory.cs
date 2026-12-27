@@ -65,10 +65,22 @@ namespace Echoes.UI
             var scaler = go.AddComponent<CanvasScaler>();
             scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
             scaler.referenceResolution = new Vector2(ReferenceWidth, ReferenceHeight);
-            scaler.screenMatchMode = CanvasScaler.ScreenMatchMode.MatchWidthOrHeight;
-            scaler.matchWidthOrHeight = 1f;
+            // Expand: the whole 1280x720 reference always fits, like the game camera's 16:9 view (pixel-perfect
+            // camera, stretch-fill: letterboxed or pillarboxed at other aspect ratios). Lay content out in
+            // CreateFrame so it lines up with that view at every aspect ratio.
+            scaler.screenMatchMode = CanvasScaler.ScreenMatchMode.Expand;
             go.AddComponent<GraphicRaycaster>();
             return canvas;
+        }
+
+        // The 1280x720 reference frame, centred on the canvas: it covers exactly the game camera's view at any
+        // screen size, so reference positions (concept CSS, 40 px per tile) hold everywhere. Full-screen panels
+        // (backgrounds, dim overlays) go on the canvas itself so they also cover the bars around the frame.
+        public static RectTransform CreateFrame(Transform canvas)
+        {
+            var rt = CreateRect("Frame", canvas);
+            Place(rt, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(ReferenceWidth, ReferenceHeight));
+            return rt;
         }
 
         public static RectTransform CreateRect(string name, Transform parent)
