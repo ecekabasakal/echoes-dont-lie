@@ -260,7 +260,7 @@ We already have approved concept art (4 screens: title, gameplay room 2-1, fake 
 
 ### 7.1 Palette
 - Everything is **pure white (#FFFFFF) on a colored background**. No other colors in the game world.
-- The background slowly cycles **#1E1650 (indigo) → #0E3D45 (teal) → #3A1347 (plum) → back**, 18 s per cycle, smooth ease-in-out. Option in settings: lock to one color (Indigo / Teal / Plum / Crimson #4A1020).
+- Background (approved change 2026-12-26, instructor feedback): **each room has one fixed background color**, warmer as the game gets harder: **#1E1650 (indigo) → #0E3D45 (teal) → #3A1347 (plum) → #4A1020 (crimson)**, spread evenly over the room order and interpolated in between (first room indigo, last room crimson; table in `docs/DECISIONS.md`). A short fade (0.5 s) when a new room loads; nothing changes color while a room is played. The **title screen** keeps the slow cycle **indigo → teal → plum → back**, 18 s per cycle, smooth ease-in-out. (The settings-menu option to lock one color was cut; it remains an inspector/debug option.)
 - Dark text boxes sit on 35–50% black overlays so text stays readable on any background color.
 
 ### 7.2 Fonts

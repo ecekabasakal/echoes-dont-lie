@@ -9,7 +9,7 @@ namespace Echoes.EditorTools
     // Command-line builds:
     //   Unity -batchmode -quit -projectPath . -executeMethod Echoes.EditorTools.BuildScript.BuildWebGL [-echoesDev]
     //   Unity -batchmode -quit -projectPath . -executeMethod Echoes.EditorTools.BuildScript.BuildMacOS [-echoesDev]
-    // Output: Builds/WebGL, Builds/macOS (git-ignored). -echoesDev makes a development build. -echoesDemo makes a
+    // Output: Builds/WebGL (demo: Builds/WebGL-demo), Builds/macOS (git-ignored). -echoesDev makes a development build. -echoesDemo makes a
     // release build with the room jump (PgUp/PgDn) for demos (scripting define ECHOES_DEMO); never publish it.
     // Before building: rooms are validated (any error fails the build), the RoomCatalog is refreshed and the
     // Boot/Game scenes are generated if missing. In batchmode the editor exits with 1 on any failure.
@@ -18,10 +18,11 @@ namespace Echoes.EditorTools
         public const string DevArg = "-echoesDev";
         public const string DemoArg = "-echoesDemo";
         public const string WebGLPath = "Builds/WebGL";
+        public const string WebGLDemoPath = "Builds/WebGL-demo";
         public const string MacOSPath = "Builds/macOS/EchoesDontLie.app";
 
         [MenuItem("Tools/Echoes/Build/WebGL")]
-        public static void BuildWebGL() => Run(BuildTarget.WebGL, BuildTargetGroup.WebGL, WebGLPath);
+        public static void BuildWebGL() => Run(BuildTarget.WebGL, BuildTargetGroup.WebGL, IsDemo ? WebGLDemoPath : WebGLPath);
 
         [MenuItem("Tools/Echoes/Build/macOS")]
         public static void BuildMacOS() => Run(BuildTarget.StandaloneOSX, BuildTargetGroup.Standalone, MacOSPath);
@@ -88,7 +89,7 @@ namespace Echoes.EditorTools
 
             var summary = buildReport.summary;
             bool ok = summary.result == BuildResult.Succeeded;
-            string msg = $"[Echoes] Build {target} ({(development ? "development" : "release")}): {summary.result}, " +
+            string msg = $"[Echoes] Build {target} ({(development ? "development" : IsDemo ? "demo" : "release")}): {summary.result}, " +
                          $"{summary.totalErrors} errors, {summary.totalWarnings} warnings, {summary.totalSize / (1024 * 1024)} MB, " +
                          $"{summary.totalTime.TotalSeconds:0} s -> {output}";
             if (ok) Debug.Log(msg);

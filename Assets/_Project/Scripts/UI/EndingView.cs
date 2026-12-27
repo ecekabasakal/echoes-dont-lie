@@ -4,7 +4,7 @@ using UnityEngine.UI;
 
 namespace Echoes.UI
 {
-    // The final room's countdown and the ending screens (spec 5.1), white on the cycling background (Style E).
+    // The final room's countdown and the ending screens (spec 5.1), white on the final room's fixed background (Style E).
     //   Countdown: heading font 56 px, centered under the narrator's final-instruction line (concept-final.html,
     //              the "15" under "THIS TIME, DO NOTHING. JUST WAIT.").
     //   Ending text: "You stayed. Someone else will use you." / "You chose." centered on a 45% black band
@@ -63,7 +63,7 @@ namespace Echoes.UI
             UIFactory.Stretch(endingText.rectTransform);
             endingBand.gameObject.SetActive(false);
 
-            // Clear: the cycling camera background shows through (the room and player are gone by then).
+            // Clear: the final room's fixed camera background shows through (the room and player are gone by then).
             Credits = OverlayScreen.Create(parent, "Credits", CreditsTitle, Color.clear, 30);
             Credits.SetNote(CreditsLine + "\n" + FontsCreditLine); // VT323 25: two 25 px rows, centered on the note box
             Summary = OverlayScreen.Create(parent, "Summary", "", Color.clear, 30);

@@ -132,6 +132,28 @@ Format: date, decision, who decided, short reason. Newest at the bottom.
 | — | Pages | Approved: publish the release build once it is clean in Chrome and Safari; link at the top of `docs/OVERNIGHT.md` and in the README. | Ece |
 | — | Demo | `docs/DEMO.md`: how to open the game, a 3–5 minute path (striped-floor lie, fake exit, fake crash, final choice), room jumps (local dev build if the published one can't), done / next list. | Ece |
 
+## 2026-12-26 — Instructor feedback (approved by Ece)
+
+| # | Topic | Decision | By |
+|---|---|---|---|
+| — | Background colour | **One fixed background colour per room**, warmer as the game gets harder (replaces the 18 s cycle during play). Anchors indigo `#1E1650` → teal `#0E3D45` → plum `#3A1347` → crimson `#4A1020`, placed evenly over the room order (room *i* of *N*: t = i/(N−1); anchors at t = 0, 1/3, 2/3, 1), linear interpolation per segment in sRGB (gamma) space. Computed from the room's position in `Data/RoomOrder.txt` (`Style.RoomPalette.ColorFor`), so it follows the order file. A **0.5 s linear fade** (unscaled time) from the previous colour when a new room loads; restarting the room, loop resets and clearing echoes change nothing. The **title screen keeps its 18 s cycle**; the end-of-demo, credits and summary screens keep the last room's colour (crimson). A `PaletteLock` other than Shifting (inspector/debug only) still overrides. | Ece (instructor feedback) |
+
+Room → colour (hex = the camera colour ×255, rounded like Unity's `Color` → `Color32`):
+
+| Index | Room | Title | t | Colour |
+|---|---|---|---|---|
+| 0 | 1-1 | Wake | 0/8 = 0.000 | `#1E1650` (= indigo) |
+| 1 | 1-2 | One Plate | 1/8 = 0.125 | `#18254C` |
+| 2 | 1-3 | Stand On Me | 2/8 = 0.250 | `#123348` |
+| 3 | 1-4 | Two Plates? | 3/8 = 0.375 | `#143845` |
+| 4 | 2-1 | Striped Floor | 4/8 = 0.500 | `#242846` |
+| 5 | 2-3 | Exit, Trust Me | 5/8 = 0.625 | `#341847` |
+| 6 | 3-1 | The Crash | 6/8 = 0.750 | `#3E123D` |
+| 7 | 3-2 | Forged | 7/8 = 0.875 | `#44112F` |
+| 8 | 3-4 | Do Nothing | 8/8 = 1.000 | `#4A1020` (= crimson) |
+
+Teal (t = 1/3) falls between 1-3 and 1-4, plum (t = 2/3) between 2-3 and 3-1; 2-3's red channel is exactly 52.5, which Unity rounds to even (0x34).
+
 ## 2026-12-27 — Two solutions per room (Ece approved Q31; tutorials 1-1/1-2 single)
 
 | # | Topic | Decision | By |
