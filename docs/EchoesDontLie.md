@@ -260,7 +260,7 @@ We already have approved concept art (4 screens: title, gameplay room 2-1, fake 
 
 ### 7.1 Palette
 - Everything is **pure white (#FFFFFF) on a colored background**. No other colors in the game world.
-- Background (approved change 2026-12-26, instructor feedback): **each room has one fixed background color**, warmer as the game gets harder: **#1E1650 (indigo) → #0E3D45 (teal) → #3A1347 (plum) → #4A1020 (crimson)**, spread evenly over the room order and interpolated in between (first room indigo, last room crimson; table in `docs/DECISIONS.md`). A short fade (0.5 s) when a new room loads; nothing changes color while a room is played. The **title screen** keeps the slow cycle **indigo → teal → plum → back**, 18 s per cycle, smooth ease-in-out. (The settings-menu option to lock one color was cut; it remains an inspector/debug option.)
+- Background (approved change 2026-12-26, instructor feedback; brighter palette 2026-12-27): **each room has one fixed background color**, warmer as the game gets harder: **clearly blue #255CCC in the first room → violet #9B24C9 → magenta #AB1FA7 → clearly red #C02222 in the last room**, nine saturated colors spread evenly over the room order (white on each ≥ 6:1 contrast; rule and table in `docs/DECISIONS.md`, 2026-12-27). A short fade (0.5 s) when a new room loads; nothing changes color while a room is played. The **title screen** keeps the slow cycle **indigo → teal → plum → back**, 18 s per cycle, smooth ease-in-out. (The settings-menu option to lock one color was cut; it remains an inspector/debug option.)
 - Dark text boxes sit on 35–50% black overlays so text stays readable on any background color.
 
 ### 7.2 Fonts
@@ -437,7 +437,7 @@ model: inherit
 You are the visual and UI engineer for "Echoes Don't Lie". The style rules are in docs/EchoesDontLie.md Section 7, and the approved concept art is in docs/concept/.
 
 Rules:
-- Pure white on the cycling background colors only (#1E1650, #0E3D45, #3A1347, #4A1020). Fonts: Silkscreen and VT323 (OFL). No third-party art, ever.
+- Pure white on the background colors only: the title cycle (#1E1650, #0E3D45, #3A1347) and the room colors (#255CCC → #C02222, `docs/DECISIONS.md` 2026-12-27). Fonts: Silkscreen and VT323 (OFL). No third-party art, ever.
 - Match the concept art closely. If something in the concept can't work in-game, or you want to change the look, stop and return a proposal to the lead.
 - Gameplay readability first: echoes of different ages must be clearly distinguishable; lying hazards must look identical to real ones.
 - Work in Assets/_Project/Art/, Assets/_Project/Scripts/UI/ and the Prefabs for UI. Do not use git or run Unity.
