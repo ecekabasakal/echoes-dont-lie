@@ -6,7 +6,8 @@ using UnityEngine.UI;
 namespace Echoes.UI
 {
     // One entry of a MenuView. Selected = inverted (white box, text in the live background color, as the
-    // concept's color: {{bg}}); it follows the cycling background, updating only when the visible color changes.
+    // concept's color: {{bg}}); it follows the camera background (cycling on the title, fixed per room in
+    // game), updating only when the visible color changes.
     public sealed class MenuEntry : MonoBehaviour, ISelectHandler, IDeselectHandler
     {
         Image background;

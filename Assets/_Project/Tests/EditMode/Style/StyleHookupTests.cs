@@ -248,5 +248,22 @@ namespace Echoes.Tests.Style
             Assert.AreSame(a, b);
             Assert.IsNull(BackgroundCycler.Ensure(null));
         }
+
+        [Test]
+        public void BackgroundCycler_ShowRoom_HoldsTheRoomColor_AndLockStillWins()
+        {
+            var cam = root.AddComponent<Camera>();
+            var cycler = BackgroundCycler.Ensure(cam);
+            Color room = RoomPalette.ColorFor(4, 9);
+            cycler.ShowRoom(room); // edit mode: the fade counts as finished
+            Assert.AreEqual((Color32)room, (Color32)cam.backgroundColor);
+            Assert.AreEqual((Color32)room, (Color32)BackgroundCycler.Current, "menus read Current");
+            cycler.ShowRoom(room); // restart / same room: nothing changes
+            Assert.AreEqual((Color32)room, (Color32)cam.backgroundColor);
+            cycler.Lock = PaletteLock.Teal;
+            Assert.AreEqual(BackgroundCycler.Teal, (Color32)cam.backgroundColor);
+            cycler.Lock = PaletteLock.Shifting;
+            Assert.AreEqual((Color32)room, (Color32)cam.backgroundColor, "unlocking returns to the room color");
+        }
     }
 }
