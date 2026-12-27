@@ -98,12 +98,14 @@ namespace Echoes.EditorTools
         }
 
         // GitHub Pages serves no Content-Encoding headers for .gz files, so Gzip needs the decompression
-        // fallback (the loader decompresses in JavaScript). Default template, 1280x720 canvas.
+        // fallback (the loader decompresses in JavaScript). Template Assets/WebGLTemplates/Echoes: the canvas fills
+        // the window at 16:9 (letterboxed, no scrollbars) and game keys don't scroll the page. 1280x720 default size.
         static void ConfigureWebGL(bool development)
         {
             PlayerSettings.WebGL.compressionFormat = WebGLCompressionFormat.Gzip;
             PlayerSettings.WebGL.decompressionFallback = true;
-            PlayerSettings.WebGL.template = "APPLICATION:Default";
+            PlayerSettings.WebGL.template = "PROJECT:Echoes";
+            ProjectSetup.SetupWebGLGraphics(); // WebGL2 only
             PlayerSettings.WebGL.exceptionSupport = development
                 ? WebGLExceptionSupport.FullWithStacktrace
                 : WebGLExceptionSupport.ExplicitlyThrownExceptionsOnly;

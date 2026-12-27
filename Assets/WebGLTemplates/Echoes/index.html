@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en-us">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, height=device-height, initial-scale=1.0, user-scalable=no">
+    <title>{{{ PRODUCT_NAME }}}</title>
+    <!-- 16x16 1-bit figure, generated (white on indigo #1E1650); a data URI, so no /favicon.ico request -->
+    <link rel="icon" type="image/png" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAIAAACQkWg2AAAANklEQVR42mOQEwsgCTFgCv1HAkNVA2me/o8B8Gn4jwPg04DpB6pqID9Y0RgDqwHZ6YTjgRgEAKFcDogtiO3PAAAAAElFTkSuQmCC">
+    <style>
+      /* The game fills the window at 16:9 above a thin bar for the fullscreen button, letterboxed in black;
+         the page itself never scrolls. Fullscreen: the canvas fills the screen and the game letterboxes itself. */
+      html, body { margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden; background: #000; }
+      body { display: flex; flex-direction: column; align-items: center; justify-content: center; }
+      #unity-canvas { display: block; background: #000; outline: none; }
+      #unity-canvas:fullscreen { width: 100% !important; height: 100% !important; }
+      #unity-canvas:-webkit-full-screen { width: 100% !important; height: 100% !important; }
+      #bar { height: 28px; display: flex; justify-content: flex-end; align-items: center; }
+      #fullscreen { visibility: hidden; height: 20px; padding: 0 8px; border: 2px solid #fff; background: #000;
+                    color: #fff; font: 12px monospace; letter-spacing: 2px; cursor: pointer; }
+      #fullscreen:hover, #fullscreen:focus { background: #fff; color: #000; outline: none; }
+      #loading { position: fixed; left: 0; right: 0; top: 50%; transform: translateY(-50%); text-align: center;
+                 color: #fff; font: 20px monospace; letter-spacing: 2px; pointer-events: none; }
+    </style>
+  </head>
+  <body>
+    <canvas id="unity-canvas" width="{{{ WIDTH }}}" height="{{{ HEIGHT }}}" tabindex="-1"></canvas>
+    <div id="bar"><button id="fullscreen" type="button">FULLSCREEN</button></div>
+    <div id="loading">LOADING 0%</div>
+    <script src="Build/{{{ LOADER_FILENAME }}}"></script>
+    <script>
+      var canvas = document.querySelector("#unity-canvas");
+      var loading = document.querySelector("#loading");
+      var bar = document.querySelector("#bar");
+      var fullscreen = document.querySelector("#fullscreen");
+      var BAR = 28; // px under the game for the fullscreen button
+
+      // Largest 16:9 box that fits the window above the button bar; the bar is as wide as the game.
+      function fit() {
+        var w = window.innerWidth, h = window.innerHeight - BAR;
+        if (w * 9 > h * 16) w = Math.floor(h * 16 / 9); else h = Math.floor(w * 9 / 16);
+        canvas.style.width = w + "px";
+        canvas.style.height = h + "px";
+        bar.style.width = w + "px";
+      }
+      window.addEventListener("resize", fit);
+      fit();
+
+      // Game keys must not scroll the page (arrows, Space, PgUp/PgDn, Home/End). Unity still receives them.
+      var gameKeys = ["ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight", " ", "Spacebar", "PageUp", "PageDown", "Home", "End"];
+      window.addEventListener("keydown", function (e) {
+        if (gameKeys.indexOf(e.key) >= 0) e.preventDefault();
+      }, { passive: false });
+      canvas.addEventListener("pointerdown", function () { canvas.focus(); });
+
+      createUnityInstance(canvas, {
+        arguments: [],
+#if PROGRESSIVE_ASSET_LOADING
+        primaryDataUrls: {{{ JSON.stringify(PRIMARY_DATA_FILES) }}},
+        secondaryDataUrls: {{{ JSON.stringify(SECONDARY_DATA_FILES) }}},
+#else
+        dataUrl: "Build/{{{ DATA_FILENAME }}}",
+#endif
+        frameworkUrl: "Build/{{{ FRAMEWORK_FILENAME }}}",
+#if USE_WASM
+        codeUrl: "Build/{{{ CODE_FILENAME }}}",
+#endif
+#if SYMBOLS_FILENAME
+        symbolsUrl: "Build/{{{ SYMBOLS_FILENAME }}}",
+#endif
+        streamingAssetsUrl: "StreamingAssets",
+        companyName: {{{ JSON.stringify(COMPANY_NAME) }}},
+        productName: {{{ JSON.stringify(PRODUCT_NAME) }}},
+        productVersion: {{{ JSON.stringify(PRODUCT_VERSION) }}},
+      }, function (progress) {
+        loading.textContent = "LOADING " + Math.round(progress * 100) + "%";
+      }).then(function (unityInstance) {
+        loading.remove();
+        fullscreen.style.visibility = "visible";
+        // Directly on the canvas (webkit prefix for older Safari); a refused request is ignored quietly
+        // (Unity's own fullscreen call would show an alert). The canvas fills the screen; the game letterboxes 16:9.
+        fullscreen.addEventListener("click", function () {
+          fullscreen.blur();
+          var request = canvas.requestFullscreen || canvas.webkitRequestFullscreen;
+          if (!request) return;
+          try {
+            var result = request.call(canvas);
+            if (result && result.catch) result.catch(function () {});
+          } catch (e) {}
+          canvas.focus();
+        });
+        canvas.focus();
+      }).catch(function (message) {
+        loading.textContent = String(message);
+      });
+    </script>
+  </body>
+</html>

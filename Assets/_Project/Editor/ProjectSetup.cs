@@ -49,9 +49,19 @@ namespace Echoes.EditorTools
 
             SetupLayers();
             SetupCollisionMatrix();
+            SetupWebGLGraphics();
 
             AssetDatabase.SaveAssets();
             Debug.Log("[Echoes] Project setup complete.");
+        }
+
+        // WebGL2 only: no WebGPU backend (its emscripten library adds build warnings; release builds must have none).
+        public static readonly GraphicsDeviceType[] WebGLGraphicsAPIs = { GraphicsDeviceType.OpenGLES3 };
+
+        public static void SetupWebGLGraphics()
+        {
+            PlayerSettings.SetUseDefaultGraphicsAPIs(BuildTarget.WebGL, false);
+            PlayerSettings.SetGraphicsAPIs(BuildTarget.WebGL, WebGLGraphicsAPIs);
         }
 
         // Names layers 8-13 (see Echoes.Core.Layers). Idempotent; warns before renaming a layer that is in use.
