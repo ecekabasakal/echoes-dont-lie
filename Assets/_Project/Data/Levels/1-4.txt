@@ -14,7 +14,7 @@
 //   Loop 3: wait a little left of the door until echo 2 stands on echo 1 (about 3 s). Take a running jump right
 //           at the stack: the door stops you right above it and you land on echo 2's head (feet 3). Full-jump
 //           right over the wall (3 + 2.5 = 5.5 > 5). Drop to the floor and enter the exit (x 27).
-//           (Not straight up from inside the stack: that falls through both heads, see docs/LEVELS.md 1-3.)
+//           (A straight jump from inside the stack also works.)
 //   B needs no plate, but the way to the door runs over plate a: the door blinks open each time (the tell), and
 //   echo 1 crossing a while the door opens catches the lie like in A.
 // Believer path (still solvable, wastes 1 echo):

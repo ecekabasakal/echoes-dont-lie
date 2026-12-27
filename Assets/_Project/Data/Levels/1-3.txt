@@ -20,7 +20,7 @@
 //   Loop 3: wait a little to the right until echo 2 stands on echo 1 (about 1.5 s). Take a running jump left
 //           at the stack: the tower stops you right above it and you land on echo 2's head (feet 3). Full-jump
 //           left onto the tower (3 + 2.5 = 5.5 > 5) and enter X.
-//           (Jumping straight up from the floor inside the stack falls through both heads: see docs/LEVELS.md.)
+//           (A straight jump from inside the stack also works.)
 // Minimum echoes: 1 (A). B needs 2: one echo gives 2 + 2.5 = 4.5 < 5. Solo is impossible: the wall face is 3
 //   tiles and the tower 4, a full jump reaches 2.5.
 //   (Mid-air echo, spec 4.3: an echo frozen in a jump is a higher step; it only makes B possible with 1 echo,

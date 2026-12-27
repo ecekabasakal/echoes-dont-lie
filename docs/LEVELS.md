@@ -64,9 +64,7 @@ Teaches: stand on your echo's head. Both solutions use exactly that skill (2-1, 
 **B (the tower, a stack of 2 echoes):**
 1. Loop 1: run left against the tower (x 4, under 1 s). Press R (after 0.5 s).
 2. Loop 2: run to the tower; echo 1 freezes there. Jump onto its head (feet 2), press R. Echo 2 is recorded standing on echo 1.
-3. Loop 3: wait a little to the right until echo 2 stands on echo 1 (about 1.5 s). Take a running jump left at the stack: the tower stops you right above it and you land on echo 2's head (feet 3). Full-jump left onto the tower (3 + 2.5 = 5.5 > 5) into the exit.
-
-**Physics note (for the gameplay code, not a level rule):** with two echoes stacked, a jump straight up from the floor *inside* the stack (apex about 3.35) lands on neither head: the player falls through both to the floor (seen in the PlayMode run, 1-3 and 1-4). A running jump onto the stack from the side works, and so does climbing a single echo from inside it (all A solutions). Players will try the straight-up jump; a fix belongs in the echo head / player code. Until then the room texts teach the side jump.
+3. Loop 3: get onto echo 2's head (feet 3) once it stands on echo 1 (about 1.5 s). Either jump works: run left with the echoes into the stack and jump straight up from the floor inside it, or wait a little to the right and take a running jump left at the stack (the tower stops you right above it). Full-jump left onto the tower (3 + 2.5 = 5.5 > 5) into the exit.
 
 - Minimum echoes: 1 (A); B needs 2 (one standing echo: 2 + 2.5 = 4.5 < 5). Solo is impossible: wall 3, tower 4 above the floor, jump 2.5.
 - Tell: none.
@@ -81,7 +79,7 @@ First lie. The narrator says the door needs two plates; door `A` is linked to pl
 **B (climb over the door, a stack of 2 echoes, no plate):**
 1. Loop 1: run right against door `A` (x 21, about 2 s). Press R.
 2. Loop 2: run to the door; echo 1 freezes there. Jump onto its head (feet 2), press R. Echo 2 stands on echo 1.
-3. Loop 3: wait a little left of the door until echo 2 stands on echo 1 (about 3 s). Take a running jump right at the stack: the door stops you right above it and you land on echo 2's head (feet 3). Full-jump right over the wall (3 + 2.5 = 5.5 > 5), drop, enter the exit. (Not straight up from inside the stack: see the physics note in 1-3.)
+3. Loop 3: get onto echo 2's head (feet 3) once it stands on echo 1 (about 3 s). Either jump works: run right with the echoes into the stack and jump straight up from the floor inside it, or wait a little left of the door and take a running jump right at the stack (the door stops you right above it). Full-jump right over the wall (3 + 2.5 = 5.5 > 5), drop, enter the exit.
 
 On the way to the door everyone runs over plate `a`: the door blinks open for a moment (the tell), and echo 1 crossing `a` in loop 2 catches the lie. B never relies on a plate.
 

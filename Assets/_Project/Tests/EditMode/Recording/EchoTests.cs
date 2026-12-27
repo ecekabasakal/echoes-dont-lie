@@ -36,7 +36,7 @@ namespace Echoes.Tests
         }
 
         [Test]
-        public void BuildSetsUpLayersKinematicBodyAndOneWayHead()
+        public void BuildSetsUpLayersKinematicBodyAndHead()
         {
             var echo = MakeEcho();
             Assert.AreEqual(Layers.Echo, echo.gameObject.layer);
@@ -44,11 +44,14 @@ namespace Echoes.Tests
             Assert.AreEqual(RigidbodyType2D.Kinematic, body.bodyType);
             Assert.IsNotNull(echo.GetComponent<BoxCollider2D>());
 
-            var effector = echo.GetComponentInChildren<PlatformEffector2D>();
-            Assert.IsNotNull(effector);
-            Assert.IsTrue(effector.useOneWay);
-            Assert.AreEqual(Layers.EchoHead, effector.gameObject.layer);
-            Assert.IsTrue(effector.GetComponent<BoxCollider2D>().usedByEffector);
+            var head = echo.HeadCollider;
+            Assert.IsNotNull(head);
+            Assert.AreEqual("Head", head.name);
+            Assert.AreEqual(Layers.EchoHead, head.gameObject.layer);
+            Assert.IsFalse(head.isTrigger);
+            // One-way is decided by PlayerController every step (no hidden per-contact state in an effector).
+            Assert.IsNull(echo.GetComponentInChildren<PlatformEffector2D>());
+            Assert.IsFalse(head.usedByEffector);
         }
 
         [Test]
@@ -99,20 +102,13 @@ namespace Echoes.Tests
             Assert.AreEqual(6, echo.FrameIndex);
         }
 
-        [Test]
-        public void HeadArcIsBelow180SoSidewaysContactsPassThrough()
-        {
-            var effector = MakeEcho().GetComponentInChildren<PlatformEffector2D>();
-            Assert.That(effector.surfaceArc, Is.InRange(160f, 170f));
-        }
-
         static void AssertSize(Echo echo, Vector2 size, Vector2 offset, float headHeight)
         {
             var body = echo.GetComponent<BoxCollider2D>();
             Assert.AreEqual(size, body.size);
             Assert.AreEqual(offset, body.offset);
             Assert.AreEqual(size, echo.BodySize);
-            var head = echo.GetComponentInChildren<PlatformEffector2D>().GetComponent<BoxCollider2D>();
+            var head = echo.HeadCollider;
             Assert.AreEqual(new Vector2(size.x, headHeight), head.size);
             Assert.AreEqual(offset + new Vector2(0f, (size.y - headHeight) * 0.5f), (Vector2)head.transform.localPosition);
             Assert.AreEqual(FigureSprites.ScaleFor(size), echo.transform.Find("Visual").localScale);
@@ -150,7 +146,7 @@ namespace Echoes.Tests
             var echo = MakeEcho();
             echo.Build(new Vector2(0.5f, 0.5f), Vector2.zero, 0.1f);
             Assert.AreEqual(1, echo.GetComponents<BoxCollider2D>().Length);
-            Assert.AreEqual(1, echo.GetComponentsInChildren<PlatformEffector2D>().Length);
+            Assert.AreEqual(2, echo.GetComponentsInChildren<BoxCollider2D>().Length, "body and head");
             AssertSize(echo, new Vector2(0.5f, 0.5f), Vector2.zero, 0.1f);
         }
 
