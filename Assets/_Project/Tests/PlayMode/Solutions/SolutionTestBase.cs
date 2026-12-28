@@ -301,6 +301,33 @@ namespace Echoes.Tests
         protected float LiftTop(MovingPlatform lift) =>
             lift.GetComponent<Rigidbody2D>().position.y + lift.Size.y * 0.5f;
 
+        // The room's moving platform that moves vertically (a lift) or horizontally (a shuttle).
+        protected MovingPlatform PlatformMoving(bool vertical)
+        {
+            foreach (var p in game.CurrentRoom.Platforms)
+                if (vertical ? p.Path.Offset.y != 0f : p.Path.Offset.x != 0f) return p;
+            Assert.Fail($"no {(vertical ? "vertical" : "horizontal")} moving platform");
+            return null;
+        }
+
+        // Room 2-3's climb from the spawn: step 1 (x 13-15, top 3), onto the shuttle when it touches step 1 (x 16-17
+        // at 2 s), hop onto step 2 (x 19-23, top 5) when it touches step 2 (x 17-18 at 4 s), the upper ledge (top 7).
+        // Ends just after landing on the ledge (about x 25), still holding right.
+        protected IEnumerator ClimbRoom2_3(string who)
+        {
+            var shuttle = PlatformMoving(vertical: false).GetComponent<Rigidbody2D>();
+            yield return JumpAt(1, 12f, 1f, 3f, who + ": step 1 (x 13-15, top 3)");
+            Hold(0);
+            yield return Until(() => shuttle.position.x <= 17.05f, who + ": the shuttle touching step 1 (x 16-17)", 4f);
+            Hold(1);
+            yield return Until(() => X >= 16.9f, who + ": walk onto the shuttle", 2f);
+            Hold(0);
+            yield return Until(() => shuttle.position.x >= 17.95f, who + ": the shuttle touching step 2 (x 17-18)", 3f);
+            Assert.AreEqual(3f, Feet, 0.1f, $"{who}: rode the shuttle ({Where()})");
+            yield return Jump(1, who + ": hop onto step 2 (x 19-23, top 5)", 5f);
+            yield return JumpAt(1, 22.4f, 5f, 7f, who + ": hop onto the upper ledge (x 24-30, top 7)");
+        }
+
         protected PressurePlate PlateNear(float x)
         {
             foreach (var p in game.CurrentRoom.Plates)

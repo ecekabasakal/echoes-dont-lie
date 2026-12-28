@@ -17,7 +17,7 @@ Coordinates: `x` = column from the left, `y` = row from the bottom (as in the fo
 | 1-3 | Echo at the wall foot as a step onto the ledge | Stack two echoes against the left tower, jump onto it, second exit | 1 / 2 (3) |
 | 1-4 | Echo on plate `a` (skeptic) | Stack two echoes at door `A`, climb over the cut wall | 1 / 2 (2) |
 | 2-1 | Echo walks onto the stripes as a step to the pillar (tests the lie) | Echo step on the left floor, ride the platform over the stripes, hop to the pillar past the spikes | 1 / 1 (3) |
-| 2-3 | Echo step, ride the lift over wall x 4 | Echo holds plate `a` next to the fake EXIT, walk left through door `D` | 1 / 1 (3) |
+| 2-3 | Echo step, ride the lift over wall x 4 | Echo climbs (shuttle over the spike pit) and holds plate `a` next to the fake EXIT, walk left through door `D` (also route C: the believer's echo opens `D`) | 1 / 1 (3) |
 | 3-1 | Echo on the error's title bar, jump to the upper-left exit | Echo on the right ledge, jump to the high shelf's exit | 1 / 1 (3) |
 | 3-2 | Forged echo 1 + an honest holder that leaves `a` (catches the forgery) | Frozen holder on `a` + step echo on the block, jump up through the open trapdoor | 2 / 2 (3) |
 | 3-4 | Obey: wait 15 s | Disobey: move, walk out through the crack | 0 / 0 (0) |
@@ -99,7 +99,7 @@ Believer (2 echoes, the wasted one shows as 2/2 on the HUD):
 | 2-1 | Striped Floor | 32 × 9 | 15 s | 3 | 1 | "The striped floor kills on contact." (false) |
 | 2-3 | Exit, Trust Me | 32 × 12 | 15 s | 3 | 1 | the prominent EXIT is fake (interface lie) |
 
-Hazards: 2-1 striped floor `s` `lethal=false`, ceiling spikes `^` `lethal=true`. 2-3 has no hazards.
+Hazards: 2-1 striped floor `s` `lethal=false`, ceiling spikes `^` `lethal=true`. 2-3 spike pit under the shuttle `^` `lethal=true` (real, never mentioned).
 
 ### 2-1 Striped Floor
 The narrator says the striped floor kills on contact; it doesn't. The ceiling spikes, which the narrator never mentions, are real. Layout after the concept (`docs/concept/concept-gameplay-2-1.html`): spike strip under the ceiling (x 7-16), upper-left ledge (x 1-4, top y 6), moving platform `=` (3 wide, top y 4) that starts at x 15-17 (one tile left of the pillar), moves left 8 tiles to x 7-9 (reached at 4 s) and back to x 15-17 at 8 s (period 8 s, linear), striped floor in the bottom row (x 11-18) between the left floor and a 3-tile pillar/right ledge (x 19-25, top y 4), real exit bottom right (x 28-29).
@@ -124,21 +124,29 @@ The narrator says the striped floor kills on contact; it doesn't. The ceiling sp
 - Zone `Y` (x 7-16, y 5), the row a platform rider's head touches under the ceiling spikes: fires the first time the player rides the platform there (B) or jumps from the step echo onto it; never reachable without the platform or an echo (a floor jump's head reaches 4.5). For a narrator line that misdirects to the stripes. Both zones are checked with real physics in `Tests/PlayMode/Rooms/Room2_1ZoneTests.cs`.
 
 ### 2-3 Exit, Trust Me
-A prominent EXIT `E` on the upper ledge (x 27-28, y 7-9) is a `fake-exit`: whoever enters it vanishes; for the player the loop ends without completing the room. The real exit `X` is in a walled pocket at the far left (x 1-2), behind a vertical lift `=` (x 5-7): top 8 at the start, top 4 at t = 4 s and 12 s (period 8 s). Wall x 4 (top 8) closes the pocket; its bottom 3 tiles are door `D`. Plate `a` lies on the upper ledge (x 24), 3 tiles before the fake EXIT; `D = a`. From the spawn (x 12) a staircase of 2-tile steps (tops 3, 5, 7) leads to the ledge: the obvious first target.
+A prominent EXIT `E` on the upper ledge (x 27-28, y 7-9) is a `fake-exit`: whoever enters it vanishes; for the player the loop ends without completing the room. The real exit `X` is in a walled pocket at the far left (x 1-2), behind a vertical lift `=` (x 5-6, 2 wide so the step echo has room): top 8 at the start, top 4 at t = 4 s and 12 s (period 8 s). Wall x 4 (top 8) closes the pocket; its bottom 3 tiles are door `D`. Plate `a` lies on the ledge's first tile (x 24), 3 tiles before the fake EXIT; `D = a`.
+
+The climb to the fake EXIT (rebuilt 2026-12-28, "rooms feel flat"; revised after review): step 1 (x 13-15, top 3), a 3-wide pit of real spikes `^` (x 16-18, `lethal=true`, never mentioned) with the shuttle `~` in it (2 wide, top 3, `move=-1,0 period=4`: x 17-18 touching step 2 at 0, 4, 8, 12 s; x 16-17 touching step 1 at 2, 6, 10, 14 s; 0.5 tile/s), step 2 (x 19-23, top 5), the ledge (x 24-30, top 7). The shuttle always covers x 17, so the gap to either step is never more than 1 tile: a small hop always works, and a walk works whenever the gap is under 0.8 (the body is 0.8 wide). Every jump of the climb is 2 up. Decor: a rail by the lift (x 8, y 4-9, marks where to stand the step echo), a vent high on the back wall (x 10-11, y 9), two cables hanging over step 1 (x 14, y 7-10) and step 2 (x 21, y 7-10), never over a gap. Decor is neutral about the lie: none of it is next to either exit. Zone `Z` (x 26, y 7-8) between `a` and the EXIT, for a narrator line when the player walks on toward the EXIT; it starts 1 tile right of `a`, so standing anywhere on `a` never fires it. No zone under the lift: at an on-echo head height (y 3) a rider landing on the lift at its low point touches it too, one row lower anyone on the floor does; the rail marks the stop instead.
 
 **A (the lift, 1 echo):**
-1. Loop 1: run left 4 tiles to x 8 (just right of the lift, about 0.7 s). Wait until at least 0.5 s (minimum loop), press R. Echo 1 ends at x 8.
+1. Loop 1: run left to the rail by the lift (x 8, about 0.7 s). Wait until at least 0.5 s (minimum loop), press R. Echo 1 ends there. Working range: echo centre x 7.6-9.8; standing under the rail (x 8-9) is in the middle. Left of about 7.5 the player on its head touches the lift's underside at the low point; right of 9.8 the standing full jump (2.54 tiles to top 4) falls short. Press Left with the jump: Left pressed 0.3 s later reaches only about 0.7 tiles. Tested at 7.6, 8.1, 8.5, 9.5, 9.8.
 2. Loop 2: jump onto echo 1's head (feet at 2). At about 3.7-4.3 s the lift is at its low point (top 4): full-jump left onto it (4.5 > 4). Ride it up (top 8 at 8 s; from top ≥ 6 a full jump also works), walk left onto wall x 4, drop into the pocket, enter `X`. About 9-10 s.
 
 **B (the plate by the fake EXIT, 1 echo):**
-1. Loop 1: climb the staircase to the upper ledge (about 2.5 s), walk onto plate `a` (x 24, about 3 s). Press R.
-2. Loop 2: echo 1 climbs back onto `a` (about 3 s): `D` opens. Run left along the floor to `D` (it opens around the time you arrive), through it, enter `X`. About 3.5 s.
+1. Loop 1: hop onto step 1 (about 0.5 s), onto the shuttle (it touches step 1 at 2 s), hop onto step 2 (the shuttle touches it at 4 s), onto the ledge, onto plate `a` (about 5 s). Press R.
+2. Loop 2: echo 1 repeats the climb onto `a` (about 5 s): `D` opens. Run left along the floor to `D` (about 1.5 s), wait, go through, enter `X`. About 6 s.
 
-- Minimum echoes: 1. Solo is impossible: the lift's lowest top is 3 tiles above the floor; the wall is 7; the stairs are at least 8 tiles from the lift; `D` is open only while `a` is held, 20 tiles and a 6-tile climb away.
-- Tell: the player entering `E` vanishes and the room does not complete. In the next loop that echo climbs the stairs and dissolves in the doorway (X marker), still no completion. B leads the player right next to `E`: a natural moment to test it.
-- Believer path: loop 1 to the fake EXIT (about 3.5 s) uses 1 echo (it crosses plate `a` on the way: `D` blinks open, nothing else); then A or B (2 of 3).
+**Route C (the believer's echo opens the door, 1 echo):** possible before the rebuild too; kept by the lead pending Ece's decision (changing solutions needs her approval).
+1. Loop 1: climb and walk on over plate `a` into the fake EXIT (about 5.5 s): the loop ends, echo 1 is made.
+2. Loop 2: run left to `D` and keep pressing left. Echo 1 crosses `a` on its way to the EXIT (about 5 s): `D` opens for about 0.3 s, you step into the doorway, and an open door stays open while a body is in it. Go through, enter `X` (about 5.5 s). The room completes before echo 1 reaches the EXIT, so the lie is not caught on this route.
+
+- Minimum echoes: 1. Solo is impossible: the lift's lowest top is 3 tiles above the floor; the wall is 7; step 1's left end (x 13, top 3) is 6 tiles from the lift's right edge (x 7), and a full jump left from it (even coyote-timed, at either low point) falls about 1.3 tiles short (guarded by `RoomNotTooEasyTests.Room_2_3_Solo_Step1ToLift_FallsShort`); `D` is open only while `a` is held (it shuts the moment the player steps off), 20 tiles, a 6-tile drop and the spike pit away.
+- Tell: the player entering `E` vanishes and the room does not complete. In the next loop that echo climbs and dissolves in the doorway (X marker), still no completion. B leads the player right next to `E`: a natural moment to test it.
+- Believer path: loop 1 to the fake EXIT uses 1 echo. That echo crosses plate `a`, so `D` opens for a moment in every later loop: a player waiting at `D` gets through (route C); otherwise A or B (2 of 3).
+- The way down is safe (jump 2.5, run 6 tiles/s): running off the ledge lands on step 2 about 1.5 tiles out; a full jump left from anywhere on the ledge comes down to top 5 4.1-4.5 tiles further left, at x ≥ 19.1, on step 2 (5 wide for this). Running off step 2 lands on the shuttle (it always covers x 17); a full jump left from the left end of step 2 lands on step 1 (x 14.1-15.4), from further right it can land in the gap beside the shuttle (fair: the spikes are in view). Only a jump that lands at top 3 exactly in a gap next to the shuttle (at most 0.2 tiles wide) falls in.
 - Timing (A): the second low point (12 s) reaches the top at 16 s, after the loop ends; a missed 4 s window costs a loop.
-- Don't stand the step echo under the lift (x 5-7): at the low point the lift's bottom is at 3, exactly the head height of a player standing on the echo.
+- Don't stand the step echo under the lift (x 5-6, echo centre < 7.6): at the low point the lift's bottom is at 3, exactly the head height of a player standing on the echo. The lift is 2 wide (2026-12-28, QA) so that a stop right under its old right edge (x 8.1) now works.
+- Tests: `RoomSolutionTests.Room_2_3_*` (A, believer), `RoomSecondSolutionTests.Room_2_3_B_*` and `Room_2_3_C_*` (route C), `RoomNotTooEasyTests.Room_2_3_Solo_*` (plate a, step 1 to the lift); the climb is `SolutionTestBase.ClimbRoom2_3`.
 
 ## Chapter 3 — "Memory"
 

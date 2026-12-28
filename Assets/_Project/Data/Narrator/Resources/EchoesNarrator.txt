@@ -107,6 +107,10 @@ on fake-exit-echo: Your echo left. It went somewhere better, I am sure.
 on first-death: Careful. The exit will still be there.
 on loop-limit: No echoes left. The sign is still very clear.
 on room-completed: That was a door too. I never said it was the only one.
+// draft (Q34): zone Z lies between plate a and the fake EXIT.
+on zone-Z: Right in front of you. Do not keep it waiting.
+// draft (Q34)
+on player-on-echo: Up on your own head again. You are good at this.
 
 // ---------- Chapter 3 "Memory" ----------
 

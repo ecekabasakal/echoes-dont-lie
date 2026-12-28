@@ -163,22 +163,55 @@ namespace Echoes.Tests
             var plate = PlateNear(24.5f);
             var door = VerticalDoor();
 
-            // Loop 1: climb the staircase onto the upper ledge, onto plate a (x 24), press R.
-            yield return JumpAt(1, 14.4f, 1f, 3f, "stairs: step 1 (x 16, top 3)");
-            yield return JumpAt(1, 17.4f, 3f, 5f, "stairs: step 2 (x 19, top 5)");
-            yield return JumpAt(1, 20.4f, 5f, 7f, "stairs: the upper ledge (x 22, top 7)");
+            // Loop 1: the climb (step 1, the shuttle over the spike pit, step 2, the ledge), onto plate a (x 24), R.
+            yield return ClimbRoom2_3("loop 1");
             yield return RunTo(24.5f, "plate a (x 24)");
             Assert.IsTrue(plate.IsActive, "standing on plate a");
             Assert.IsTrue(door.IsOpen, "door D opens while a is held");
             yield return EndLoopWithR("loop 1 on plate a");
 
-            // Loop 2: echo 1 climbs back onto a; run left through D into the pocket.
+            // Loop 2: echo 1 repeats the climb onto a (about 5 s); run left to D, wait, through it into the pocket.
             Assert.IsFalse(door.IsOpen, "D closed at loop start");
             Hold(-1);
-            yield return UntilCompleted("door D (echo 1 on a) and the real exit X (x 1-2)", 8f);
+            yield return UntilCompleted("door D (echo 1 on a) and the real exit X (x 1-2)", 10f);
 
             AssertCompleted(2, 1);
             Assert.AreEqual(0, game.Ledger.CaughtCount, "B never sends an echo into the fake EXIT");
+        }
+
+        // ---------- 2-3: route C, the believer's echo opens door D ----------
+        // Kept on purpose (lead, 2026-12-28; it was possible before the rebuild too), pending Ece: the believer's
+        // echo crosses plate a on its way into the fake EXIT, D opens for a moment, and a player pressing against D
+        // gets into the doorway, where an open door stays open. If this test starts failing, the room changed.
+
+        [UnityTest]
+        public IEnumerator Room_2_3_C_BelieverEchoCrossesPlateA_PlayerWaitingAtD_GetsThrough()
+        {
+            yield return StartRoom("2-3");
+            var plate = PlateNear(24.5f);
+            var door = VerticalDoor();
+
+            // Loop 1: the climb, over plate a, into the fake EXIT: the loop ends, echo 1 is made.
+            yield return ClimbRoom2_3("loop 1");
+            yield return RunTo(24.5f, "over plate a (x 24)");
+            Assert.IsTrue(plate.IsActive, "the believer crosses plate a");
+            Hold(1);
+            expectedLoop = 2;
+            yield return Until(() => LoopNumber == 2, "the fake EXIT to end the loop", 3f);
+            ReleaseAll();
+            Assert.IsFalse(completed, "the fake EXIT does not complete the room");
+            Assert.AreEqual(1, game.Loop.EchoesUsed);
+            Assert.IsTrue(game.Narrator.Room.HasFiredZone('Z'), "walking on from plate a into the fake EXIT fires zone Z");
+
+            // Loop 2: run left to D and keep pressing; echo 1 crosses a (D opens), get into the doorway, through.
+            Assert.IsFalse(door.IsOpen, "D closed at loop start");
+            Hold(-1);
+            yield return UntilCompleted("door D (opened by echo 1 crossing a) and the real exit X (x 1-2)", 10f);
+
+            AssertCompleted(2, 1);
+            // The room completes (about 5.5 s) before echo 1 reaches the fake EXIT, so the lie is not caught on this
+            // route (the player saw the tell in loop 1, but no echo tested it yet).
+            Assert.AreEqual(0, game.Ledger.CaughtCount, "route C completes before echo 1 enters the fake EXIT");
         }
 
         // ---------- 3-1: B, around the error to the high shelf ----------

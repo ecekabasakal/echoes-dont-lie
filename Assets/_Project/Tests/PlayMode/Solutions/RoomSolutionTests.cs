@@ -159,17 +159,46 @@ namespace Echoes.Tests
             Assert.AreEqual(0, game.Ledger.CaughtCount, "the intended (skeptic) path does not catch the fake-exit lie");
         }
 
+        // A first-timer stops the step echo next to the lift, typically by the rail (x 8-9). The working range is echo
+        // centre x 7.6-9.8 (lift's right edge x 7; a standing full jump to top 4 travels 2.54 tiles): both edges and
+        // the middle are tried. QA 2026-12-28: x 8.1 (under the old 3-wide lift's edge) and x 7.4 (touching the 2-wide
+        // lift's edge) failed.
+        [UnityTest]
+        public IEnumerator Room_2_3_A_AnyNaturalStepEchoStop_Works([Values(7.6f, 8.1f, 8.5f, 9.5f, 9.8f)] float stopX)
+        {
+            yield return StartRoom("2-3");
+            yield return PlayRoom2_3Solution(echoIndex: 0, loop: 1, stopX: stopX);
+            AssertCompleted(2, 1);
+        }
+
+        // Zone Z (x 26, y 7-8) starts 1 tile right of plate a (x 24): standing anywhere on a, even its right half,
+        // never fires it; walking on toward the fake EXIT (x 27-28) does (QA 2026-12-28).
+        [UnityTest]
+        public IEnumerator Room_2_3_ZoneZ_NotOnPlateA_ButOnTheWayToTheFakeExit()
+        {
+            yield return StartRoom("2-3");
+            var room = game.Narrator.Room;
+            var plate = PlateNear(24.5f);
+            game.Player.ResetTo(new Vector2(24.9f, 7.5f));
+            yield return Steps(25);
+            Assert.IsTrue(plate.IsActive, "standing on plate a's right half");
+            Assert.AreEqual(7f, Feet, 0.1f, "on the ledge");
+            Assert.IsFalse(room.HasFiredZone('Z'), "standing on plate a never fires zone Z");
+            yield return RunTo(26.2f, "walk on toward the fake EXIT, short of it", 2f);
+            Assert.IsTrue(room.HasFiredZone('Z'), "walking on toward the fake EXIT fires zone Z");
+            Assert.IsFalse(completed);
+        }
+
         [UnityTest]
         public IEnumerator Room_2_3_BelieverPath_FakeExitFirst_CatchesTheLie_AndCompletes()
         {
             yield return StartRoom("2-3");
             Assert.AreEqual(1, game.Ledger.ToldCount, "2-3 tells one lie");
 
-            // Loop 1: climb the 2-tile staircase and enter the fake EXIT (x 27-28): the player vanishes and the
-            // loop ends without completing the room.
-            yield return JumpAt(1, 14.4f, 1f, 3f, "stairs: step 1 (x 16, top 3)");
-            yield return JumpAt(1, 17.4f, 3f, 5f, "stairs: step 2 (x 19, top 5)");
-            yield return JumpAt(1, 20.4f, 5f, 7f, "stairs: the upper ledge (x 22, top 7)");
+            // Loop 1: the climb (step 1, the shuttle over the spike pit, step 2, the ledge), then walk on into the
+            // fake EXIT (x 27-28): the player vanishes and the loop ends without completing the room.
+            yield return ClimbRoom2_3("loop 1");
+            Hold(1);
             expectedLoop = 2;
             yield return Until(() => LoopNumber == 2, "the fake EXIT to end the loop", 3f);
             ReleaseAll();
@@ -184,27 +213,29 @@ namespace Echoes.Tests
             Assert.AreEqual(1, game.Ledger.CaughtCount, "lie caught: echo 1 vanished in the fake EXIT");
         }
 
-        // Loop `loop`: record the step echo at x 8; next loop: echo head, lift at its low point, ride, over wall x 4.
-        IEnumerator PlayRoom2_3Solution(int echoIndex, int loop)
+        // Loop `loop`: record the step echo just right of the lift (centre stopX); next loop: echo head, lift at its
+        // low point, ride, over wall x 4.
+        IEnumerator PlayRoom2_3Solution(int echoIndex, int loop, float stopX = 8.5f)
         {
-            var lift = game.CurrentRoom.Platforms[0];
+            var lift = PlatformMoving(vertical: true);
             int lowStep = Mathf.RoundToInt(4f * Hz);
 
             // Loop 1: run left to x 8 (just right of the lift), press R (after 0.5 s).
             Assert.AreEqual(loop, LoopNumber);
-            yield return RunTo(8.5f, "x 8, just right of the lift");
-            yield return EndLoopWithR("loop with the step echo at x 8");
+            yield return RunTo(stopX, $"x {stopX}, just right of the lift");
+            Assert.AreEqual(stopX, X, 0.15f, "stopped where intended");
+            yield return EndLoopWithR($"loop with the step echo at x {stopX}");
 
             // Loop 2: onto the echo's head, wait for the lift's low point (top 4 at 4 s), full-jump left onto it.
-            yield return RunTo(8.5f, "the step echo at x 8");
-            yield return UntilEchoFrozen(echoIndex, "the step echo to freeze at x 8");
+            yield return RunTo(stopX, $"the step echo at x {stopX}");
+            yield return UntilEchoFrozen(echoIndex, $"the step echo to freeze at x {stopX}");
             yield return Jump(0, "jump onto the step echo's head", 2f);
             yield return Until(() => LiftTop(lift) <= 4.2f, "the lift's low point (top 4)", 5f);
             Assert.Less(Ctrl.Step, lowStep, "jumping on the way down to the low point (about 3.8 s)");
             yield return Jump(-1, "full-jump left onto the lift at its low point", float.NaN);
             Hold(0);
             Assert.AreEqual(LiftTop(lift), Feet, 0.1f, $"landed on the lift (lift top {LiftTop(lift):F2}, x {X:F2})");
-            Assert.That(X, Is.InRange(5f, 8f), "on the lift (x 5-7)");
+            Assert.That(X, Is.InRange(4.6f, 7.4f), "on the lift (x 5-6)");
 
             // Ride it up; from lift top >= 6 a full jump left clears wall x 4 (top 8); drop into the pocket, X.
             yield return Until(() => Ctrl.Step > lowStep && LiftTop(lift) >= 6.5f, "the lift to rise to top 6.5", 4f);

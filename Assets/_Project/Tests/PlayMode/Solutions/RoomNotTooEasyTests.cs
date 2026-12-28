@@ -109,18 +109,75 @@ namespace Echoes.Tests
             var plate = PlateNear(24.5f);
             var door = VerticalDoor();
 
-            yield return JumpAt(1, 14.4f, 1f, 3f, "stairs: step 1");
-            yield return JumpAt(1, 17.4f, 3f, 5f, "stairs: step 2");
-            yield return JumpAt(1, 20.4f, 5f, 7f, "stairs: the upper ledge");
+            yield return ClimbRoom2_3("solo");
             yield return RunTo(24.5f, "plate a (x 24)");
             Assert.IsTrue(door.IsOpen, "D opens while the player holds a");
 
-            // Run back left to D: it shut the moment the player left a.
-            yield return RunUntil(-1, () => X <= 5.5f, "door D (x 4)", 6f);
+            // Step off a (toward the fake EXIT, not into it): D shuts at once. Nobody else can hold a, and D is
+            // 20 tiles, a 6-tile drop and the spike pit away, so a solo player never gets through it.
+            yield return RunTo(25.9f, "off plate a, short of the fake EXIT");
             Assert.IsFalse(plate.IsActive);
+            yield return Steps(2);
+            Assert.IsFalse(door.IsOpen, "D shuts the moment the player leaves a");
+
+            // Run back down to the floor and to D: off the ledge onto step 2, wait for the shuttle at step 2, drop
+            // onto it, ride it to step 1, run on. D is still closed.
+            yield return RunTo(21f, "run off the ledge onto step 2 (x 19-23, top 5)");
+            Assert.AreEqual(5f, Feet, 0.1f, "landed on step 2");
+            var shuttle = PlatformMoving(vertical: false).GetComponent<Rigidbody2D>();
+            yield return Until(() => shuttle.position.x >= 17.95f, "the shuttle touching step 2", 4f);
+            Hold(-1);
+            yield return Until(() => X <= 17.6f, "off step 2 toward the shuttle", 2f);
+            Hold(0);
+            yield return Until(() => P.IsGrounded, "landed", 2f);
+            Assert.AreEqual(3f, Feet, 0.1f, "landed on the shuttle");
+            yield return Until(() => shuttle.position.x <= 17.05f, "the shuttle touching step 1", 3f);
+            yield return RunUntil(-1, () => X <= 5.5f && Feet < 1.1f, "door D (x 4)", 6f);
             Assert.IsFalse(door.IsOpen, "D is closed when the player arrives");
             yield return Steps(25);
             Assert.Greater(X, 5f, "blocked by D");
+            Assert.IsFalse(completed);
+        }
+
+        // Step 1's left end (x 13, top 3) is the closest the climb gets to the lift (x 5-6, top 4 at its low point,
+        // 4 s and 12 s). A full jump left run off the end, inside coyote time, falls short of the lift: the player
+        // ends on the floor. Tried at both low points.
+        [UnityTest]
+        public IEnumerator Room_2_3_Solo_Step1ToLift_FallsShort()
+        {
+            yield return StartRoom("2-3");
+            var lift = PlatformMoving(vertical: true);
+
+            foreach (float low in new[] { 4f, 12f })
+            {
+                yield return JumpAt(1, 12f, 1f, 3f, $"onto step 1 (x 13-15, top 3) for the {low} s low point");
+                yield return RunTo(14.5f, "the middle of step 1");
+                yield return Until(() => Ctrl.Step >= Mathf.RoundToInt((low - 1f) * Hz), $"{low - 1f} s", 12f);
+
+                // Run left off step 1's end, press jump 3 steps later: the press is read on the 4th-5th airborne
+                // step, the latest coyote time allows (0.1 s; a press on the 5th airborne step still jumps).
+                Hold(-1);
+                yield return Until(() => !P.IsGrounded, "running off step 1's left end", 2f);
+                yield return Steps(3);
+                JumpKey(true);
+                float maxFeet = Feet, liftTopNear = float.NaN;
+                bool onLift = false;
+                yield return Steps(2);
+                yield return Until(() =>
+                {
+                    maxFeet = Mathf.Max(maxFeet, Feet);
+                    if (float.IsNaN(liftTopNear) && X <= 9f) liftTopNear = LiftTop(lift);
+                    if (P.IsGrounded && Feet > 3.5f) onLift = true;
+                    return P.IsGrounded;
+                }, $"landing after the jump at the {low} s low point", 3f);
+                JumpKey(false);
+                Hold(0);
+
+                Assert.Greater(maxFeet, 4.5f, "it was a full jump (from top 3), not a fall");
+                Assert.LessOrEqual(liftTopNear, 4.6f, $"the lift was near its low point when the player got close ({low} s)");
+                Assert.IsFalse(onLift, $"did not land on the lift (x {X:F2}, feet {Feet:F2})");
+                Assert.AreEqual(1f, Feet, 0.1f, $"fell short onto the floor (x {X:F2})");
+            }
             Assert.IsFalse(completed);
         }
 
