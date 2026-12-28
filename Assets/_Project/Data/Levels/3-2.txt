@@ -24,17 +24,17 @@
 //   Loop 1: as above (echo 1 = forged holder), or any throwaway loop of at least 0.5 s.
 //   Loop 2: stand on a from about 0.5 s to about 5 s (echo 1 leaves at 2.5 s; you keep A open), then step 1-2
 //           tiles right and press R. Echo 2 is an honest holder. Lie caught: echo 2 is on a after echo 1 left.
-//   Loop 3: run right, hop the block, reach A (about 3.6 s, open: echo 2 holds a), climb the step and pillar
+//   Loop 3: run right, hop the block and the bump (x 18-19), reach A (about 3.7 s, open: echo 2 holds a), climb the step and pillar
 //           (about 4.8 s), run left on the upper floor. Echo 2 left a at about 5 s, so T is closed when you reach
-//           it (about 6.5 s). Cross T, enter X (about 8.5 s).
-//   Release window for the holder: after about 4 s (you are through A; a door stays open while a body is in it)
+//           it (about 6.5 s). Cross T, hop the bump (x 5-6), enter X (about 8.5 s).
+//   Release window for the holder: leave a at 5 s or later (at the earliest after about 4.2 s, with a little slack for a fumbled hop; you are through A; a door stays open while a body is in it)
 //   and before about 6.5 s (you reach T). Leaving a at 5 s is safe.
 // Solution B (up through the open trapdoor: a frozen holder and a step, 2 echoes):
 //   Loop 1: run left onto a (about 0.5 s) and press R right away (after 0.5 s). Echo 1 is frozen on a from
 //           about 0.6 s on: its recording ends before 2.5 s, so it never steps off. A and T stay open all loop.
 //   Loop 2: run right, jump onto the block (top 3), stand at its middle (x 11), press R. Echo 2 stands there.
 //   Loop 3: jump onto the block, then onto echo 2's head (feet 4), jump up through the open T
-//           (4 + 2.5 = 6.5 > 6) and steer left onto the upper floor. Run left to X. About 5 s.
+//           (4 + 2.5 = 6.5 > 6) and steer left onto the upper floor. Run left, hop the bump (x 5-6), into X. About 5 s.
 //   (Either order works: a forged echo 1 that is the step freezes on the block before 2.5 s too.)
 //   B dodges the forgery instead of exposing it, so the lie is not caught on this path.
 // Minimum echoes: 2 (A or B). Solo is impossible: A and T open only while a is held, and a is 9 tiles from T and
@@ -44,6 +44,19 @@
 //   lower corridor is a closed box (ceiling 5).
 // Believer: re-records the holder thinking they mistimed. Without C the retry is echo 2 and works (caught by
 //   the rule). With C the retry is echo 1 again and fails the same way, until the tell is noticed.
+// Shape (2026-12-28, "rooms feel flat"): a 1-high bump in the lower corridor (x 18-19, top 2) to hop on the way to
+//   door A, and a 1-high bump on the upper floor (x 5-6, top 7) to hop just before the exit. Both are far from the
+//   trapdoor: nothing new under T (the block alone still reaches 5.5 < 6), and a jump from the corridor bump bumps
+//   the corridor ceiling (head 5.5 > 5). On the upper floor a full jump bumps the ceiling (head 9.5 > 9, feet max 8),
+//   still well over the bump's top 7. The hop adds about 0.1 s before A (arrival about 3.7 s; an honest holder
+//   keeps A open until about 5 s).
+// Decor (purely visual, quiet): c a short cable hanging from the corridor ceiling right over plate a (x 1, y 3-4), so
+//   the eye goes to the plate where the forged echo steps off (the tell happens in view). The game's ceiling lamp is
+//   fixed (middle column).
+// Zone Z (x 24-25, y 1-2): the corridor floor right in front of door A. Fires the first time the player reaches
+//   door A. Almost always A is closed then (loop 1 without a holder, or the naive holder's loop 2: the forgery shut
+//   it); only a player whose first visit to A comes with an honest holder already on a passes through it open.
+// No hint in this room.
 id: 3-2
 title: Forged
 loop: 15
@@ -53,12 +66,12 @@ narrator: Narrator_3_2
 ################################
 #..............................#
 #.XX...........................#
-#.XX...........................#
+#.XX.##........................#
 ##########TTTTTT###########....#
-#.........................A..###
-#.........................A..###
-#.........##..............A.####
-#a..P.....##..............A.####
+#c........................A..###
+#c........................A..###
+#.........##............ZZA.####
+#a..P.....##......##....ZZA.####
 ################################
 ---
 legend:
@@ -68,6 +81,8 @@ X exit
 a plate
 A door
 T door
+c decor look=cable
+Z zone
 
 links:
 A = a

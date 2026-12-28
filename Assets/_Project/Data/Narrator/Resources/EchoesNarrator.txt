@@ -130,6 +130,8 @@ on forged-stepped-off: It stepped off. You did that. Do you not remember?
 on first-death: You fell. Your echo did not push you. Why would it?
 on loop-limit: No echoes left. At least they are all yours.
 on room-completed: So now you watch yourself. Good. Keep watching.
+// draft (Q34): zone Z is right in front of door A (first visit: usually closed, sometimes open).
+on zone-Z: Everything here depends on you. All of you.
 
 // 3-4 Do Nothing. Never counted (decision Q17). Shown at the top of the screen with the countdown under it
 // (concept-final). Events (Ending.FinalRoom): countdown-10 / countdown-5 = seconds left, only while the player has

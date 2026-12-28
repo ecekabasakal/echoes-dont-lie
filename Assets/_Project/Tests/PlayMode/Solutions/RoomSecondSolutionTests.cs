@@ -248,6 +248,7 @@ namespace Echoes.Tests
             yield return Jump(0, "jump onto echo 2's head (feet 4)", 4f);
             yield return JumpSteer(0, 6.02f, -1, "straight up through T, then left");
             Assert.AreEqual(6f, Feet, 0.1f, $"landed on the upper floor (x {X:F2}, highest feet {jumpMaxFeet:F2})");
+            yield return JumpAt(-1, 7.6f, 6f, float.NaN, "hop the upper bump (x 5-6, top 7)");
             Hold(-1);
             yield return UntilCompleted("run left to the exit (x 2-3)", 4f);
 

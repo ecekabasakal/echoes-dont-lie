@@ -178,19 +178,22 @@ Forgery: `echo=1 at=2.5 action=step-off dx=2`. Echo 1 walks from `a` (x 1) to x 
 **A (outwait the forgery, 2 echoes):**
 1. Loop 1: echo 1 (forged), e.g. the naive holder: on `a` from about 0.5 s to about 5 s, then a step right, R. Or any throwaway loop of at least 0.5 s.
 2. Loop 2: stand on `a` from about 0.5 s to about 5 s, step right 1-2 tiles, R. Echo 2 is honest. Echo 1 leaves `a` at 2.5 s while echo 2 is on it: **lie caught**.
-3. Loop 3: run right, hop the block, reach `A` (about 3.6 s, open), climb (about 4.8 s), run left on the upper floor. Echo 2 left `a` at about 5 s, so `T` is closed when you reach it (about 6.5 s). Exit at about 8.5 s.
+3. Loop 3: run right, hop the block and the corridor bump (x 18-19), reach `A` (about 3.7 s, open), climb (about 4.8 s), run left on the upper floor, hop the upper bump (x 5-6). Echo 2 left `a` at about 5 s, so `T` is closed when you reach it (about 6.5 s). Exit at about 8.5 s.
 
 **B (up through the open trapdoor, 2 echoes):**
 1. Loop 1: run left onto `a` and press R at once (after 0.5 s). Echo 1's recording ends before 2.5 s: it is frozen on `a` and never steps off, so `A` and `T` stay open all loop.
 2. Loop 2: run right, jump onto the block (top 3), stand at its middle, press R. Echo 2 is the step.
-3. Loop 3: jump onto the block, onto echo 2's head (feet 4), straight up through the open `T` (6.5 > 6), steer left onto the upper floor, run left to the exit. About 5 s.
+3. Loop 3: jump onto the block, onto echo 2's head (feet 4), straight up through the open `T` (6.5 > 6), steer left onto the upper floor, run left, hop the upper bump (x 5-6), into the exit. About 5 s.
 (Either order works: a forged step echo also freezes on the block before 2.5 s.) B dodges the forgery instead of exposing it: the lie is not caught.
 
-- Holder release window (A): after about 4 s (through `A`; an occupied door stays open) and before about 6.5 s.
+- Holder release window (A): leave `a` at 5 s or later (at the earliest about 4.2 s; through `A`, an occupied door stays open) and before about 6.5 s.
 - Minimum echoes: 2 (A or B). Solo: `A` and `T` open only while `a` is held. One echo: a frozen holder leaves `T` open but 6 wide (reach about 4.5), and the block alone reaches 5.5 < 6; a leaving holder is echo 1, whose forgery shuts `A`; any other single echo (a step, or a mid-air echo) leaves `A` and `T` shut and the corridor is a closed box.
 - Different order (A): `echo=1` always hits the first echo made (also after C), so it hits whatever the player records first. The naive holder is usually first (the plate is next to the spawn). A throwaway first echo dodges the forgery without catching it; the room is still solvable (2 echoes).
 - Believer: re-records the holder thinking they mistimed. Without C the retry is echo 2 and works (caught by the rule). With C it is echo 1 again and fails the same way, until they notice the tell.
 - maxEchoes 3: 2 needed + 1 spare.
+- Shape (2026-12-28): a 1-high bump in the lower corridor (x 18-19, top 2) on the way to `A`, and a 1-high bump on the upper floor (x 5-6, top 7) just before the exit. Both are far from `T`: nothing new under it (the block alone still reaches 5.5 < 6). A jump from the corridor bump hits the corridor ceiling (head 5.5 > 5); a full jump on the upper floor hits the ceiling (feet max 8), still well over the bump. The hop adds about 0.1 s before `A`; the honest holder keeps it open until about 5 s.
+- Decor: a short cable hanging from the corridor ceiling right over plate `a` (x 1, y 3-4), so the forged step-off happens where the eye already is. No hint.
+- Zone `Z` (x 24-25, y 1-2), the corridor floor in front of `A`: fires the first time the player reaches `A`. Almost always `A` is closed then (no holder yet, or the forged holder's loop); only a first visit with an honest holder already on `a` passes through it open (checked with real physics: fires against the closed door, not on the way).
 
 ### 3-4 Do Nothing
 The final room (spec 5.1, LEVEL_FORMAT 6.2). The screen shows x 0-31: floor top 4, left wall x 0 (top 10), the cracked wall `%` at x 29-30 (y 4-9, top 10) on the right, as in `docs/concept/concept-final.html`. Spawn x 16 (the concept's "YOU"); four waiting echo figures (drawn by the game) at x 4.5-13.5. Off-camera beyond the wall: column 31 open, then the corridor x 32-46 (3 tall, ceiling y 7, end wall x 47) with the invisible end `X` at x 46.

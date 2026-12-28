@@ -269,11 +269,13 @@ namespace Echoes.Tests
             // Loop 3: run to A (open: echo 2 on a), climb step and pillar, run left on the upper floor; echo 2 left
             // a at about 5 s, so T is closed. Echo 1 left a at 2.5 s while echo 2 was on it: lie caught.
             yield return JumpAt(1, 8f, 1f, 3f, "hop onto the block under the trapdoor (x 10-11, top 3)");
+            yield return JumpAt(1, 15.6f, 1f, float.NaN, "hop the corridor bump (x 18-19, top 2)");
             yield return JumpAt(1, 26.4f, 1f, 3f, "through door A onto the step (x 28, top 3)");
             yield return JumpAt(1, 28f, 3f, 5f, "up onto the pillar (x 29-30, top 5)");
             yield return JumpAt(-1, 30.2f, 5f, 6f, "jump left onto the upper floor (top 6)");
+            yield return JumpAt(-1, 7.6f, 6f, float.NaN, "across the closed trapdoor T, hop the upper bump (x 5-6, top 7)");
             Hold(-1);
-            yield return Until(() => completed || Feet < 5.5f, "across the trapdoor T to the exit (x 2-3)", 5f);
+            yield return Until(() => completed || Feet < 5.5f, "the exit (x 2-3)", 3f);
             Assert.IsTrue(completed, $"fell through the trapdoor T at x {X:F2} (step {Ctrl.Step})");
 
             AssertCompleted(3, 2);

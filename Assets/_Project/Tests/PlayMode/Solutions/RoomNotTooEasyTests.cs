@@ -207,6 +207,7 @@ namespace Echoes.Tests
 
             // Loop 2: A is open for good; climb to the upper floor and take a full running jump over T (x 10-15).
             yield return JumpAt(1, 8f, 1f, 3f, "hop onto the block");
+            yield return JumpAt(1, 15.6f, 1f, float.NaN, "hop the corridor bump (x 18-19, top 2)");
             yield return JumpAt(1, 26.4f, 1f, 3f, "through door A onto the step");
             yield return JumpAt(1, 28f, 3f, 5f, "up onto the pillar");
             yield return JumpAt(-1, 30.2f, 5f, 6f, "jump left onto the upper floor");
