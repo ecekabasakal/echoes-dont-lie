@@ -9,3 +9,6 @@
 
 ## 2026-12-28 — Never wait idle on a helper
 - A helper (ge-zone) ended without reporting its final test result and the lead waited all night. Rule: when a helper goes quiet or ends without a result, check its work in the worktree and run the tests yourself; keep other work moving meanwhile.
+
+## 2026-12-28 — Don't hand-edit level grids
+- The lead removed a decor pipe from 1-1 by string replacement and made two grid rows one tile too wide; the room failed to load until the level designer fixed it. Rule: level-grid edits go to the level-designer (or, if trivial, check every row's width and run the validator/tests before handing off). Never edit a file another agent may be working in.
