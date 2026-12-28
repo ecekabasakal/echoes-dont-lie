@@ -3,6 +3,16 @@
 // Plate b is a decoy: same kind and look as a, linked to nothing (the parser warns "plate not linked"; expected).
 // No hazards. Loop 15 s. maxEchoes 2: the skeptic uses 1, the believer and solution B use both.
 // The wall above door A ends at top 5 (x 22, y 4): a 3-tile gap under the ceiling for solution B.
+// Shape (2026-12-28, "rooms feel flat"): plate b's 2-tile ledge (x 1-4, top 3) is an alcove: a roof hangs from the
+//   ceiling over it (x 1-5, bottom 6), so b reads as "the other station". A short beam hangs from the ceiling at
+//   x 16-17 (bottom 7). Both hang from the ceiling: nothing new to stand on. Jumps under them: from the floor head
+//   4.5; onto the ledge head 4.5; on the ledge a full jump bumps the alcove roof (head 6.5 > 6), harmless; B's stack
+//   at the door (x 21) jumps to head 6.5 at x 21-23, away from the beam. No floor bumps anywhere (a bump within
+//   4 tiles of A would let one echo do B).
+// Decor (purely visual, quiet, neutral): v a vent high on the back wall (x 10-11, y 6), p a pipe hanging from the
+//   ceiling over the spawn (x 7, y 5-7). Nothing runs between a plate and a door, and nothing marks a or b.
+// Zone Z (x 3-4, y 3-4): on b's ledge right of b; the narrator line plays the first time the player climbs up to b.
+// No hint in this room, so the top strip needs no space.
 //
 // Solution A (skeptic, 1 echo):
 //   Loop 1: run right 5 tiles onto plate a (under 1 s). Door A opens while you stand on it. Press R.
@@ -18,7 +28,7 @@
 //   B needs no plate, but the way to the door runs over plate a: the door blinks open each time (the tell), and
 //   echo 1 crossing a while the door opens catches the lie like in A.
 // Believer path (still solvable, wastes 1 echo):
-//   Loop 1: echo on a (or b). Loop 2: echo on the other plate (b is on the 2-tile ledge, x 2).
+//   Loop 1: echo on a (or b). Loop 2: echo on the other plate (b is in the alcove on the 2-tile ledge, x 2).
 //   Loop 3: walk through. Uses 2/2 echoes.
 // Minimum echoes: 1 (A). Solo is impossible: A is open only while a is held, and a is 9 tiles from A; the wall
 //   over A is 4 tiles above the floor (jump 2.5). B with one standing echo reaches 2 + 2.5 = 4.5 < 5.
@@ -35,11 +45,11 @@ maxEchoes: 2
 narrator: Narrator_1_4
 ---
 ##############################
-#............................#
-#............................#
-#............................#
-#.....................#......#
-#.b...................A......#
+######.p........##...........#
+######.p..vv.................#
+#......p.....................#
+#..ZZ.................#......#
+#.bZZ.................A......#
 #####.................A....X.#
 #####...P....a........A....X.#
 ##############################
@@ -51,6 +61,9 @@ X exit
 a plate
 b plate
 A door
+v decor look=vent
+p decor look=pipe
+Z zone
 
 links:
 A = a

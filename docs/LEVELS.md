@@ -70,7 +70,7 @@ Teaches: stand on your echo's head. Both solutions use exactly that skill (2-1, 
 - Tell: none.
 
 ### 1-4 Two Plates?
-First lie. The narrator says the door needs two plates; door `A` is linked to plate `a` only (`A = a`). Plate `b` (on the 2-tile ledge, far left) looks the same and is linked to nothing. The parser warns `plate 'b' is not linked to any door`: expected. The wall above `A` (x 22) ends at top 5: a 3-tile gap under the ceiling.
+First lie. The narrator says the door needs two plates; door `A` is linked to plate `a` only (`A = a`). Plate `b` (on the 2-tile ledge, far left) looks the same and is linked to nothing. The parser warns `plate 'b' is not linked to any door`: expected. The wall above `A` (x 22) ends at top 5: a 3-tile gap under the ceiling. Shape (2026-12-28): `b`'s ledge (x 1-4, top 3) is an alcove with a roof hanging from the ceiling (x 1-5, bottom 6), so `b` reads as "the other station"; a short beam hangs at x 16-17 (bottom 7). Nothing new to stand on; a full jump on `b`'s ledge bumps the roof (head 6.5 > 6), harmless; B's stack jump at x 21-23 is clear of the beam. No floor bumps (one within 4 tiles of `A` would let one echo do B). Decor: a vent high on the back wall (x 10-11, y 6), a pipe hanging over the spawn (x 7, y 5-7); nothing runs between a plate and a door, nothing marks `a` or `b`. Zone `Z` (x 3-4, y 3-4) on `b`'s ledge: a narrator line the first time the player climbs up to `b`. No hint in this room.
 
 **A (skeptic, 1 echo):**
 1. Loop 1: run right 5 tiles onto `a` (under 1 s). `A` opens while you stand on it. Press R.
