@@ -14,7 +14,7 @@ namespace Echoes.Style
     //   - no diagonal hatching (the striped-floor hazard).
     //   pipe   tube with dithered edges, a dotted highlight and a solid flange every tile (horizontal or vertical
     //          by the rect shape)
-    //   cable  dashed sagging cable between two clamps (a hanging, wiggling cable in a tall rect)
+    //   cable  dashed sagging cable between two clamps (a hanging, wiggling cable in a tall or 1-wide rect)
     //   rail   handrail: dashed top bar, dithered mid bar, a post every tile; in a tall rect a vertical guide
     //          rail (two tracks, no top bar)
     //   vent   dithered frame with dashed slats
@@ -87,7 +87,8 @@ namespace Echoes.Style
             switch (look)
             {
                 case DecorKind.Pipe: return w >= h ? Pipe(x, y, w, h, false) : Pipe(y, x, h, w, true);
-                case DecorKind.Cable: return h > 2 * w ? HangingCable(x, y, w, h) : Cable(x, y, w, h);
+                case DecorKind.Cable: // taller than wide, or one tile wide (no room to sag): hanging
+                    return h > w || w <= PixelsPerTile ? HangingCable(x, y, w, h) : Cable(x, y, w, h);
                 case DecorKind.Rail: return h > w ? GuideRail(x, y, w, h) : Rail(x, y, w, h);
                 case DecorKind.Vent: return Vent(x, y, w, h);
                 case DecorKind.Sign: return Sign(x, y, w, h);

@@ -224,6 +224,27 @@ namespace Echoes.Tests.Levels
             }
         }
 
+        // A short cable in a 1-wide rect (2-1, 2-3: 1x2 under the ceiling) hangs: a clamp at the top centre and a
+        // cable all the way down near the centre line, never a sideways sag squiggle along the top.
+        [TestCase(1, 1)]
+        [TestCase(1, 2)]
+        [TestCase(1, 3)]
+        public void ShortCable_HangsFromAClamp(int w, int h)
+        {
+            int pw = w * DecorLook.PixelsPerTile, ph = h * DecorLook.PixelsPerTile, cx = pw / 2;
+            for (int x = cx - 3; x < cx + 3; x++)
+                Assert.IsTrue(DecorLook.Pixel(DecorKind.Cable, x, ph - 1, pw, ph), $"{w}x{h}: clamp at the top centre");
+            int lowest = ph;
+            for (int y = 0; y < ph; y++)
+                for (int x = 0; x < pw; x++)
+                {
+                    if (!DecorLook.Pixel(DecorKind.Cable, x, y, pw, ph)) continue;
+                    Assert.LessOrEqual(Mathf.Abs(x - cx), 4, $"{w}x{h}: ink at ({x},{y}) strays from the hanging line");
+                    lowest = Mathf.Min(lowest, y);
+                }
+            Assert.Less(lowest, 4, $"{w}x{h}: the cable hangs to the bottom of its rect");
+        }
+
         // The ceiling pipe band runs on over decor hanging under the ceiling (decor draws in front of it).
         [Test]
         public void Ambience_PipeBandRunsOnOverDecor()
