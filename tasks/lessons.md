@@ -6,3 +6,6 @@
 
 ## 2026-12-27 — Tests must be silent
 - A headless Chrome check ran the game with sound on the real speakers during Ece's meeting. Rule: every automated or browser test runs muted. Chrome: `--mute-audio` and the URL flag `?mute`; Safari: always `?mute`; Unity batchmode: `tools/unity-test.sh` (passes `-echoesMute`, test fixtures set volume 0). Never play sound out loud unless Ece asks; if a sound needs checking, ask Ece to listen.
+
+## 2026-12-28 — Never wait idle on a helper
+- A helper (ge-zone) ended without reporting its final test result and the lead waited all night. Rule: when a helper goes quiet or ends without a result, check its work in the worktree and run the tests yourself; keep other work moving meanwhile.
