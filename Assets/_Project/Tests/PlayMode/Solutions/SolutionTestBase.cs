@@ -32,9 +32,9 @@ namespace Echoes.Tests
         protected const float TimeScale = 4f;
 
         // Every loop hands control to the test at this loop step (StartRoom, EndLoopWithR), so the player's route in
-        // a later loop starts at the same step as the route its echoes recorded. Input comes on a frame-rate-dependent
-        // number of steps after a room loads (GameManager: two frames) but at step 1 after R; without this the player
-        // led its echoes by a varying few steps and could land on a rising echo head (3-1 flake, 2026-12-28).
+        // a later loop starts at the same step as the route its echoes recorded. Input comes on at step 0 after a room
+        // loads (StartRoom stops time until then) but at step 1 after R; without this the player led its echoes by a
+        // few steps and could land on a rising echo head (3-1 flake, 2026-12-28).
         protected const int LoopStartStep = 5;
 
         // Ground deceleration 90 from run speed 6: a released run slides 36 / 180 = 0.2 tiles.
@@ -103,6 +103,11 @@ namespace Echoes.Tests
             go.SetActive(true);
             yield return null; // Start
             Assert.AreEqual(1, game.RoomCount, $"room {id} parsed");
+            // No physics steps until the player's input is on: GameManager enables input a fixed number of frames
+            // after the load, and a slow (cold) first frame could run many fixed steps before that (up to the
+            // maximum allowed timestep), so control came back after LoopStartStep. Time stands still meanwhile
+            // (frames still run), so control always comes back at loop step 0.
+            Time.timeScale = 0f;
             game.LoadRoom(0);
             def = game.CurrentDefinition;
             foreach (var exit in game.CurrentRoom.Exits)
