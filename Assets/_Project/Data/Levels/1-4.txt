@@ -11,7 +11,10 @@
 //   4 tiles of A would let one echo do B).
 // Decor (purely visual, quiet, neutral): v a vent high on the back wall (x 10-11, y 6), p a pipe hanging from the
 //   ceiling over the spawn (x 7, y 5-7). Nothing runs between a plate and a door, and nothing marks a or b.
-// Zone Z (x 3-4, y 3-4): on b's ledge right of b; the narrator line plays the first time the player climbs up to b.
+// Plate b is against the alcove's back wall (x 1; QA round 6, 2026-12-28): a believer who climbs up and holds Left
+//   until the wall stops them is standing on it (at x 2 the wall stop was off the plate and R wasted an echo).
+//   A and B never go near b; the believer path is tested end to end.
+// Zone Z (x 3-4, y 3-4): on b's ledge right of b (x 2 is empty between them); the narrator line plays the first time the player climbs up to b.
 // No hint in this room, so the top strip needs no space.
 //
 // Solution A (skeptic, 1 echo):
@@ -28,7 +31,8 @@
 //   B needs no plate, but the way to the door runs over plate a: the door blinks open each time (the tell), and
 //   echo 1 crossing a while the door opens catches the lie like in A.
 // Believer path (still solvable, wastes 1 echo):
-//   Loop 1: echo on a (or b). Loop 2: echo on the other plate (b is in the alcove on the 2-tile ledge, x 2).
+//   Loop 1: echo on a (or b). Loop 2: echo on the other plate (b is in the alcove on the 2-tile ledge,
+//   x 1, against the back wall).
 //   Loop 3: walk through. Uses 2/2 echoes.
 // Minimum echoes: 1 (A). Solo is impossible: A is open only while a is held, and a is 9 tiles from A; the wall
 //   over A is 4 tiles above the floor (jump 2.5). B with one standing echo reaches 2 + 2.5 = 4.5 < 5.
@@ -49,7 +53,7 @@ narrator: Narrator_1_4
 ######.p..vv.................#
 #......p.....................#
 #..ZZ.................#......#
-#.bZZ.................A......#
+#b.ZZ.................A......#
 #####.................A....X.#
 #####...P....a........A....X.#
 ##############################

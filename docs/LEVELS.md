@@ -74,7 +74,7 @@ Teaches: stand on your echo's head. Both solutions use exactly that skill (2-1, 
 - Tell: none.
 
 ### 1-4 Two Plates?
-First lie. The narrator says the door needs two plates; door `A` is linked to plate `a` only (`A = a`). Plate `b` (on the 2-tile ledge, far left) looks the same and is linked to nothing. The parser warns `plate 'b' is not linked to any door`: expected. The wall above `A` (x 22) ends at top 5: a 3-tile gap under the ceiling. Shape (2026-12-28): `b`'s ledge (x 1-4, top 3) is an alcove with a roof hanging from the ceiling (x 1-5, bottom 6), so `b` reads as "the other station"; a short beam hangs at x 16-17 (bottom 7). Nothing new to stand on; a full jump on `b`'s ledge bumps the roof (head 6.5 > 6), harmless; B's stack jump at x 21-23 is clear of the beam. No floor bumps (one within 4 tiles of `A` would let one echo do B). Decor: a vent high on the back wall (x 10-11, y 6), a pipe hanging over the spawn (x 7, y 5-7); nothing runs between a plate and a door, nothing marks `a` or `b`. Zone `Z` (x 3-4, y 3-4) on `b`'s ledge: a narrator line the first time the player climbs up to `b`. No hint in this room.
+First lie. The narrator says the door needs two plates; door `A` is linked to plate `a` only (`A = a`). Plate `b` (on the 2-tile ledge, far left, x 1 against the alcove's back wall) looks the same and is linked to nothing. The parser warns `plate 'b' is not linked to any door`: expected. The wall above `A` (x 22) ends at top 5: a 3-tile gap under the ceiling. Shape (2026-12-28): `b`'s ledge (x 1-4, top 3) is an alcove with a roof hanging from the ceiling (x 1-5, bottom 6), so `b` reads as "the other station"; a short beam hangs at x 16-17 (bottom 7). Nothing new to stand on; a full jump on `b`'s ledge bumps the roof (head 6.5 > 6), harmless; B's stack jump at x 21-23 is clear of the beam. No floor bumps (one within 4 tiles of `A` would let one echo do B). Decor: a vent high on the back wall (x 10-11, y 6), a pipe hanging over the spawn (x 7, y 5-7); nothing runs between a plate and a door, nothing marks `a` or `b`. Zone `Z` (x 3-4, y 3-4) on `b`'s ledge: a narrator line the first time the player climbs up to `b`. No hint in this room.
 
 **A (skeptic, 1 echo):**
 1. Loop 1: run right 5 tiles onto `a` (under 1 s). `A` opens while you stand on it. Press R.
@@ -89,12 +89,13 @@ On the way to the door everyone runs over plate `a`: the door blinks open for a 
 
 Believer (2 echoes, the wasted one shows as 2/2 on the HUD):
 1. Loop 1: echo on `a` (or `b`).
-2. Loop 2: echo on the other plate.
+2. Loop 2: echo on the other plate. `b` is against the alcove's back wall (x 1): climbing up and holding Left until the wall stops you puts you on it (QA round 6: at x 2 the wall stop was off the plate and R wasted an echo).
 3. Loop 3: walk through.
 
 - Minimum echoes: 1 (A). Solo is impossible: `a` is 9 tiles from `A`; the wall over `A` is 4 tiles above the floor. B with one standing echo reaches 4.5 < 5 (a mid-air echo next to the door would do it with 1; that never lowers the minimum).
 - Tell: `A` opens the moment **one** body (you in loop 1, or echo 1 in loop 2) stands on `a` while `b` is empty. An echo alone on `b` never opens `A`.
 - Layout: `a` is on the natural path (just right of the spawn, toward the door). `b` is off to the side, so most players test `a` first and see the tell before they spend a second echo. A player who goes to `b` first sees no change, which seems to confirm the lie; they still finish with 2 echoes.
+- Tests: `RoomSolutionTests.Room_1_4_IntendedSolution_CatchesTheLie_AndCompletes` (A), `RoomSecondSolutionTests.Room_1_4_B_StackTwoEchoesAtTheDoor_ClimbOverIt` (B), `RoomSolutionTests.Room_1_4_Believer_HoldingLeftIntoTheAlcoveWall_StandsOnB_AndStillCompletes` (the believer path end to end; holding Left into the wall stands on `b`).
 
 ## Chapter 2 — "Interface"
 

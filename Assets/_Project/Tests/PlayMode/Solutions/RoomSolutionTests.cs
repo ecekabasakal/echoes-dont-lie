@@ -99,7 +99,7 @@ namespace Echoes.Tests
         {
             yield return StartRoom("1-4");
             var plateA = PlateNear(13.5f);
-            var plateB = PlateNear(2.5f);
+            var plateB = PlateNear(1.5f);
             var door = VerticalDoor();
             Assert.AreEqual(1, game.Ledger.ToldCount, "1-4 tells one lie");
 
@@ -116,6 +116,37 @@ namespace Echoes.Tests
 
             AssertCompleted(2, 1);
             Assert.AreEqual(1, game.Ledger.CaughtCount, "lie caught: echo 1 stood on a plate");
+        }
+
+        // QA round 6 (2026-12-28): plate b sits against the alcove's back wall (x 1), so a believer who climbs to b
+        // and holds Left into the wall stands on it. The believer path (echo on a, echo on b, walk through) still
+        // completes with 2/2 echoes.
+        [UnityTest]
+        public IEnumerator Room_1_4_Believer_HoldingLeftIntoTheAlcoveWall_StandsOnB_AndStillCompletes()
+        {
+            yield return StartRoom("1-4");
+            var plateA = PlateNear(13.5f);
+            var plateB = PlateNear(1.5f);
+
+            // Loop 1: echo 1 on a.
+            yield return RunTo(13.5f, "plate a (x 13)");
+            Assert.IsTrue(plateA.IsActive, "standing on plate a");
+            yield return EndLoopWithR("loop 1 on plate a");
+
+            // Loop 2: climb onto b's ledge (x 1-4, top 3), hold Left into the alcove's back wall: on b. Press R.
+            yield return JumpAt(-1, 6.6f, 1f, 3f, "jump onto b's ledge (top 3)");
+            yield return RunUntil(-1, () => X < 1.6f, "hold Left into the alcove's back wall");
+            Hold(-1);
+            yield return Steps(25);
+            Hold(0);
+            Assert.AreEqual(3f, Feet, 0.1f, "on b's ledge");
+            Assert.IsTrue(plateB.IsActive, "pressed against the wall = standing on plate b");
+            yield return EndLoopWithR("loop 2 on plate b");
+
+            // Loop 3: echoes on a and b; walk through A to the exit.
+            Hold(1);
+            yield return UntilCompleted("through door A (echo 1 on a) to the exit (x 27)", 8f);
+            AssertCompleted(3, 2);
         }
 
         // ---------- Chapter 2 ----------
