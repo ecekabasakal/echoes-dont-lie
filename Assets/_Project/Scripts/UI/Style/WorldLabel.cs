@@ -12,7 +12,9 @@ namespace Echoes.Style
         public const float PixelsPerUnit = 40f;
 
         // Above the blocks they are written on (sorting order 0).
-        public const int DefaultSortingOrder = 1;
+        // In front of the player (PlayerFigure.SortingOrder 2), so an EXIT sign stays readable with the player in
+        // the doorway; behind juice particles (5).
+        public const int DefaultSortingOrder = 3;
 
         // A label box of sizeWorld (world units) centered at localCenter (parent space).
         public static Text Create(Transform parent, string name, string value, Vector2 localCenter, Vector2 sizeWorld,
