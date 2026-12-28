@@ -55,7 +55,7 @@ Teaches: end the loop on the plate, your echo holds it, you walk through. Single
 - Tell: none.
 
 ### 1-3 Stand On Me
-Teaches: stand on your echo's head. Both solutions use exactly that skill (2-1, 2-3 and 3-1 need it), so it can't be skipped; B also previews 1-4's stack. Layout: spawn x 6; 3-tile wall/ledge x 16-25 (top 4) with the exit at x 23; a 4-tile tower x 1-3 (top 5) against the left wall with a second real exit at x 2 on top.
+Teaches: stand on your echo's head. Both solutions use exactly that skill (2-1, 2-3 and 3-1 need it), so it can't be skipped; B also previews 1-4's stack. Layout: spawn x 6; 3-tile wall/ledge x 16-25 (top 4) with the exit at x 23; a 4-tile tower x 1-3 (top 5) against the left wall with a second real exit at x 2 on top. Shape (2026-12-28): two beams hang from the ceiling (x 7-8 and x 12-13, bottom 8) and each exit has the same hood above it (tower exit x 1-3, bottom 8; ledge exit x 22-24, bottom 7). All hang from the ceiling, so there is nothing new to stand on; the jumps of A and B stay below them (highest head 6.5, B onto the tower). A full jump on the ledge at x ≥ 21.6 bumps the ledge hood (head 7.5 > 7): harmless. Decor: a vent low on the back wall (x 10-11, y 1-2) and a pipe hanging over the ledge (x 19, y 6-9); the top strip stays open for the hint. No floor bumps (a 2-high spot near the wall foot or the tower would make A or B easier), no hazards. Optional narrator line: `on player-on-echo`.
 
 **A (the wall, 1 echo):**
 1. Loop 1: run right 9 tiles to the foot of the 3-tile wall (x 15, about 1.6 s). Stand against it and press R.

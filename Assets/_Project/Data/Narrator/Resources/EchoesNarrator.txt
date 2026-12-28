@@ -64,6 +64,8 @@ say: Your echo is solid on top. Only on top.
 on first-echo: Now wait under the ledge. Then use yourself as a step.
 on loop-limit: All your echoes are used. Hold C to start fresh.
 on room-completed: You stood on your own head. Not everyone can say that.
+// draft (Q34)
+on player-on-echo: Mind your feet. That one is you.
 
 // 1-4 Two Plates? First lie: the door needs only one plate. Caught only when the door is open while only one
 // plate is held, with an echo on it (subject door-one-plate, DECISIONS 2026-12-16 Q25 add.). An echo alone on
