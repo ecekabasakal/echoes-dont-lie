@@ -127,7 +127,7 @@ namespace Echoes.Tests
         {
             yield return StartRoom("2-1");
             var platform = game.CurrentRoom.Platforms[0].GetComponent<Rigidbody2D>();
-            Assert.AreEqual(16.5f, platform.position.x, 0.05f, "the platform starts at x 15-17");
+            Assert.AreEqual(16.5f, game.CurrentRoom.Platforms[0].Path.Start.x, 0.05f, "the platform starts at x 15-17");
 
             // Loop 1: step echo at x 5 on the left floor.
             yield return RunTo(5.5f, "x 5 on the left floor");

@@ -31,6 +31,12 @@ namespace Echoes.Tests
         protected const float Hz = BuildInfo.PhysicsHz;
         protected const float TimeScale = 4f;
 
+        // Every loop hands control to the test at this loop step (StartRoom, EndLoopWithR), so the player's route in
+        // a later loop starts at the same step as the route its echoes recorded. Input comes on a frame-rate-dependent
+        // number of steps after a room loads (GameManager: two frames) but at step 1 after R; without this the player
+        // led its echoes by a varying few steps and could land on a rising echo head (3-1 flake, 2026-12-28).
+        protected const int LoopStartStep = 5;
+
         // Ground deceleration 90 from run speed 6: a released run slides 36 / 180 = 0.2 tiles.
         const float StopLead = 0.2f;
         const float FeetTolerance = 0.1f;
@@ -106,6 +112,7 @@ namespace Echoes.Tests
             for (int frames = 0; game.Bridge.InputBlocked && frames < 30; frames++) yield return null;
             Assert.IsFalse(game.Bridge.InputBlocked, "input is enabled a few frames after loading");
             Time.timeScale = TimeScale;
+            if (!def.IsFinalRoom) yield return AlignLoopStart("room start");
         }
 
         void OnRoomCompleted()
@@ -268,6 +275,14 @@ namespace Echoes.Tests
             expectedLoop = loop + 1;
             yield return Until(() => LoopNumber == loop + 1, what + " (R ends the loop)", 0.2f);
             Assert.AreEqual(echoes + 1, game.Loop.EchoesUsed, what + ": the loop became an echo");
+            yield return AlignLoopStart(what);
+        }
+
+        // Waits until the current loop reaches LoopStartStep (see there).
+        protected IEnumerator AlignLoopStart(string what)
+        {
+            Assert.LessOrEqual(Ctrl.Step, LoopStartStep, $"{what}: control came back after loop step {LoopStartStep}");
+            yield return Until(() => Ctrl.Step >= LoopStartStep, what + " (loop start step)", 1f);
         }
 
         protected IEnumerator UntilCompleted(string what, float maxSeconds) => Until(() => completed, what, maxSeconds);
