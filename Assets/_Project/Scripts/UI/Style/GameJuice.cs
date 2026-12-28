@@ -16,6 +16,8 @@ namespace Echoes.Style
     // changes nothing in them. Nothing fires while Blocked (paused, final room ending).
     // Added 2026-12-28: the player dissolves into specks on death too, a pressed plate puffs PlateSpecks, and
     // a caught lie pulses a white outline around its subject(s) with a small shake and specks ("caught!").
+    // Room 3-1: the crash dialog flickers and jolts when CLOSE GAME is touched (CrashDialogGlitch).
+    // Room 3-4: countdown pulse, crack specks and shake, corridor footsteps (FinalRoomJuice).
     public sealed class GameJuice : MonoBehaviour
     {
         public const int PlayerDeathShakePx = 4;
@@ -51,6 +53,8 @@ namespace Echoes.Style
         public LiePulse Pulse { get; private set; }
         public int LieCaughtCount { get; private set; }
         public bool HasRoom => room != null;
+        public CrashDialogGlitch Glitch { get; private set; }
+        public FinalRoomJuice Final { get; private set; }
 
         // The bound room (for plates and lie subjects).
         LoadedRoom room;
@@ -108,7 +112,15 @@ namespace Echoes.Style
             if (Pulse != null) Pulse.Clear();
             var shake = Shake(false);
             if (shake != null) shake.Stop();
+            if (Glitch != null) Glitch.ResetAll();
         }
+
+        void OnCloseTouched()
+        {
+            if (!IsBlocked && Glitch != null) Glitch.Jolt();
+        }
+
+        void OnCloseTouchedByEcho(Echo echo) => OnCloseTouched();
 
 
         // A freshly built room (after its narration began). narration may be null (no script).
@@ -118,20 +130,57 @@ namespace Echoes.Style
             room = loadedRoom;
             narration = roomNarration;
             if (narration != null) narration.LieCaught += OnLieCaught;
-            if (room != null)
-                foreach (var plate in room.Plates) if (plate != null) plate.ActiveChanged += OnPlateChanged;
+            if (room == null) return;
+            foreach (var plate in room.Plates) if (plate != null) plate.ActiveChanged += OnPlateChanged;
+            foreach (var button in room.CloseButtons)
+            {
+                if (button == null) continue;
+                button.PlayerTouched += OnCloseTouched;
+                button.EchoTouched += OnCloseTouchedByEcho;
+            }
+            Glitch = CrashDialogGlitch.Create(room);
+        }
+
+        // The final room (after BindRoom). Dropped with the room.
+        public void BindFinal(Echoes.Ending.FinalRoom finalRoom)
+        {
+            UnbindFinal();
+            if (finalRoom == null) return;
+            var walls = room != null ? room.CrackedWalls.ToArray() : null;
+            Final = new FinalRoomJuice(finalRoom, walls, Particles, () => Shake(true)) { Blocked = () => IsBlocked };
+        }
+
+        void UnbindFinal()
+        {
+            if (Final != null) Final.Dispose();
+            Final = null;
         }
 
         public void UnbindRoom()
         {
             if (narration != null) narration.LieCaught -= OnLieCaught;
             if (room != null)
+            {
                 foreach (var plate in room.Plates) if (plate != null) plate.ActiveChanged -= OnPlateChanged;
+                foreach (var button in room.CloseButtons)
+                {
+                    if (button == null) continue;
+                    button.PlayerTouched -= OnCloseTouched;
+                    button.EchoTouched -= OnCloseTouchedByEcho;
+                }
+            }
+            if (Glitch != null) Glitch.ResetAll(); // at rest (it goes with the room)
+            Glitch = null;
+            UnbindFinal();
             narration = null;
             room = null;
         }
 
         bool IsBlocked => blocked != null && blocked();
+
+        // Seconds into the current loop by fixed steps (the same moment every loop); -1 when no loop runs.
+        public float LoopSeconds => loop != null && loop.Controller.IsRunning && loop.Controller.StepsPerSecond > 0f
+            ? loop.Controller.Step / loop.Controller.StepsPerSecond : -1f;
 
         // Room load: no specks or shake carry over; landing/death tracking starts fresh.
         public void Clear()
@@ -261,6 +310,8 @@ namespace Echoes.Style
 
         void LateUpdate()
         {
+            if (Glitch != null) Glitch.Tick(LoopSeconds, Time.deltaTime, IsBlocked);
+            if (Final != null) Final.Tick(Time.deltaTime, IsBlocked, player);
             if (IsBlocked) return;
             WatchPlayer();
             WatchEchoes();

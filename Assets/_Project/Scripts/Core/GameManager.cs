@@ -178,7 +178,7 @@ namespace Echoes.Core
 
             Bridge.Bind(Player, InputReader, Loop);
             Juice = gameObject.AddComponent<GameJuice>(); // death shake, dissolve and landing specks (visual only)
-            Juice.Bind(Player, Loop, () => GameCamera, () => paused || IsEnding);
+            Juice.Bind(Player, Loop, () => GameCamera, () => paused || IsEnding || IsEndOfDemo);
             InputReader.PausePressed += TogglePause;
 
             UIFactory.EnsureEventSystem();
@@ -264,6 +264,7 @@ namespace Echoes.Core
             {
                 Final = FinalRoom.Begin(this);
                 if (Sfx != null) Sfx.BindFinal(Final.Choice);
+                Juice.BindFinal(Final); // countdown pulse, crack specks, corridor footsteps (visual only)
             }
         }
 

@@ -37,6 +37,7 @@ namespace Echoes.UI
 
         public bool CountdownVisible => countdown.gameObject.activeSelf;
         public string CountdownText => countdown.text;
+        public Text CountdownLabel => countdown; // juice: the last-5-s pop switches its font size
         public bool EndingTextVisible => endingBand.gameObject.activeSelf;
         public string EndingText => endingText.text;
 
@@ -51,7 +52,7 @@ namespace Echoes.UI
         void Build(Transform root, Transform parent, string backToTitleLabel, Action backToTitle)
         {
             countdown = UIFactory.CreateText("Countdown", root, "", CountdownFontSize, TextAnchor.UpperCenter, UIFactory.HeadingFont);
-            UIFactory.Place(countdown.rectTransform, new Vector2(0.5f, 1f), new Vector2(0f, -CountdownTop), new Vector2(300f, 64f));
+            UIFactory.Place(countdown.rectTransform, new Vector2(0.5f, 1f), new Vector2(0f, -CountdownTop), new Vector2(300f, 80f)); // room for the 64 px pop
             countdown.gameObject.SetActive(false);
 
             endingBand = UIFactory.CreateRect("EndingText", root);
