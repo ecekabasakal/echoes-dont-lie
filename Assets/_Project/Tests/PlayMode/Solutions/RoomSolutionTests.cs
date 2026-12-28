@@ -24,6 +24,7 @@ namespace Echoes.Tests
             yield return JumpAt(1, 6.6f, 1f, 2f, "hop the 1-tile step (x 8)");
             yield return JumpAt(1, 10.4f, 2f, 4f, "full-jump the 2-tile step (x 13)");
             yield return JumpAt(1, 15.3f, 4f, 4f, "jump the 3-wide pit (x 16-18)");
+            Assert.IsTrue(game.Narrator.Room.HasFiredZone('Z'), "the pit edge (zone Z, x 15) fires on the way over");
             yield return UntilCompleted("the exit (x 25)", 3f);
 
             AssertCompleted(1, 0);

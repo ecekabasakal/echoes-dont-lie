@@ -44,6 +44,8 @@ say: Move left and right. Jump when you need to.
 claim true exit: Reach the exit. That is the whole room.
 on first-death: Told you. I do not lie about everything.
 on room-completed: Well done. You follow instructions. I like that.
+// draft (Q34): zone Z is the pit's edge (x 15, y 4-6).
+on zone-Z: The spikes are not going anywhere. Neither am I.
 
 // 1-2 One Plate. No lie.
 [Narrator_1_2]

@@ -39,6 +39,7 @@ namespace Echoes.Tests
             yield return Until(() => reason != null, "falling onto the pit spikes (x 16-18) to kill", 3f);
             Hold(0);
             Assert.AreEqual(LoopEndReason.Death, reason, "the spikes kill");
+            Assert.IsTrue(game.Narrator.Room.HasFiredZone('Z'), "walking in crosses the pit edge (zone Z, x 15)");
             yield return Until(() => LoopNumber == 2, "the loop to restart", 3f);
             yield return Steps(2);
 

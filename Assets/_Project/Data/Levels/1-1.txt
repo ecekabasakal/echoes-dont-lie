@@ -17,6 +17,15 @@
 // Minimum echoes: 0.
 // Tell: none (no lie in this room). The spikes are real, exactly as the narrator says.
 // Movement needed: full jump > 2 tiles (2.5 now). Gap 3 tiles (a running jump clears about 4.5 now).
+// Dressing (2026-12-28, "rooms feel flat"): route, heights, the spikes and the fall-in death unchanged.
+//   A ceiling beam over the pit (x 16-19, y 9, hanging from the ceiling; the highest head on the route is 7.5, at
+//   the pit jump), with a short cable c hanging from it over the pit's middle (x 17, y 8), like a dead lamp cord.
+//   The room's real lamp stays where the code puts it (middle column x 14, from the ceiling). A pipe p hangs
+//   from the ceiling over the run to the exit (x 22, y 6-9); no free-standing pipe stump (it read like a post). Decor has no
+//   collider and none of it is at a standable height. The top-left strip (x 3-12, y 8-9) stays open for the hint.
+// Zone Z (x 15, y 4-6): the column over the right end of the 2-tile step, the pit's edge. Fires when the player
+//   reaches the edge or jumps from it (a full jump from x 14 or later still passes through it), every route
+//   to the exit crosses it, and so does walking in. For the narrator line in [Narrator_1_1] (queues behind the intro, so it is true whenever it plays).
 id: 1-1
 title: Wake
 loop: 15
@@ -26,12 +35,12 @@ narrator: Narrator_1_1
 hint: A/D OR ARROW KEYS MOVE · SPACE JUMP
 ---
 ############################
-#..........................#
-#..........................#
-#..........................#
-#..........................#
-#........................X.#
-#........................X.#
+#...............####..p....#
+#................c....p....#
+#.....................p....#
+#..............Z......p....#
+#..............Z.........X.#
+#..............Z.........X.#
 #............###...#########
 #............###^^^#########
 #.P.....####################
@@ -42,3 +51,6 @@ legend:
 P spawn
 X exit
 ^ hazard visual=spikes lethal=true
+p decor look=pipe
+c decor look=cable
+Z zone

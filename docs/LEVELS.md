@@ -43,7 +43,8 @@ Teaches moving and jumping, and "this kills" before the first lie (Ece's playtes
 
 - Minimum echoes: 0. Single solution on purpose (tutorial).
 - Tell: none (no lie). The spikes are real, exactly as said: the player learns what a death looks and sounds like, and that the narrator is sometimes right.
-- Tests: `RoomSolutionTests.Room_1_1_IntendedSolution_Completes` (jumps over the spikes), `RoomSecondSolutionTests.Room_1_1_FallingIntoTheSpikePit_Kills_AndRestartsTheLoop`.
+- Shape (2026-12-28): the route, heights, spikes and the fall-in death are unchanged. A ceiling beam hangs over the pit (x 16-19, bottom 9; the highest head on the route is 7.5) with a short cable from it over the pit's middle (x 17, y 8), like a dead lamp cord; the room's real lamp stays where the code puts it (x 14). A pipe hangs from the ceiling over the run to the exit (x 22, y 6-9). The top-left strip stays open for the hint. Zone `Z` (x 15, y 4-6), the pit's edge on the 2-tile step: every route crosses it (jumping over the pit, and walking in). For the line "The spikes are not going anywhere. Neither am I." (true whenever it plays: it queues behind the intro).
+- Tests: `RoomSolutionTests.Room_1_1_IntendedSolution_Completes` (jumps over the spikes; zone `Z` fires), `RoomSecondSolutionTests.Room_1_1_FallingIntoTheSpikePit_Kills_AndRestartsTheLoop` (zone `Z` fires on the way in).
 
 ### 1-2 One Plate
 Teaches: end the loop on the plate, your echo holds it, you walk through. Single solution on purpose (tutorial: the hint walks the player through exactly one idea).
