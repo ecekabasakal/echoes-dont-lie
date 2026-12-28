@@ -221,3 +221,6 @@ What was built (details in `docs/LEVELS.md` and each room file's header):
 
 ## 2026-12-28 — Q36 build warnings (Ece)
 - The 2 Unity toolchain warnings in every WebGL build (lib_webgpu.js Firefox `#warning`, deprecated `$stackTrace`) are accepted. Not hidden with flags; documented in README "Known issues". Release status reads "0 errors, 2 Unity toolchain warnings".
+
+## 2026-12-28 — Echoes never block the player (Ece)
+- An echo must never block the only path in a way the player can't get past; a first-time player would not understand it. Already true by design (spec 4.3: echoes are solid only from above, the player walks through them sideways). The one exception found (an echo frozen mid-jump with its head a hair above the floor acted as a tiny invisible step) is fixed: the player steps up onto such a head. Tested in every room (`WalkFloorsAndPlatesTests`).
