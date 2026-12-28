@@ -185,6 +185,15 @@ namespace Echoes.Player
         // a PlatformEffector2D decides once when a contact begins and keeps that decision for the contact's
         // life, so a player who started inside an echo (e.g. at a stack of echoes) was pushed down by the head
         // above or fell through the head below.
+        //
+        // Step-up (developer decision 2026-12-28: an echo must never block the player): a solid head whose top is
+        // a hair above the feet (at most EchoHeadTopEpsilon, e.g. an echo frozen mid-jump just above a floor)
+        // would stop a walking player at its side. When the player is about to run into such a head this step,
+        // the player is lifted onto it instead (see EchoHeadStepUp). The lift is decided first, so the one-way
+        // pass below already uses the lifted feet (a second head a little higher must not turn solid while the
+        // player overlaps it). Known limit, left as is: the sweep uses the player's own velocity only, not a
+        // moving platform's carry, so a player standing still on a platform that carries them into such a head is
+        // not lifted (walking into it is).
         void UpdateEchoHeadCollisions(Vector2 velocity)
         {
             Bounds b = _collider.bounds;
@@ -193,13 +202,61 @@ namespace Echoes.Player
                 b.size.x + 2f * (Mathf.Abs(velocity.x) * dt + EchoHeadQueryMargin),
                 b.size.y + 2f * (Mathf.Abs(velocity.y) * dt + EchoHeadQueryMargin));
             int count = Physics2D.OverlapBox(b.center, size, 0f, _echoHeadFilter, _echoHeadHits);
+
+            float lift = 0f;
             for (int i = 0; i < count; i++)
             {
                 var head = _echoHeadHits[i];
-                bool solid = IsEchoHeadSolid(b.min.y, head.bounds.max.y);
+                Bounds h = head.bounds;
+                float headVelocityY = 0f;
+                var headBody = head.attachedRigidbody;
+                if (headBody != null && headBody.TryGetComponent(out Echo echo)) headVelocityY = echo.Velocity.y;
+                lift = Mathf.Max(lift, EchoHeadStepUp(b.min.x, b.max.x, b.min.y, velocity, dt, h.min.x, h.max.x, h.max.y, headVelocityY));
+            }
+            float feetY = b.min.y;
+            if (lift > 0f && HasHeadroom(b, lift))
+            {
+                _rb.position += new Vector2(0f, lift);
+                feetY += lift;
+            }
+
+            for (int i = 0; i < count; i++)
+            {
+                var head = _echoHeadHits[i];
+                bool solid = IsEchoHeadSolid(feetY, head.bounds.max.y);
                 if (Physics2D.GetIgnoreCollision(_collider, head) == solid)
                     Physics2D.IgnoreCollision(_collider, head, !solid);
             }
+        }
+
+        // Nothing solid of the world (walls, doors, platforms) in the strip the lift would move the player into.
+        bool HasHeadroom(Bounds b, float lift)
+        {
+            var center = new Vector2(b.center.x, b.max.y + lift * 0.5f);
+            var size = new Vector2(b.size.x * GroundProbeWidthFactor, lift);
+            int count = Physics2D.OverlapBox(center, size, 0f, _groundFilter, _groundHits);
+            for (int i = 0; i < count; i++)
+                if (_groundHits[i].gameObject.layer != Layers.EchoHead) return false;
+            return true;
+        }
+
+        // A lift that leaves the feet exactly at the head's top still catches the head's corner (the physics
+        // contact picks the side), so the player is lifted this much higher and settles onto the head by gravity.
+        public const float EchoHeadStepUpClearance = 0.02f;
+
+        // How far to lift the player onto an echo head this step (0 = no lift): the head is solid for the player
+        // (IsEchoHeadSolid), its top is above the feet, the player is not rising relative to it, and the player's
+        // box, swept by this step's horizontal move, overlaps the head's x range. Above-the-feet only: a player
+        // already standing on the head (feet at or above its top) is never moved.
+        public static float EchoHeadStepUp(float playerMinX, float playerMaxX, float feetY, Vector2 velocity, float dt,
+            float headMinX, float headMaxX, float headTopY, float headVelocityY = 0f)
+        {
+            float up = headTopY - feetY;
+            if (up <= 0f || !IsEchoHeadSolid(feetY, headTopY)) return 0f;
+            if (velocity.y - headVelocityY > EchoHeadVelocityEpsilon) return 0f;
+            float move = velocity.x * dt;
+            float minX = playerMinX + Mathf.Min(0f, move), maxX = playerMaxX + Mathf.Max(0f, move);
+            return minX < headMaxX && maxX > headMinX ? up + EchoHeadStepUpClearance : 0f;
         }
 
         public static bool IsEchoHeadSolid(float feetY, float headTopY) => feetY >= headTopY - EchoHeadTopEpsilon;

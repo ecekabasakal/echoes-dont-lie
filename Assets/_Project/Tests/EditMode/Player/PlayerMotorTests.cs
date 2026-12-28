@@ -286,5 +286,52 @@ namespace Echoes.Tests
             Assert.IsFalse(PlayerController.IsEchoHeadSolid(HeadTop - 1f, HeadTop), "standing inside the echo (stack)");
             Assert.IsFalse(PlayerController.IsEchoHeadSolid(HeadTop - 2f, HeadTop), "under a stack's top head");
         }
+
+        // Step-up onto an echo head at foot level (developer decision 2026-12-28). Player box x 0..0.8, feet at 1,
+        // walking right at 6 tiles/s (0.12 per step); a head x 0.9..1.7 just in reach this step.
+        const float StepDt = 0.02f;
+        const float C = PlayerController.EchoHeadStepUpClearance;
+
+        [Test]
+        public void EchoHeadStepUp_LiftsAWalkingPlayerOntoAHeadJustAboveTheFeet()
+        {
+            var walkRight = new Vector2(6f, 0f);
+            Assert.AreEqual(0.02f + C, PlayerController.EchoHeadStepUp(0f, 0.8f, 1f, walkRight, StepDt, 0.9f, 1.7f, 1.02f), 1e-5f);
+            Assert.AreEqual(0.045f + C, PlayerController.EchoHeadStepUp(0f, 0.8f, 1f, walkRight, StepDt, 0.9f, 1.7f, 1.045f), 1e-5f);
+            Assert.AreEqual(0.02f + C, PlayerController.EchoHeadStepUp(0f, 0.8f, 1f, new Vector2(-6f, 0f), StepDt, -0.9f, -0.1f, 1.02f), 1e-5f,
+                "walking left into it");
+            Assert.AreEqual(0.02f + C, PlayerController.EchoHeadStepUp(0f, 0.8f, 1f, Vector2.zero, StepDt, 0.5f, 1.3f, 1.02f), 1e-5f,
+                "already overlapping it");
+        }
+
+        [Test]
+        public void EchoHeadStepUp_Boundaries()
+        {
+            var walkRight = new Vector2(6f, 0f);
+            float eps = PlayerController.EchoHeadTopEpsilon;
+            Assert.AreEqual(0f, PlayerController.EchoHeadStepUp(0f, 0.8f, 1f, walkRight, StepDt, 0.9f, 1.7f, 1f), "up == 0: standing level, no lift");
+            Assert.AreEqual(eps + C, PlayerController.EchoHeadStepUp(0f, 0.8f, 0f, walkRight, StepDt, 0.9f, 1.7f, eps), 1e-6f,
+                "up == EchoHeadTopEpsilon: still solid, lifted");
+            float vEps = PlayerController.EchoHeadVelocityEpsilon;
+            Assert.AreEqual(0.02f + C, PlayerController.EchoHeadStepUp(0f, 0.8f, 1f, new Vector2(6f, vEps), StepDt, 0.9f, 1.7f, 1.02f), 1e-5f,
+                "relative vy == EchoHeadVelocityEpsilon: not rising, lifted");
+            Assert.AreEqual(0f, PlayerController.EchoHeadStepUp(1.7f, 2.5f, 1f, Vector2.zero, StepDt, 0.9f, 1.7f, 1.02f),
+                "minX == headMaxX: touching, not overlapping");
+            Assert.AreEqual(0f, PlayerController.EchoHeadStepUp(0.1f, 0.9f, 1f, Vector2.zero, StepDt, 0.9f, 1.7f, 1.02f),
+                "maxX == headMinX: touching, not overlapping");
+        }
+
+        [Test]
+        public void EchoHeadStepUp_LeavesEverythingElseAlone()
+        {
+            var walkRight = new Vector2(6f, 0f);
+            Assert.AreEqual(0f, PlayerController.EchoHeadStepUp(0f, 0.8f, 1.01f, walkRight, StepDt, 0.9f, 1.7f, 1f), "standing on or above it");
+            Assert.AreEqual(0f, PlayerController.EchoHeadStepUp(0f, 0.8f, 1f, walkRight, StepDt, 0.9f, 1.7f, 1.08f), "too high: not solid, walk through");
+            Assert.AreEqual(0f, PlayerController.EchoHeadStepUp(0f, 0.8f, 1f, walkRight, StepDt, 0.95f, 1.75f, 1.02f), "out of reach this step");
+            Assert.AreEqual(0f, PlayerController.EchoHeadStepUp(0f, 0.8f, 1f, new Vector2(-6f, 0f), StepDt, 0.9f, 1.7f, 1.02f), "walking away");
+            Assert.AreEqual(0f, PlayerController.EchoHeadStepUp(0f, 0.8f, 1f, new Vector2(6f, 3f), StepDt, 0.9f, 1.7f, 1.02f), "rising");
+            Assert.AreEqual(0.02f + C, PlayerController.EchoHeadStepUp(0f, 0.8f, 1f, new Vector2(6f, 3f), StepDt, 0.9f, 1.7f, 1.02f, 3f), 1e-5f,
+                "rising with the head (lift): still lifted");
+        }
     }
 }
