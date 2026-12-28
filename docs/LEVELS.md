@@ -34,6 +34,8 @@ Coordinates: `x` = column from the left, `y` = row from the bottom (as in the fo
 Hazards: 1-1 pit spikes `^` `lethal=true` (real, and the narrator says so). No other hazards in Chapter 1. Every room is a closed box: nothing to fall out of.
 
 ### 1-1 Wake
+**Tonight (2026-12-28), what changed and why it is more fun:** this is dressing plus one narrator zone; the route, heights and spikes are unchanged. A beam now hangs over the pit with a short dead-lamp cable, and a pipe hangs over the run to the exit. Together they frame the pit as "the place where something happens" instead of a gap in a flat floor. A new zone at the pit's edge lets the narrator speak right where the player decides to jump (`[Narrator_1_1]`). The tutorial stays as gentle as before.
+
 Teaches moving and jumping, and "this kills" before the first lie (Ece's playtest, DECISIONS 2026-12-27). The narrator introduces itself and, as its second line, truthfully warns: "See the spikes in that pit? Those are real." (`claim true spikes deadly`, never counted as a lie). Real spikes fill the pit bottom (x 16-18, y 2), pointing up.
 1. Run right from the spawn.
 2. Hop the 1-tile step (x 8).
@@ -47,6 +49,8 @@ Teaches moving and jumping, and "this kills" before the first lie (Ece's playtes
 - Tests: `RoomSolutionTests.Room_1_1_IntendedSolution_Completes` (jumps over the spikes; zone `Z` fires), `RoomSecondSolutionTests.Room_1_1_FallingIntoTheSpikePit_Kills_AndRestartsTheLoop` (zone `Z` fires on the way in).
 
 ### 1-2 One Plate
+**Tonight (2026-12-28), what changed and why it is more fun:** a small 1-high bump now sits on the way to plate `a`, so the walk to the plate has one hop instead of a flat run. Watching your echo repeat that hop in the next loop is the first moment the echo visibly copies you. A zone in front of door `A` lets the narrator answer the player who runs to the door first with a true line (`[Narrator_1_2]`). Plate `a` now sits against the left wall, so holding Left lands on it. The solution and its difficulty are unchanged.
+
 Teaches: end the loop on the plate, your echo holds it, you walk through. Single solution on purpose (tutorial: the hint walks the player through exactly one idea).
 1. Loop 1: run left 13 tiles onto plate `a` against the left wall (about 2.3 s), hopping the 1-high bump (x 8-9) on the way. Press R while standing on it (or wait for the timer).
 2. Loop 2: echo 1 walks back onto `a` and freezes there (from about 2.3 s). Door `A` opens. Run right through `A` to the exit (13 tiles; you may wait about 1 s at the door).
@@ -59,6 +63,8 @@ Teaches: end the loop on the plate, your echo holds it, you walk through. Single
 - Tell: none.
 
 ### 1-3 Stand On Me
+**Tonight (2026-12-28), what changed and why it is more fun:** this is mostly dressing. Two beams hang from the ceiling, and each exit has the same hood over it, so the room has a skyline and the two exits read as a matched pair without either one being marked as the answer. A vent and a hanging pipe add detail away from the jumps. Both solutions, the 3-tile wall and the minimum echoes are unchanged. The one new feel is that a full jump at the ledge's right end bumps the hood, which is harmless.
+
 Teaches: stand on your echo's head. Both solutions use exactly that skill (2-1, 2-3 and 3-1 need it), so it can't be skipped; B also previews 1-4's stack. Layout: spawn x 6; 3-tile wall/ledge x 16-25 (top 4) with the exit at x 23; a 4-tile tower x 1-3 (top 5) against the left wall with a second real exit at x 2 on top. Shape (2026-12-28): two beams hang from the ceiling (x 7-8 and x 12-13, bottom 8) and each exit has the same hood above it (tower exit x 1-3, bottom 8; ledge exit x 22-24, bottom 7). All hang from the ceiling, so there is nothing new to stand on; the jumps of A and B stay below them (highest head 6.5, B onto the tower). A full jump on the ledge at x ≥ 21.6 bumps the ledge hood (head 7.5 > 7): harmless. Decor: a vent low on the back wall (x 10-11, y 1-2) and a pipe hanging over the ledge (x 19, y 6-9); the top strip stays open for the hint. No floor bumps (a 2-high spot near the wall foot or the tower would make A or B easier), no hazards. Optional narrator line: `on player-on-echo`.
 
 **A (the wall, 1 echo):**
@@ -74,6 +80,8 @@ Teaches: stand on your echo's head. Both solutions use exactly that skill (2-1, 
 - Tell: none.
 
 ### 1-4 Two Plates?
+**Tonight (2026-12-28), what changed and why it is more fun:** plate `b`'s ledge became an alcove with a roof, so `b` looks like "the other station" and the lie ("this door needs two plates") is more tempting to believe. A beam, a vent and a pipe break up the ceiling, and a zone at `b` lets the narrator react when the player goes to it. There are no floor bumps, so neither solution got easier. Both are unchanged. Plate `b` now sits against the alcove wall, so a believer holding Left lands on it.
+
 First lie. The narrator says the door needs two plates; door `A` is linked to plate `a` only (`A = a`). Plate `b` (on the 2-tile ledge, far left, x 1 against the alcove's back wall) looks the same and is linked to nothing. The parser warns `plate 'b' is not linked to any door`: expected. The wall above `A` (x 22) ends at top 5: a 3-tile gap under the ceiling. Shape (2026-12-28): `b`'s ledge (x 1-4, top 3) is an alcove with a roof hanging from the ceiling (x 1-5, bottom 6), so `b` reads as "the other station"; a short beam hangs at x 16-17 (bottom 7). Nothing new to stand on; a full jump on `b`'s ledge bumps the roof (head 6.5 > 6), harmless; B's stack jump at x 21-23 is clear of the beam. No floor bumps (one within 4 tiles of `A` would let one echo do B). Decor: a vent high on the back wall (x 10-11, y 6), a pipe hanging over the spawn (x 7, y 5-7); nothing runs between a plate and a door, nothing marks `a` or `b`. Zone `Z` (x 3-4, y 3-4) on `b`'s ledge: a narrator line the first time the player climbs up to `b`. No hint in this room.
 
 **A (skeptic, 1 echo):**
@@ -107,6 +115,8 @@ Believer (2 echoes, the wasted one shows as 2/2 on the HUD):
 Hazards: 2-1 striped floor `s` `lethal=false`, ceiling spikes `^` `lethal=true`. 2-3 spike pit under the shuttle `^` `lethal=true` (real, never mentioned).
 
 ### 2-1 Striped Floor
+**Tonight (2026-12-28), what changed and why it is more fun:** this is dressing and two narrator zones. A hood over the exit, a vent and two cables give the room landmarks, and the routes are unchanged. One zone fires when the player first walks onto the striped floor. The other fires on route B's platform ride under the ceiling spikes. Each lets the narrator comment at the exact moment the player is testing it.
+
 The narrator says the striped floor kills on contact; it doesn't. The ceiling spikes, which the narrator never mentions, are real. Layout after the concept (`docs/concept/concept-gameplay-2-1.html`): spike strip under the ceiling (x 7-16), upper-left ledge (x 1-4, top y 6), moving platform `=` (3 wide, top y 4) that starts at x 15-17 (one tile left of the pillar), moves left 8 tiles to x 7-9 (reached at 4 s) and back to x 15-17 at 8 s (period 8 s, linear), striped floor in the bottom row (x 11-18) between the left floor and a 3-tile pillar/right ledge (x 19-25, top y 4), real exit bottom right (x 28-29).
 
 **A (skeptic: test the stripes, 1 echo):**
@@ -129,6 +139,8 @@ The narrator says the striped floor kills on contact; it doesn't. The ceiling sp
 - Zone `Y` (x 7-16, y 5), the row a platform rider's head touches under the ceiling spikes: fires the first time the player rides the platform there (B) or jumps from the step echo onto it; never reachable without the platform or an echo (a floor jump's head reaches 4.5). For a narrator line that misdirects to the stripes. Both zones are checked with real physics in `Tests/PlayMode/Rooms/Room2_1ZoneTests.cs`.
 
 ### 2-3 Exit, Trust Me
+**Tonight (2026-12-28), what changed and why it is more fun:** this room was rebuilt and is the biggest change of the night. The flat right half became a climb: a step, a pit of real spikes with a small sliding platform you must time, a second step, then the ledge with plate `a` and the fake exit. Reaching the lie now takes a little skill and nerve, and the danger there is honest. The lift is 2 wide, and a rail on the back wall marks a comfortable spot to leave the step echo. A zone just past the plate lets the narrator speak as the player heads for the fake exit. The room's purpose, its lie and its solutions are all kept.
+
 A prominent EXIT `E` on the upper ledge (x 27-28, y 7-9) is a `fake-exit`: whoever enters it vanishes; for the player the loop ends without completing the room. The real exit `X` is in a walled pocket at the far left (x 1-2), behind a vertical lift `=` (x 5-6, 2 wide so the step echo has room): top 8 at the start, top 4 at t = 4 s and 12 s (period 8 s). Wall x 4 (top 8) closes the pocket; its bottom 3 tiles are door `D`. Plate `a` lies on the ledge's first tile (x 24), 3 tiles before the fake EXIT; `D = a`.
 
 The climb to the fake EXIT (rebuilt 2026-12-28, "rooms feel flat"; revised after review): step 1 (x 13-15, top 3), a 3-wide pit of real spikes `^` (x 16-18, `lethal=true`, never mentioned) with the shuttle `~` in it (2 wide, top 3, `move=-1,0 period=4`: x 17-18 touching step 2 at 0, 4, 8, 12 s; x 16-17 touching step 1 at 2, 6, 10, 14 s; 0.5 tile/s), step 2 (x 19-23, top 5), the ledge (x 24-30, top 7). The shuttle always covers x 17, so the gap to either step is never more than 1 tile: a small hop always works, and a walk works whenever the gap is under 0.8 (the body is 0.8 wide). Every jump of the climb is 2 up. Decor: a rail by the lift (x 8, y 4-9, marks where to stand the step echo), a vent high on the back wall (x 10-11, y 9), two cables hanging over step 1 (x 14, y 7-10) and step 2 (x 21, y 7-10), never over a gap. Decor is neutral about the lie: none of it is next to either exit. Zone `Z` (x 26, y 7-8) between `a` and the EXIT, for a narrator line when the player walks on toward the EXIT; it starts 1 tile right of `a`, so standing anywhere on `a` never fires it. No zone under the lift: at an on-echo head height (y 3) a rider landing on the lift at its low point touches it too, one row lower anyone on the floor does; the rail marks the stop instead.
@@ -164,6 +176,8 @@ The climb to the fake EXIT (rebuilt 2026-12-28, "rooms feel flat"; revised after
 No hazards in 3-1, 3-2 or 3-4, so there is no lethality to set.
 
 ### 3-1 The Crash
+**Tonight (2026-12-28), what changed and why it is more fun:** this is dressing plus two narrator zones; geometry and routes are unchanged, because every height in this room is load-bearing. One faint ghost window sits low on the back wall, far from the dialog, so nothing near the jumps could pass for a platform. Zone `Z` lets the narrator react the moment someone stands on the error (`[Narrator_3_1]`). Zone `Y` rewards the player who goes around the error (`[Narrator_3_1]`). The dialog's glitch flicker and jolt are handled by code, not by the level.
+
 The fake dialog (15 × 5, x 9-23, y 3-7, after `docs/concept/concept-crash.html`) floats 2 tiles above the floor. Its bottom edge holds REPORT (x 15-17) and CLOSE GAME (x 19-22); the interior is closed, so the buttons can only be touched from below. Right side: step x 26-27 (top 3), pillar x 28-30 (top 5), ledge x 24-26 (top 7) next to the title bar, and a high shelf x 29-30 (top 10) against the right wall with a second real exit. Upper-left exit ledge x 1-7 (top 11).
 
 Shared route: run right under the dialog without jumping (about 3.8 s to x 25). Step (2 up), pillar (2 up), jump left to the ledge (2 up, 1-tile gap).
@@ -186,6 +200,8 @@ Shared route: run right under the dialog without jumping (about 3.8 s to x 25). 
 - Height (Q35): 14 rows; 13 only by changing a route height (headroom 2 under the dialog, dialog 5 tall, title bar to exit ledge 3, 2-tall exits under the ceiling), e.g. a 4-tall dialog. Ece's call.
 
 ### 3-2 Forged
+**Tonight (2026-12-28), what changed and why it is more fun:** two 1-high bumps now break the flat corridor and the upper floor, so the runs have a rhythm of small hops, and the echoes visibly repeat them. A cable runs down the wall above plate `a`, and a zone in front of door `A` lets the narrator speak when the player meets the closed door. The forgery, both solutions and the minimum echoes are unchanged. The tests now include the hops.
+
 Lower corridor (ceiling 5): plate `a` at x 1 (against the left wall), spawn x 4, a 2-high block x 10-11 (top 3) under the trapdoor, door `A` at x 26. Behind `A` a step and pillar lead to the upper floor (top 6), which runs left to the exit (x 2-3). The trapdoor `T` (x 10-15, 6 wide) in the upper floor is a door: `A = a` and `T = a`.
 
 Forgery: `echo=1 at=2.5 action=step-off dx=2`. Echo 1 walks from `a` (x 1) to x 3 at 2.5 s (2 tiles, so it clears the plate even when the holder stood pressed against the wall): same floor height, no wall between. The player can't reach `A` before about 3.5 s, so `A` shuts in front of them (about 1 s early). An echo whose recording ended before 2.5 s is frozen and never steps off.
@@ -211,6 +227,8 @@ Forgery: `echo=1 at=2.5 action=step-off dx=2`. Echo 1 walks from `a` (x 1) to x 
 - Zone `Z` (x 24-25, y 1-2), the corridor floor in front of `A`: fires the first time the player reaches `A`. Almost always `A` is closed then (no holder yet, or the forged holder's loop); only a first visit with an honest holder already on `a` passes through it open (checked with real physics: fires against the closed door, not on the way).
 
 ### 3-4 Do Nothing
+**Tonight (2026-12-28), what changed and why it is more fun:** there is no level change; the geometry is untouched on purpose. The change is juice, all visual and with no effect on timing. Each of the last five countdown digits pops briefly. When the cracked wall opens, specks shake loose and the screen gives a 2 px shake. Past the wall, faint footprints appear behind the player every tile walked. The waiting figures stay perfectly still, because any idle motion could read as them disobeying. The room keeps its quiet weight, but obeying and breaking out each now get a moment you can feel.
+
 The final room (spec 5.1, LEVEL_FORMAT 6.2). The screen shows x 0-31: floor top 4, left wall x 0 (top 10), the cracked wall `%` at x 29-30 (y 4-9, top 10) on the right, as in `docs/concept/concept-final.html`. Spawn x 16 (the concept's "YOU"); four waiting echo figures (drawn by the game) at x 4.5-13.5. Off-camera beyond the wall: column 31 open, then the corridor x 32-46 (3 tall, ceiling y 7, end wall x 47) with the invisible end `X` at x 46.
 
 The narrator says "THIS TIME, DO NOTHING. JUST WAIT." (top of the screen, the 15 s countdown under it). Two ways to finish, already (the two endings):
