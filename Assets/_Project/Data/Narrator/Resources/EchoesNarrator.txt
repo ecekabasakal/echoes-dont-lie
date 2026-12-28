@@ -125,6 +125,10 @@ on close-button: You are still here. How strange. Try again.
 on first-echo: Please do not stand on the error message.
 on loop-limit: No echoes left. Closing the game is still an option.
 on room-completed: You climbed out of a crash. I will note that.
+// draft (Q34): zone Z is the row right above the crash dialog's title bar.
+on zone-Z: This is embarrassing. Please do not read it.
+// draft (Q34): zone Y is the air just right of the ledge's right end (x 27-28, y 9), for B players who avoid the error.
+on zone-Y: Good. Stay away from it.
 
 // 3-2 Forged. Lie: one echo is forged. Caught when another echo stands on the plate the forged echo left.
 [Narrator_3_2]

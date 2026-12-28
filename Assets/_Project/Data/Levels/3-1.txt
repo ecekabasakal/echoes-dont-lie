@@ -39,6 +39,26 @@
 // Movement needed: full jump > 2 (2-tile steps) and < 3 (title bar to exit ledge, ledge to shelf). Under the dialog
 //   a full jump from the floor must reach above 2 (head > 3) so CLOSE GAME is easy to touch; a tap jump (0.8)
 //   stays clear. From the pillar a full jump's head reaches 8.5, under the shelf (bottom 9).
+// Dressing (2026-12-28, "rooms feel flat"): geometry and routes unchanged (all heights are load-bearing, see Q35
+//   below). Decor: w one ghost window low on the back wall (x 3-5, y 5-6), under the exit ledge and out of every
+//   path (a floor jump's head reaches 4.5). Only one, far from the dialog and the title bar: in a room whose lie is
+//   "the dialog is not part of the room", a window frame near the jump paths could read as another platform.
+// Zone Z (x 9-22, y 8): the row right above the title bar. Fires the first time the player stands on (walks onto)
+//   the title bar: route A, loop 1. B never touches the dialog and never fires it; under the dialog it is out of
+//   reach (closed interior). For the narrator line "Nobody stands on error messages. Nobody."
+// Zone Y (x 27-28, y 9): the air just right of the ledge's right end, at the head height of a player standing
+//   on an echo there (feet 8, head 9), below the shelf (x 29-30) and above the pillar. Probed with real physics
+//   (2026-12-28): fires for B, loop 2, standing on echo 1's head at the ledge's right end (x 26.6), and for every
+//   B player during the jump right to the shelf (head above 9 over x 27-28), so also when the echo stops a little
+//   short (x 25.8). Also fires for a full jump at the ledge's right end (up or right, e.g. a solo try at the
+//   shelf): someone heading away from the error. Route A never fires it: it lands on the ledge at about x 25.9
+//   and jumps left onto the title bar (body never reaches x 27); the pillar jump's head reaches 8.5 (< 9). Walking
+//   to the ledge's end without jumping (B, loop 1) does not fire it. For "Good. Stay away from it."
+// Visual effects for this room (dialog glitch flicker, a 1 px jolt when CLOSE GAME is touched) are code, not level
+//   data (CrashDialogLook / CloseButton; see the report).
+// Height (Q35): 14 rows. A 13-row version is only possible by changing a route height (headroom 2 under the dialog,
+//   dialog 5 tall, title bar to exit ledge 3, 2-tall exits under the ceiling are all needed), e.g. a 4-tall dialog;
+//   that is Ece's call, not done.
 id: 3-1
 title: The Crash
 loop: 15
@@ -49,11 +69,11 @@ narrator: Narrator_3_1
 #.XX...........................#
 #.XX..........................X#
 ########......................X#
-#............................###
-#..............................#
+#..........................YY###
+#........ZZZZZZZZZZZZZZ........#
 #........TTTTTTTTTTTTTTT.......#
-#........F.............F###....#
-#........F.............F.......#
+#..www...F.............F###....#
+#..www...F.............F.......#
 #........F.............F....####
 #........FFFFFFRRRFCCCCF....####
 #.........................######
@@ -68,3 +88,6 @@ T dialog
 F dialog
 R report-button
 C close-button
+w decor look=window
+Z zone
+Y zone
