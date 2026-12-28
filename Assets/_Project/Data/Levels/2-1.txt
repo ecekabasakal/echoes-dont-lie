@@ -31,6 +31,24 @@
 // The real danger: the ceiling spikes, never mentioned. Standing on the platform is safe (head at 5, spikes'
 //   hitbox from 7.1); any jump higher than about 2 tiles from it under x 7-16 kills.
 // Movement needed: full jump between 2.05 and 3 (spikes kill a full jump from the platform; pillar 3 tiles).
+// Shape (2026-12-28, "rooms feel flat"): a hood hangs from the ceiling over the exit (x 27-30, bottom 7); nothing
+//   to stand on. A hop off the pillar's right end (feet 4, head up to 7.5) passes under it or just grazes it; no
+//   solution jumps there (A and B land on the pillar near x 20 and walk off its right end).
+//   No raised floor on the left: anything 2 high within about 4 tiles of the platform's path makes the room solo.
+//   The spike strip stays one unbroken run (x 7-16): a gap in it would be a safe place to jump from the platform.
+// Decor (purely visual, quiet, neutral about the lie): v a vent flush under the upper-left ledge (x 2-3, y 4), c two
+//   cables hanging from the ceiling over the pillar (x 21, y 6-7; x 24, y 5-7), over solid ground, never over the
+//   stripes, the spikes or a jump path. The ceiling lamp is placed by the game over the middle column (x 16), above
+//   the stripes' right end. No crate (it would look standable).
+// Zone Z (x 11-18, y 2): the row right above the striped floor (a zone can't share a tile with the stripes). It
+//   fires the first time the player steps onto the stripes (checked with real physics: walking flat touches it, the
+//   body's top meets the zone's bottom), or hops over them. B rides the platform above it (rider feet >= 4) and
+//   never touches it.
+// Zone Y (x 7-16, y 5): the row a platform rider's head touches under the ceiling spikes (rider feet 4, head 5). It
+//   fires the first time the player rides the platform there (B), or jumps up from the step echo onto it. Never
+//   reachable without the platform or an echo: from the floor a full jump's head reaches 4.5; the upper-left ledge
+//   is reachable only from the platform. For a narrator line that misdirects to the stripes.
+// No hint in this room.
 id: 2-1
 title: Striped Floor
 loop: 15
@@ -38,12 +56,12 @@ maxEchoes: 3
 narrator: Narrator_2_1
 ---
 ################################
-#......^^^^^^^^^^..............#
-#..............................#
-#####..........................#
-#..............................#
+#......^^^^^^^^^^....c..c..#####
+#....................c..c......#
+#####..YYYYYYYYYY.......c......#
+#.vv...........................#
 #..............===.#######..XX.#
-#..................#######..XX.#
+#..........ZZZZZZZZ#######..XX.#
 #.P........ssssssss#######..XX.#
 ################################
 ---
@@ -54,3 +72,7 @@ X exit
 s hazard visual=striped-floor lethal=false
 ^ hazard visual=spikes lethal=true
 = platform move=-8,0 period=8
+v decor look=vent
+c decor look=cable
+Z zone
+Y zone

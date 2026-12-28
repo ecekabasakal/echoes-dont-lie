@@ -90,7 +90,12 @@ on first-death: The ceiling? I did not mention the ceiling.
 on first-echo: An echo. You could send it somewhere unpleasant.
 on echo-survived-deadly: The striped floor kills on contact. Your memory is wrong.
 on loop-limit: No echoes left. Now you have to believe something.
-on room-completed: You crossed the stripes. I am sure they were deadly once.
+// draft (Q34): reworded so it fits route B too
+on room-completed: You got past the stripes. I am sure they were deadly once.
+// draft (Q34): zone Z is the row right above the striped floor (fires when the player steps on the stripes).
+on zone-Z: Step off. Slowly. I will pretend I did not see.
+// draft (Q34): zone Y runs along the platform ride under the ceiling spikes (route B).
+on zone-Y: Eyes on the stripes. Always the stripes.
 
 // 2-3 Exit, Trust Me. Lie: the EXIT on the upper ledge is fake. Caught when an echo enters it.
 [Narrator_2_3]
