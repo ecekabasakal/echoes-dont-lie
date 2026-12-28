@@ -34,20 +34,43 @@ namespace Echoes.Tests
         public IEnumerator Room_1_2_IntendedSolution_Completes()
         {
             yield return StartRoom("1-2");
-            var plate = PlateNear(2.5f);
+            var plate = PlateNear(1.5f);
             var door = VerticalDoor();
 
-            // Loop 1: run left onto plate a (x 2), press R.
-            yield return RunTo(2.5f, "plate a (x 2)");
+            // Loop 1: run left, hop the bump (x 8-9, top 2), onto plate a (x 1, against the wall), press R.
+            yield return JumpAt(-1, 10.6f, 1f, float.NaN, "hop the 1-high bump (x 8-9)");
+            yield return RunTo(1.6f, "plate a (x 1)");
             Assert.IsTrue(plate.IsActive, "standing on plate a");
             Assert.IsTrue(door.IsOpen, "door A opens while a is held");
             yield return EndLoopWithR("loop 1 on plate a");
 
-            // Loop 2: echo 1 walks back onto a and holds it; run right through A to the exit.
+            // Loop 2: echo 1 replays the hop and holds a; run right to the closed door A (zone Z in front of it),
+            // then through A to the exit.
+            Assert.IsFalse(game.Narrator.Room.HasFiredZone('Z'), "loop 1 never went right of the spawn");
+            yield return RunTo(20.4f, "the closed door A (x 21)", 2f);
+            Assert.IsFalse(door.IsOpen, "A is still closed: echo 1 is not on a yet");
+            Assert.IsTrue(game.Narrator.Room.HasFiredZone('Z'), "standing at the closed door fires zone Z");
             Hold(1);
             yield return UntilCompleted("door A to open (echo 1 on a) and the exit (x 27)", 8f);
 
             AssertCompleted(2, 1);
+        }
+
+        // QA round 6 (2026-12-28): a first-timer holds Left until the wall stops them. Plate a is against the wall
+        // (x 1), so "run into the wall" is "stand on the plate"; before, it was at x 2 and the wall stop (x ~1.4)
+        // was off it, which wasted an echo on R.
+        [UnityTest]
+        public IEnumerator Room_1_2_HoldingLeftIntoTheWall_StandsOnThePlate()
+        {
+            yield return StartRoom("1-2");
+            var plate = PlateNear(1.5f);
+            yield return JumpAt(-1, 10.6f, 1f, float.NaN, "hop the 1-high bump (x 8-9)");
+            yield return RunUntil(-1, () => X < 1.6f, "hold Left into the left wall");
+            Hold(-1);
+            yield return Steps(25);
+            Hold(0);
+            Assert.AreEqual(1f, Feet, 0.1f, "on the floor");
+            Assert.IsTrue(plate.IsActive, "pressed against the wall = standing on plate a");
         }
 
         [UnityTest]

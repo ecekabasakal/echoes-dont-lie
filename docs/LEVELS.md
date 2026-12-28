@@ -48,11 +48,14 @@ Teaches moving and jumping, and "this kills" before the first lie (Ece's playtes
 
 ### 1-2 One Plate
 Teaches: end the loop on the plate, your echo holds it, you walk through. Single solution on purpose (tutorial: the hint walks the player through exactly one idea).
-1. Loop 1: run left 12 tiles onto plate `a` (about 2 s). Press R while standing on it (or wait for the timer).
-2. Loop 2: echo 1 walks back onto `a` and freezes there (from about 2 s). Door `A` opens. Run right through `A` to the exit (13 tiles; you may wait about 1 s at the door).
+1. Loop 1: run left 13 tiles onto plate `a` against the left wall (about 2.3 s), hopping the 1-high bump (x 8-9) on the way. Press R while standing on it (or wait for the timer).
+2. Loop 2: echo 1 walks back onto `a` and freezes there (from about 2.3 s). Door `A` opens. Run right through `A` to the exit (13 tiles; you may wait about 1 s at the door).
 
-- Minimum echoes: 1. Solo is impossible: `A` (`A = a`) is open only while `a` is held, and `a` is 19 tiles from `A`.
+- Minimum echoes: 1. Solo is impossible: `A` (`A = a`) is open only while `a` is held, and `a` is 20 tiles from `A`.
 - Door `A` is floor-to-ceiling with wall above it, so an echo's head can't be used to get over it.
+- Shape (2026-12-28): a 1-high, 2-wide bump on the floor between the spawn and `a` (x 8-9, top 2): the same hop as 1-1's first step; echo 1 replays it and still reaches `a` at about 2.3 s. It is never on the way to the door and can't help over it (A is floor-to-ceiling). Zone `Z` (x 20, y 1-3), right in front of door `A`: fires the first time the player walks up to the closed door (a first-timer's loop 1, or loop 2 at about 1 s, before echo 1 holds `a`). For the zone-`Z` line in `[Narrator_1_2]` (worded to be true with the door open or closed: it queues behind the intro).
+- Plate `a` is against the left wall (x 1; QA round 6, 2026-12-28): holding Left until the wall stops you puts you on it. At x 2 (before) the wall stop was off the plate and R wasted an echo.
+- Tests: `RoomSolutionTests.Room_1_2_IntendedSolution_Completes`, `RoomSolutionTests.Room_1_2_HoldingLeftIntoTheWall_StandsOnThePlate`.
 - Tell: none.
 
 ### 1-3 Stand On Me
