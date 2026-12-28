@@ -218,3 +218,6 @@ What was built (details in `docs/LEVELS.md` and each room file's header):
 - 3-1 B: a high shelf (x 29-30, top 10) with a second exit, reached from an echo on the right ledge; never touches the dialog.
 - 3-2 B: a 2-high block (x 10-11, top 3) under trapdoor `T`; a frozen holder keeps `A` and `T` open and a step echo on the block lets you jump up through `T`. Solution A now hops the block on the way to `A`.
 - 3-4: obey / disobey (unchanged).
+
+## 2026-12-28 — Q36 build warnings (Ece)
+- The 2 Unity toolchain warnings in every WebGL build (lib_webgpu.js Firefox `#warning`, deprecated `$stackTrace`) are accepted. Not hidden with flags; documented in README "Known issues". Release status reads "0 errors, 2 Unity toolchain warnings".

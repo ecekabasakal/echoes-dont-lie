@@ -52,6 +52,11 @@ python3 -m http.server 8000 --directory Builds/WebGL
 ```
 Then open http://localhost:8000. Click the game once so it gets keyboard focus.
 
+## Known issues
+- Every WebGL build reports **0 errors and 2 warnings**. Both warnings come from Unity's own emscripten link step, not from the game's code, and settings cannot remove them (accepted 2026-12-28, Q36):
+  1. a `#warning` about Firefox in Unity's bundled `lib_webgpu.js` (Unity always links its WebGPU library, even with WebGL2 only);
+  2. a notice that the exported `$stackTrace` symbol is deprecated.
+
 ## Docs
 - Spec: [`docs/EchoesDontLie.md`](docs/EchoesDontLie.md) · Plan: [`docs/PLAN.md`](docs/PLAN.md)
 - [`docs/GDD.md`](docs/GDD.md) · [`docs/CREDITS.md`](docs/CREDITS.md) · [`docs/DECISIONS.md`](docs/DECISIONS.md) · [`docs/QUESTIONS.md`](docs/QUESTIONS.md) · [`docs/LEVEL_FORMAT.md`](docs/LEVEL_FORMAT.md) · [`docs/NARRATOR_SCRIPT.md`](docs/NARRATOR_SCRIPT.md)
