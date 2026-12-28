@@ -1,9 +1,58 @@
 # Overnight log — 2026-12-27 → 12-28 (polish night)
 
 ## Morning report
-(written at the end of the night)
+**All 4 tasks done.** Everything is on `preview/all` (pushed). Nothing merged into main, Pages not republished.
+
+**Tasks**
+1. Text layout: done (hints sit in free space, wrap, never cut off).
+2. Typing sound: done (softer, lower, one blip per word).
+3. Rooms more exciting: done. All 9 rooms, one commit each, same lies and solutions (A and B), no new controls. Per room in `docs/LEVELS.md` ("Tonight: what changed and why it is more fun").
+4. Final pass: done, except Safari (see below).
+
+**Rooms**
+- 1-1: beam and a dead lamp cord over the spike pit; a line at the pit's edge.
+- 1-2: a small hop on the way to the plate; plate against the wall (holding Left lands on it); a line at the door.
+- 1-3: ceiling beams, matching hoods over both exits; a line for standing on your own echo.
+- 1-4: plate b in a roofed alcove, against its wall (more tempting to believe); a line at plate b.
+- 2-1: exit hood, vent, cables; lines on the stripes and on the platform ride under the spikes.
+- 2-3: the big one. The climb to the fake EXIT now has steps, a real spike pit and a sliding platform; a rail marks where to leave the echo for route A.
+- 3-1: ghost window; the crash dialog flickers and jolts when CLOSE GAME is touched; lines on the title bar and for players who avoid the error.
+- 3-2: small hops in the corridor and upstairs; a line at door A.
+- 3-4: countdown digits pop in the last 5 s; the crack opens with specks and a small shake; footstep specks in the white corridor.
+
+**Review and QA findings (all fixed unless listed in the open questions)**
+- Screen shake never showed (camera bug): fixed.
+- EXIT labels overflowed 1-tile doors; short cables looked like squiggles: fixed.
+- 2-3 route A was too hard to hit: lift and rail moved, 5 stop points tested.
+- 1-2 and 1-4 (old bug): a first-timer running into the wall stopped OFF the plate and wasted an echo: plates moved against the wall, tested.
+- Countdown pop was blurry: now a crisp font-size step.
+- New narrator lines reworded so they stay true even when they play late (they wait behind the intro: Q38).
+- A flaky 3-1 test: fixed at the root (tests now start every loop on the same physics step).
+
+**Tests and build**
+- EditMode 920/920, PlayMode 104/104 (run by the lead at the end).
+- Release WebGL build: 0 errors, 14 MB; only the 2 accepted emscripten warnings (Q36). Demo build: 0 errors, 0 warnings.
+- Chrome, muted: the whole game twice from the title (all A + obey, all B + disobey), pause/resume/restart, both endings, back to title. 0 console errors.
+- Safari: **not checked.** It needs Safari > Settings > Advanced > "Show features for web developers", then Developer > "Allow remote automation", so we can confirm it is muted before pressing any key. Your setting, so I left it.
+- Contact sheets: `docs/preview/rooms-after.png` and `docs/preview/rooms-before-after.png`.
+
+**Play the newest build with sound**
+```
+cd ~/Projects/echoes-dont-lie/.claude/worktrees/preview && tools/demo-local.sh "Google Chrome"
+```
+(PgUp/PgDn jump between rooms; Ctrl+C stops the server.) Things to try:
+1. 2-3: climb to the fake EXIT over the spike pit and the sliding platform.
+2. 3-1: jump into CLOSE GAME from below and watch the dialog jolt.
+3. 3-4: wait out the countdown (the last 5 digits pop), then replay and walk away (the crack, the corridor footsteps).
+4. 1-2 and 1-4: run into the left wall and see that you land on the plate.
+5. Listen to the two ending sounds: are they loud enough? (Q40)
+
+**Open questions** (in `docs/QUESTIONS.md`): new tonight: Q33 (2-3 EXIT sign), Q34 (approve tonight's narrator lines), Q35 (3-1 HUD overlap), Q37 (2-3 third route), Q38 (late zone lines), Q39 (1-4 end line), Q40 (ending volume). Older: Q10c, Q20, Q22-Q30, font license check.
+
+**Not fixed, small:** in 1-3 the loop-2 line "Now wait under the ledge" points to route A even when you play route B; the 1-4 believer can overshoot plate b on the jump (stops at the wall, fine now); the 3-2 closed trapdoor looks exactly like the floor (by design, it shows when it opens).
 
 ## Log (newest first)
+- 19:50 **Task 4 done.** Lead ran EditMode 920/920 + PlayMode 104/104 and the release build (0 errors). qa-text played the whole game twice in Chrome, muted (0 console errors); Safari skipped (mute cannot be verified without remote automation). Contact sheets committed. All helpers and processes stopped.
 - 19:25 **Task 3 done:** all 9 rooms committed, per-room notes in `docs/LEVELS.md` ("Tonight: what changed and why it is more fun"). Task 4 started: lead runs full EditMode + PlayMode; qa-text plays the whole game twice (all A + obey, all B + disobey) in Chrome, then Safari, muted.
 - 19:20 **1-2 committed; 1-4 plate fix committed.** 1-2 built by ld-plan (1-high bump on the way to the plate, zone at door A), reviewed by rev-text (OK; zone line plays late = Q38), line by nw-lines ("This door has no opinion of you. Only of the plate.", true with the door open or closed). QA round 6 found (old bug) that a first-timer holding Left stopped OFF the plate in 1-2 and 1-4 and wasted an echo: ld-plan moved both plates against the wall + a test per room; review rev-text OK; QA round 7 OK in the browser (plates still read as plates).
 - 19:15 **Final independent review** (rev-juice, read-only): Style E OK; colours OK (blue 220° → red 360°, one per room, white text contrast ≥ 6:1); narrator tone OK (lies stay lies, truths stay true); text minor (1-4 end line = Q39); sound minor (endings quieter than a jump = Q40; all 23 sounds listed in CREDITS).
