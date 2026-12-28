@@ -105,7 +105,7 @@ namespace Echoes.World
 
         // Adds a child renderer covering `size` (world units) with the sprite's Style E look:
         //  - Block / DoorOpen (doors, moving platforms): Simple, scaled to the rect, Wall material
-        //    (4 px top edge + 50% checker). Door swaps Block <-> DoorOpen on the same renderer.
+        //    (4 px top edge + 50% checker). Door: a Block panel over a DoorOpen fill.
         //  - Solid (plates, dialog parts): tiled, plain white.
         //  - Cracked: tiled, 50% checker fill through the crack mask.
         //  - Hazards: spikes tiled solid white; striped floor Simple with the StripedFloor material.

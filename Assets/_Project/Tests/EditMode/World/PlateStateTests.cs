@@ -136,9 +136,33 @@ namespace Echoes.Tests
             float released = plate.VisualHeightNow;
             var echo = WorldTestUtil.MakeEcho(root.transform);
             plate.Refresh(new List<Collider2D> { WorldTestUtil.BodyCollider(echo) });
-            Assert.Less(plate.VisualHeightNow, released);
+            Assert.IsTrue(plate.IsActive, "active at once; only the look tweens");
+            Assert.IsTrue(plate.IsTweening);
+            plate.TickVisual(PressurePlate.PressSeconds * 0.5f);
+            Assert.Less(plate.VisualHeightNow, released, "halfway down");
+            Assert.Greater(plate.VisualHeightNow, PressurePlate.PressedVisualHeight);
+            plate.TickVisual(PressurePlate.PressSeconds);
+            Assert.IsFalse(plate.IsTweening);
+            Assert.AreEqual(PressurePlate.PressedVisualHeight, plate.VisualHeightNow, 1e-5f);
             plate.ResetToLoopStart();
+            Assert.IsFalse(plate.IsTweening, "a loop reset snaps");
             Assert.AreEqual(released, plate.VisualHeightNow);
+        }
+
+        [Test]
+        public void ReleasedPlate_TweensBackUp()
+        {
+            var plate = MakePlate();
+            var echo = WorldTestUtil.MakeEcho(root.transform);
+            plate.Refresh(new List<Collider2D> { WorldTestUtil.BodyCollider(echo) });
+            plate.TickVisual(1f);
+            plate.Refresh(new List<Collider2D>());
+            Assert.IsFalse(plate.IsActive);
+            Assert.AreEqual(PressurePlate.PressedVisualHeight, plate.VisualHeightNow, 1e-5f, "starts from where it was");
+            plate.TickVisual(1f);
+            Assert.AreEqual(PressurePlate.VisualHeight, plate.VisualHeightNow, 1e-5f);
+            var visual = plate.transform.Find("Visual");
+            Assert.AreEqual(-0.5f, visual.localPosition.y - visual.localScale.y * 0.5f, 1e-5f, "bottom stays on the floor");
         }
     }
 }

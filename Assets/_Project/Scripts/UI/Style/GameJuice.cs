@@ -1,7 +1,11 @@
 using System;
+using System.Collections.Generic;
+using Echoes.Levels;
 using Echoes.Loop;
+using Echoes.Narrator;
 using Echoes.Player;
 using Echoes.Recording;
+using Echoes.World;
 using UnityEngine;
 
 namespace Echoes.Style
@@ -10,6 +14,8 @@ namespace Echoes.Style
     // echo dissolves (death or fake-exit vanish) and dust when the player or a replaying echo lands after a
     // fall of at least one tile. Visual only: it reads the player, the echoes and their recordings and
     // changes nothing in them. Nothing fires while Blocked (paused, final room ending).
+    // Added 2026-12-28: the player dissolves into specks on death too, a pressed plate puffs PlateSpecks, and
+    // a caught lie pulses a white outline around its subject(s) with a small shake and specks ("caught!").
     public sealed class GameJuice : MonoBehaviour
     {
         public const int PlayerDeathShakePx = 4;
@@ -23,6 +29,14 @@ namespace Echoes.Style
         public const float LandingSeconds = 0.3f;
         public const float LandingMinFall = 1f; // tiles
         public const float PlayerLandingAlpha = 0.6f;
+        public const float PlayerDissolveAlpha = 1f;
+        public const int PlateSpecks = 2;
+        public const float PlateSpeckSeconds = 0.25f;
+        public const float PlateSpeckAlpha = 0.6f;
+        public const int LieCaughtShakePx = 2;
+        public const float LieCaughtShakeSeconds = 0.15f;
+        public const int LieCaughtSpecks = 6;
+        public const int LieCaughtMaxOutlines = 6;
 
         const int MaxTracked = 32;
 
@@ -34,6 +48,15 @@ namespace Echoes.Style
         Func<bool> blocked;
 
         public JuiceParticles Particles { get; private set; }
+        public LiePulse Pulse { get; private set; }
+        public int LieCaughtCount { get; private set; }
+        public bool HasRoom => room != null;
+
+        // The bound room (for plates and lie subjects).
+        LoadedRoom room;
+        RoomNarration narration;
+        readonly List<Transform> subjectTargets = new List<Transform>(LieCaughtMaxOutlines);
+        readonly List<Rect> subjectRects = new List<Rect>(LieCaughtMaxOutlines);
 
         // Player landing state.
         bool playerWasGrounded = true;
@@ -46,18 +69,66 @@ namespace Echoes.Style
 
         public void Bind(PlayerController player, LoopManager loop, Func<Camera> camera, Func<bool> blocked)
         {
+            Unsubscribe();
             this.player = player;
             this.loop = loop;
             spawner = loop != null ? loop.EchoSpawner : null;
             this.camera = camera;
             this.blocked = blocked;
             if (Particles == null) Particles = JuiceParticles.Create(transform);
+            if (Pulse == null) Pulse = LiePulse.Create(transform);
             if (player != null) player.Died += OnPlayerDied;
+            if (loop != null)
+            {
+                loop.Controller.EchoesCleared += OnEchoesCleared;
+            }
         }
 
         void OnDestroy()
         {
+            Unsubscribe();
+            UnbindRoom();
+        }
+
+        void Unsubscribe()
+        {
             if (player != null) player.Died -= OnPlayerDied;
+            if (loop != null)
+            {
+                loop.Controller.EchoesCleared -= OnEchoesCleared;
+            }
+        }
+
+        // Clear echoes restarts the room from scratch: nothing of the old run stays on screen. A plain new loop
+        // clears nothing: a lie caught on a loop's last step must still be seen, and a death's dissolve plays
+        // out over the respawn.
+        void OnEchoesCleared()
+        {
+            if (Particles != null) Particles.Clear();
+            if (Pulse != null) Pulse.Clear();
+            var shake = Shake(false);
+            if (shake != null) shake.Stop();
+        }
+
+
+        // A freshly built room (after its narration began). narration may be null (no script).
+        public void BindRoom(LoadedRoom loadedRoom, RoomNarration roomNarration)
+        {
+            UnbindRoom();
+            room = loadedRoom;
+            narration = roomNarration;
+            if (narration != null) narration.LieCaught += OnLieCaught;
+            if (room != null)
+                foreach (var plate in room.Plates) if (plate != null) plate.ActiveChanged += OnPlateChanged;
+        }
+
+        public void UnbindRoom()
+        {
+            if (narration != null) narration.LieCaught -= OnLieCaught;
+            if (room != null)
+                foreach (var plate in room.Plates) if (plate != null) plate.ActiveChanged -= OnPlateChanged;
+            narration = null;
+            room = null;
         }
 
         bool IsBlocked => blocked != null && blocked();
@@ -66,6 +137,7 @@ namespace Echoes.Style
         public void Clear()
         {
             if (Particles != null) Particles.Clear();
+            if (Pulse != null) Pulse.Clear();
             var shake = Shake(false);
             if (shake != null) shake.Stop();
             Array.Clear(trackedEcho, 0, MaxTracked);
@@ -87,6 +159,104 @@ namespace Echoes.Style
             if (IsBlocked) return;
             var s = Shake(true);
             if (s != null) s.Kick(PlayerDeathShakePx, PlayerDeathShakeSeconds);
+            if (player != null && Particles != null)
+                Particles.Burst(player.Position, DissolveSpecks, 2.5f, 1f, DissolveSeconds, PlayerDissolveAlpha);
+        }
+
+        void OnPlateChanged(PressurePlate plate, bool active, bool byPlayer)
+        {
+            if (!active || IsBlocked || plate == null || Particles == null) return;
+            Particles.Burst(plate.TopCenter + new Vector2(0f, JuiceParticles.SpeckSize * 0.5f), PlateSpecks, 1.5f, 0.6f,
+                PlateSpeckSeconds, PlateSpeckAlpha, true);
+        }
+
+        // RoomNarration.LieCaught: one pulse per caught lie (outline around its subjects, shake, specks). Objects
+        // still pulsing are skipped (two lies about one subject caught together pulse once); at most
+        // LieCaughtSpecks specks in all.
+        void OnLieCaught(NarratorLine lie, int index)
+        {
+            if (IsBlocked || lie == null) return;
+            LieCaughtCount++;
+            FindSubjects(room, lie.Subject, subjectTargets, subjectRects);
+            for (int i = subjectRects.Count - 1; i >= 0; i--)
+                if (Pulse != null && Pulse.IsPulsing(subjectTargets[i]))
+                {
+                    subjectTargets.RemoveAt(i);
+                    subjectRects.RemoveAt(i);
+                }
+            int n = subjectRects.Count;
+            if (n == 0) return;
+            for (int i = 0; i < n; i++)
+            {
+                if (Pulse != null) Pulse.Play(subjectTargets[i], subjectRects[i]);
+                int specks = LieCaughtSpecks / n + (i < LieCaughtSpecks % n ? 1 : 0);
+                if (Particles != null && specks > 0)
+                    Particles.Burst(subjectRects[i].center, specks, 2.5f, 1f, DissolveSeconds, 1f);
+            }
+            var s = Shake(true);
+            if (s != null) s.Kick(LieCaughtShakePx, LieCaughtShakeSeconds);
+        }
+
+        // The objects of `room` a lie about `subject` is about, as (transform, world rect of its box), at most
+        // LieCaughtMaxOutlines. Plate subjects prefer the plates held right now (the one the echo stands on).
+        public static void FindSubjects(LoadedRoom room, string subject, List<Transform> targets, List<Rect> rects)
+        {
+            targets.Clear();
+            rects.Clear();
+            if (room == null || subject == null) return;
+            switch (subject)
+            {
+                case LieSubjects.Plate:
+                case LieSubjects.ForgedPlate:
+                    AddPlates(room, targets, rects);
+                    break;
+                case LieSubjects.DoorOnePlate:
+                    foreach (var d in room.Doors) Add(d, targets, rects);
+                    AddPlates(room, targets, rects);
+                    break;
+                case LieSubjects.Door:
+                    foreach (var d in room.Doors) Add(d, targets, rects);
+                    break;
+                case LieSubjects.StripedFloor:
+                case LieSubjects.Spikes:
+                    foreach (var h in room.Hazards)
+                        if (h != null && LieProbe.SubjectFor(h.Visual) == subject) Add(h, targets, rects);
+                    break;
+                case LieSubjects.MovingPlatform:
+                    foreach (var m in room.Platforms) Add(m, targets, rects);
+                    break;
+                case LieSubjects.CrashDialog:
+                    foreach (var b in room.DialogBlocks) Add(b, targets, rects);
+                    break;
+                case LieSubjects.WallCrack:
+                    foreach (var w in room.CrackedWalls) Add(w, targets, rects);
+                    break;
+                case LieSubjects.CloseButton:
+                    foreach (var c in room.CloseButtons) Add(c, targets, rects);
+                    break;
+                case LieSubjects.FakeExit:
+                    foreach (var e in room.Exits) if (e != null && e.IsFake) Add(e, targets, rects);
+                    break;
+            }
+        }
+
+        static void AddPlates(LoadedRoom room, List<Transform> targets, List<Rect> rects)
+        {
+            int before = rects.Count;
+            foreach (var p in room.Plates) if (p != null && p.IsActive) Add(p, targets, rects);
+            if (rects.Count == before) foreach (var p in room.Plates) Add(p, targets, rects);
+        }
+
+        // The object's first box (its solid or trigger), even while disabled (an open door).
+        static void Add(Component c, List<Transform> targets, List<Rect> rects)
+        {
+            if (c == null || rects.Count >= LieCaughtMaxOutlines || !c.TryGetComponent(out BoxCollider2D box)) return;
+            var t = box.transform;
+            Vector2 center = t.TransformPoint(box.offset);
+            var scale = t.lossyScale;
+            Vector2 size = new Vector2(box.size.x * Mathf.Abs(scale.x), box.size.y * Mathf.Abs(scale.y));
+            targets.Add(t);
+            rects.Add(new Rect(center - size * 0.5f, size));
         }
 
         void LateUpdate()

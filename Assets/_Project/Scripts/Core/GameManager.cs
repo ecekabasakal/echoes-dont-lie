@@ -252,6 +252,7 @@ namespace Echoes.Core
             EnsureNarrator();
             Narrator.BeginRoom(room, Loop, Player);
             if (Sfx != null) Sfx.BindRoom(room, Narrator.Room);
+            Juice.BindRoom(room, Narrator.Room); // plate specks, lie-caught pulse (visual only)
 
             FrameCamera(def);
             // One fixed background per room, warmer later in the order (RoomPalette); restarting keeps it.
@@ -273,6 +274,7 @@ namespace Echoes.Core
             if (Narrator != null) Narrator.EndRoom(keepNarratorLine);
             keepNarratorLine = false;
             if (Sfx != null) Sfx.UnbindRoom();
+            if (Juice != null) Juice.UnbindRoom();
             foreach (var exit in room.Exits)
             {
                 if (exit == null) continue;

@@ -1,12 +1,18 @@
+using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.Rendering;
 
 namespace Echoes.Style
 {
     // Small death shake (juice, approved 2026-12-17). Lives on the game camera. The offset is applied only
-    // while URP renders this camera (beginCameraRendering) and removed right after (endCameraRendering), so
+    // while URP renders the frame (beginContextRendering) and removed right after (endContextRendering), so
     // the camera's transform always holds its rest position for everything else (room framing, the final
-    // room's pan): the camera can never drift. Whole reference pixels; a new kick replaces a weaker one and
+    // room's pan): the camera can never drift.
+    // Context, not camera, events on purpose: the Game camera's PixelPerfectCamera sets an explicit
+    // worldToCameraMatrix from the transform in ITS beginCameraRendering handler, which runs before ours (it was
+    // enabled first), so moving the transform per camera came too late and the shake never rendered. Applied
+    // before any camera begins, the pixel-perfect snap reads the shaken position (whole reference px, so the
+    // snap keeps it). Whole reference pixels; a new kick replaces a weaker one and
     // never adds to it. Screen-space overlay canvases are not moved. Scaled time: frozen while paused, and the
     // owner's Blocked check (pause, ending) cancels it outright.
     [RequireComponent(typeof(Camera))]
@@ -62,14 +68,14 @@ namespace Echoes.Style
 
         void OnEnable()
         {
-            RenderPipelineManager.beginCameraRendering += OnBeginCamera;
-            RenderPipelineManager.endCameraRendering += OnEndCamera;
+            RenderPipelineManager.beginContextRendering += OnBeginContext;
+            RenderPipelineManager.endContextRendering += OnEndContext;
         }
 
         void OnDisable()
         {
-            RenderPipelineManager.beginCameraRendering -= OnBeginCamera;
-            RenderPipelineManager.endCameraRendering -= OnEndCamera;
+            RenderPipelineManager.beginContextRendering -= OnBeginContext;
+            RenderPipelineManager.endContextRendering -= OnEndContext;
             Restore();
         }
 
@@ -93,15 +99,13 @@ namespace Echoes.Style
             return new Vector2Int(dir.x * a, dir.y * a);
         }
 
-        void OnBeginCamera(ScriptableRenderContext context, Camera camera)
+        void OnBeginContext(ScriptableRenderContext context, List<Camera> cameras)
         {
-            if (camera == cam) Apply();
+            if (cameras != null && cameras.Contains(cam)) Apply();
         }
 
-        void OnEndCamera(ScriptableRenderContext context, Camera camera)
-        {
-            if (camera == cam) Restore();
-        }
+        // If a frame throws before this runs, the next completed frame restores (Apply never stacks while applied).
+        void OnEndContext(ScriptableRenderContext context, List<Camera> cameras) => Restore();
 
         // Public for EditMode tests (no rendering there): Apply before drawing, Restore after.
         public void Apply()
