@@ -11,6 +11,7 @@ namespace Echoes.Narrator
         readonly List<NarratorLine> lies = new List<NarratorLine>();
         readonly List<string> lieKeys = new List<string>();
         readonly List<NarratorLine>[] reactive = new List<NarratorLine>[NarratorEvents.Count];
+        readonly Dictionary<char, List<NarratorLine>> zoneReactive = new Dictionary<char, List<NarratorLine>>();
 
         public RoomScript(string id)
         {
@@ -34,6 +35,13 @@ namespace Echoes.Narrator
         public IReadOnlyList<NarratorLine> Reactive(NarratorEvent e) =>
             reactive[(int)e] != null ? (IReadOnlyList<NarratorLine>)reactive[(int)e] : none;
 
+        // Lines for "on zone-<symbol>", in file order (empty if none).
+        public IReadOnlyList<NarratorLine> ZoneReactive(char symbol) =>
+            zoneReactive.TryGetValue(symbol, out var list) ? (IReadOnlyList<NarratorLine>)list : none;
+
+        // Zone symbols this script has lines for.
+        public IEnumerable<char> ZoneSymbols => zoneReactive.Keys;
+
         // Save key of lie `index` (0-based among this room's lies): "<script id>#<index>". Built once.
         public string LieKey(int index) => lieKeys[index];
 
@@ -56,6 +64,12 @@ namespace Echoes.Narrator
         internal void AddReactive(NarratorEvent e, NarratorLine line)
         {
             var list = reactive[(int)e] ?? (reactive[(int)e] = new List<NarratorLine>(1));
+            list.Add(line);
+        }
+
+        internal void AddZoneReactive(char symbol, NarratorLine line)
+        {
+            if (!zoneReactive.TryGetValue(symbol, out var list)) zoneReactive[symbol] = list = new List<NarratorLine>(1);
             list.Add(line);
         }
     }
@@ -163,9 +177,20 @@ namespace Echoes.Narrator
 
                     case "on":
                         if (!ExpectArgs(result, sourceName, lineNo, head, 1) || !ExpectText(result, sourceName, lineNo, body)) break;
+                        if (head[1].StartsWith(NarratorEvents.ZonePrefix, StringComparison.Ordinal))
+                        {
+                            string zone = head[1].Substring(NarratorEvents.ZonePrefix.Length);
+                            if (zone.Length != 1 || zone[0] == '.')
+                            {
+                                Error(result, sourceName, lineNo, $"'{head[1]}': expected '{NarratorEvents.ZonePrefix}<symbol>' with the zone's one-character legend symbol");
+                                break;
+                            }
+                            current.AddZoneReactive(zone[0], new NarratorLine(body, sourceLine: lineNo));
+                            break;
+                        }
                         if (!NarratorEvents.TryParse(head[1], out var e))
                         {
-                            Error(result, sourceName, lineNo, $"unknown event '{head[1]}'. Events: {NarratorEvents.AllNames}");
+                            Error(result, sourceName, lineNo, $"unknown event '{head[1]}'. Events: {NarratorEvents.AllNames}, {NarratorEvents.ZonePrefix}<symbol>");
                             break;
                         }
                         current.AddReactive(e, new NarratorLine(body, sourceLine: lineNo));

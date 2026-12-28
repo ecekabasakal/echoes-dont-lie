@@ -10,8 +10,9 @@ namespace Echoes.Style
     //   pillars    dotted columns (2 px dots, ~9 px apart) at 35% opacity, from a floor up to a ceiling.
     //   dust       a few 4 x 4 px white specks at 40-60% that drift up 24 px and back (6 s each way).
     // All of it sorts behind the lamp, the walls, the figures and every room object, and none of it is placed
-    // on a room object's cells (exits, hazards, plates, doors, platform paths, the crash dialog): a fake and a
-    // real object always get the same (empty) background, so the ambience can never give a lie away.
+    // on a room object's cells (exits, hazards, plates, doors, platform paths, the crash dialog); pillars and dust
+    // also stay off decor (the pipe band runs on behind it). A fake and a real object always get the same
+    // (empty) background, so the ambience can never give a lie away.
     // The final room (3-4) gets dust only, so its crack and light stay clean.
     // Deterministic: the layout depends only on the room data and a seed from its id.
     public static class RoomAmbience
@@ -91,13 +92,17 @@ namespace Echoes.Style
             var layout = new Layout();
             int w = def.Width, h = def.Height;
             if (w <= 0 || h <= 0) return layout;
-            var blocked = BlockedCells(def);
-            bool Free(int x, int y) => def.InBounds(x, y) && def.GetTile(x, y) == TileType.Empty && !blocked[y * w + x];
+            var blocked = BlockedCells(def, false);
+            var blockedOrDecor = BlockedCells(def, true);
+            bool Free(int x, int y) => def.InBounds(x, y) && def.GetTile(x, y) == TileType.Empty && !blockedOrDecor[y * w + x];
+            // The pipe band runs on over decor (a cable hanging from the ceiling leaves no gap in it); decor draws
+            // in front of it.
+            bool FreeForPipes(int x, int y) => def.InBounds(x, y) && def.GetTile(x, y) == TileType.Empty && !blocked[y * w + x];
 
             var rng = new Rng(Seed(def.Id));
             if (!def.IsFinalRoom)
             {
-                AddPipes(def, layout, Free);
+                AddPipes(def, layout, FreeForPipes);
                 AddPillars(def, layout, Free, ref rng);
             }
             AddDust(def, layout, Free, ref rng);
@@ -183,7 +188,7 @@ namespace Echoes.Style
         }
 
         // Cells of every room object: nothing ambient goes there (see the class comment).
-        static bool[] BlockedCells(LevelDefinition def)
+        static bool[] BlockedCells(LevelDefinition def, bool withDecor)
         {
             var b = new bool[def.Width * def.Height];
             void Mark(RectInt r)
@@ -199,6 +204,7 @@ namespace Echoes.Style
             foreach (var o in def.Doors) Mark(o.Rect);
             foreach (var o in def.CrackedWalls) Mark(o.Rect);
             foreach (var o in def.DialogButtons) Mark(o.Rect);
+            if (withDecor) foreach (var o in def.Decors) Mark(o.Rect); // pillars and dust never draw through decor
             foreach (var hz in def.Hazards) foreach (var c in hz.Cells) MarkCell(c);
             foreach (var mp in def.MovingPlatforms)
             {

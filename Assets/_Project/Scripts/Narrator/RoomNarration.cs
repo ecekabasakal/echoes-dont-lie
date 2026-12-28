@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 
 namespace Echoes.Narrator
 {
@@ -10,6 +11,7 @@ namespace Echoes.Narrator
         readonly NarratorQueue queue;
         readonly LieLedger ledger;
         readonly bool[] fired = new bool[NarratorEvents.Count];
+        readonly HashSet<char> firedZones = new HashSet<char>();
 
         public RoomNarration(RoomScript script, NarratorQueue queue, LieLedger ledger)
         {
@@ -25,6 +27,8 @@ namespace Echoes.Narrator
         public event Action<NarratorLine, int> LieCaught;
 
         public bool HasFired(NarratorEvent e) => fired[(int)e];
+
+        public bool HasFiredZone(char symbol) => firedZones.Contains(symbol);
 
         // Queues the room's lines (after whatever is still on screen) and marks its lies as told.
         public void Begin()
@@ -48,6 +52,16 @@ namespace Echoes.Narrator
                 else queue.Enqueue(lines[i]);
             }
             if (interrupt && lines.Count == 0) queue.ClearAll();
+            return true;
+        }
+
+        // The player entered zone `symbol`: its lines are queued the first time in this visit. Returns true if
+        // this call was the first time.
+        public bool TriggerZone(char symbol)
+        {
+            if (!firedZones.Add(symbol)) return false;
+            var lines = Script.ZoneReactive(symbol);
+            for (int i = 0; i < lines.Count; i++) queue.Enqueue(lines[i]);
             return true;
         }
 

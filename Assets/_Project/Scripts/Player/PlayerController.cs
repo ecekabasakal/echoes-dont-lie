@@ -41,6 +41,8 @@ namespace Echoes.Player
         public bool IsGrounded { get; private set; }
         public bool JumpedThisStep { get; private set; }
         public bool IsDead { get; private set; }
+        // Standing on an echo's head this step (grounded, with a head under the feet).
+        public bool IsOnEcho { get; private set; }
 
         public bool InputEnabled
         {
@@ -133,20 +135,24 @@ namespace Echoes.Player
                 : default;
             _jumpQueued = false;
 
-            Vector2 velocity = _motor.Step(_rb.linearVelocity, input, ProbeGround(), Time.fixedDeltaTime);
+            Vector2 velocity = _motor.Step(_rb.linearVelocity, input, ProbeGround(out bool onEchoHead), Time.fixedDeltaTime);
             _rb.linearVelocity = velocity;
             UpdateEchoHeadCollisions(velocity);
 
             Velocity = velocity;
             IsGrounded = _motor.IsGrounded;
+            IsOnEcho = IsGrounded && onEchoHead;
             JumpedThisStep = _motor.JumpedThisStep;
             if (JumpedThisStep) Jumped?.Invoke();
             if (input.MoveX > FacingDeadzone) FacingRight = true;
             else if (input.MoveX < -FacingDeadzone) FacingRight = false;
         }
 
-        bool ProbeGround()
+        // onEchoHead: one of the ground hits is an echo head that counts as ground.
+        bool ProbeGround(out bool onEchoHead)
         {
+            onEchoHead = false;
+            bool grounded = false;
             Bounds b = _collider.bounds;
             var center = new Vector2(b.center.x, b.min.y - GroundProbeDepth * 0.5f);
             var size = new Vector2(b.size.x * GroundProbeWidthFactor, GroundProbeDepth);
@@ -154,14 +160,22 @@ namespace Echoes.Player
             for (int i = 0; i < count; i++)
             {
                 var hit = _groundHits[i];
-                if (hit.gameObject.layer != Layers.EchoHead) return true;
+                if (hit.gameObject.layer != Layers.EchoHead)
+                {
+                    grounded = true;
+                    continue;
+                }
 
                 float headVelocityY = 0f;
                 var headBody = hit.attachedRigidbody;
                 if (headBody != null && headBody.TryGetComponent(out Echo echo)) headVelocityY = echo.Velocity.y;
-                if (CountsAsEchoHeadGround(b.min.y, _rb.linearVelocity.y, hit.bounds.max.y, headVelocityY)) return true;
+                if (CountsAsEchoHeadGround(b.min.y, _rb.linearVelocity.y, hit.bounds.max.y, headVelocityY))
+                {
+                    grounded = true;
+                    onEchoHead = true;
+                }
             }
-            return false;
+            return grounded;
         }
 
         // Echo heads are one-way platforms for the player (spec 4.3): a head is solid only while the player's
@@ -207,6 +221,7 @@ namespace Echoes.Player
             _jumpQueued = false;
             Velocity = Vector2.zero;
             IsGrounded = false;
+            IsOnEcho = false;
             JumpedThisStep = false;
             FacingRight = true;
         }
@@ -220,6 +235,7 @@ namespace Echoes.Player
             _jumpQueued = false;
             Velocity = Vector2.zero;
             IsGrounded = false;
+            IsOnEcho = false;
             JumpedThisStep = false;
             Died?.Invoke();
         }

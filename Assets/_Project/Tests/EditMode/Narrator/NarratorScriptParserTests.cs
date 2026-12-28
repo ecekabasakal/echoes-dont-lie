@@ -119,6 +119,82 @@ claim false door: Never counted.
             }
         }
 
+        // ---------- zones and player-on-echo ----------
+
+        [Test]
+        public void ZoneLines_AreKeptPerSymbol_InFileOrder()
+        {
+            var r = NarratorScriptParser.Parse("[A]\non zone-Z: First.\non zone-Z: Second.\non zone-q: Other.\non first-echo: Echo.");
+            Assert.IsTrue(r.Success, r.ToString());
+            var a = r.Scripts.Get("A");
+            Assert.AreEqual(2, a.ZoneReactive('Z').Count);
+            Assert.AreEqual("First.", a.ZoneReactive('Z')[0].Text);
+            Assert.AreEqual("Second.", a.ZoneReactive('Z')[1].Text);
+            Assert.AreEqual("Other.", a.ZoneReactive('q')[0].Text);
+            Assert.AreEqual(0, a.ZoneReactive('x').Count);
+            CollectionAssert.AreEquivalent(new[] { 'Z', 'q' }, a.ZoneSymbols);
+            Assert.AreEqual(1, a.Reactive(NarratorEvent.FirstEcho).Count, "zone lines are not enum events");
+        }
+
+        [TestCase("on zone-: Empty.")]
+        [TestCase("on zone-ZZ: Two characters.")]
+        [TestCase("on zone-.: Dot.")]
+        public void BadZoneName_IsAnError(string line)
+        {
+            var r = NarratorScriptParser.Parse("[A]\n" + line + "\nsay: Still loads.");
+            Assert.AreEqual(1, r.Errors.Count, r.ToString());
+            StringAssert.Contains("(2)", r.Errors[0]);
+            StringAssert.Contains("zone-<symbol>", r.Errors[0]);
+            Assert.AreEqual(1, r.Scripts.Get("A").Lines.Count);
+        }
+
+        [Test]
+        public void ZoneLine_WithoutText_IsAnError()
+        {
+            var r = NarratorScriptParser.Parse("[A]\non zone-Z:");
+            Assert.AreEqual(1, r.Errors.Count, r.ToString());
+            StringAssert.Contains("empty text", r.Errors[0]);
+        }
+
+        [Test]
+        public void PlayerOnEcho_IsAnEvent()
+        {
+            Assert.AreEqual("player-on-echo", NarratorEvents.NameOf(NarratorEvent.PlayerOnEcho));
+            var r = NarratorScriptParser.Parse("[A]\non player-on-echo: Bold.");
+            Assert.IsTrue(r.Success, r.ToString());
+            Assert.AreEqual("Bold.", r.Scripts.Get("A").Reactive(NarratorEvent.PlayerOnEcho)[0].Text);
+        }
+
+        [Test]
+        public void UnknownEvent_ErrorListsZones()
+        {
+            var r = NarratorScriptParser.Parse("[A]\non nowhere: Hm.");
+            Assert.AreEqual(1, r.Errors.Count);
+            StringAssert.Contains("player-on-echo", r.Errors[0]);
+            StringAssert.Contains("zone-<symbol>", r.Errors[0]);
+        }
+
+        // Every `on zone-<symbol>` in the game data names a zone of a room that uses that script.
+        [Test]
+        public void GameData_ZoneLinesNameARealZone()
+        {
+            var scripts = NarratorScriptParser.Parse(File.ReadAllText(DataPath)).Scripts;
+            var zonesByScript = new System.Collections.Generic.Dictionary<string, System.Collections.Generic.HashSet<char>>();
+            string folder = Path.Combine(Application.dataPath, "_Project/Data/Levels");
+            foreach (var file in Directory.GetFiles(folder, "*.txt"))
+            {
+                var parsed = LevelParser.Parse(File.ReadAllText(file), Path.GetFileName(file));
+                if (!parsed.Success || string.IsNullOrEmpty(parsed.Definition.NarratorId)) continue;
+                if (!zonesByScript.TryGetValue(parsed.Definition.NarratorId, out var set))
+                    zonesByScript[parsed.Definition.NarratorId] = set = new System.Collections.Generic.HashSet<char>();
+                foreach (var z in parsed.Definition.Zones) set.Add(z.Symbol);
+            }
+            foreach (var room in scripts.Rooms)
+                foreach (char zone in room.ZoneSymbols)
+                    Assert.IsTrue(zonesByScript.TryGetValue(room.Id, out var set) && set.Contains(zone),
+                        $"[{room.Id}] has 'on zone-{zone}' but no room using it has a zone '{zone}'");
+        }
+
         // ---------- the real data file ----------
 
         [Test]
@@ -196,6 +272,9 @@ claim false door: Never counted.
                     Assert.LessOrEqual(line.Text.Length, 70, $"{room.Id} line {line.SourceLine}");
                 for (int e = 0; e < NarratorEvents.Count; e++)
                     foreach (var line in room.Reactive((NarratorEvent)e))
+                        Assert.LessOrEqual(line.Text.Length, 70, $"{room.Id} line {line.SourceLine}");
+                foreach (char zone in room.ZoneSymbols)
+                    foreach (var line in room.ZoneReactive(zone))
                         Assert.LessOrEqual(line.Text.Length, 70, $"{room.Id} line {line.SourceLine}");
             }
         }

@@ -133,7 +133,7 @@ namespace Echoes.Tests.Style
                 Assert.IsTrue(ignored != avoided.Contains(f.Name), f.Name + " must be avoided or ignored (exactly one)");
             }
             CollectionAssert.IsEmpty(HintLayout.UnplaceableLists(), "avoided lists whose items have no rect or cells");
-            foreach (var name in new[] { "Exits", "Plates", "Doors", "Hazards", "MovingPlatforms", "CrackedWalls", "Dialogs", "DialogButtons" })
+            foreach (var name in new[] { "Exits", "Plates", "Doors", "Hazards", "MovingPlatforms", "CrackedWalls", "Dialogs", "DialogButtons", "Decors" })
                 CollectionAssert.Contains(avoided, name);
             foreach (var name in HintLayout.IgnoredLists)
                 CollectionAssert.Contains(new[] { "Spawns", "ForgedEchoes", "Hints", "Zones" }, name, "only things never drawn are ignored");
@@ -237,6 +237,7 @@ namespace Echoes.Tests.Style
             foreach (var o in def.Doors) yield return ("door", ToRect(o.Rect));
             foreach (var o in def.CrackedWalls) yield return ("cracked wall", ToRect(o.Rect));
             foreach (var o in def.DialogButtons) yield return ("dialog button", ToRect(o.Rect));
+            foreach (var o in def.Decors) yield return ("decor", ToRect(o.Rect));
             foreach (var h in def.Hazards) foreach (var c in h.Cells) yield return ("hazard", new Rect(c.x, c.y, 1f, 1f));
             foreach (var d in def.Dialogs) foreach (var c in d.Cells) yield return ("dialog", new Rect(c.x, c.y, 1f, 1f));
             if (def.Dialogs.Count > 0)

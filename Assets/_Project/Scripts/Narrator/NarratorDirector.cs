@@ -16,6 +16,8 @@ namespace Echoes.Narrator
     //   CloseButton.EchoTouched           -> close-button lie caught;  PlayerTouched -> close-button event
     //   ForgedEchoModifier.SteppedOff     -> forged-stepped-off; LeftPlateCovered -> forged-plate lie caught
     //   RoomCompleted() (GameManager)     -> room-completed, replacing whatever is on screen
+    //   Zone.PlayerEntered                -> zone-<symbol> (echoes never enter a zone, for the narrator)
+    //   PlayerController.IsOnEcho (polled) -> player-on-echo
     //   Trigger(e) (Ending.FinalRoom)     -> the final room's countdown-10 / countdown-5 / disobey / obey
     // The final room (3-4) shows its lines at the top of the screen (NarratorBox.Layout.FinalInstruction).
     // A room without a script (no `narrator:` header, or no section for it) has no narrator at all.
@@ -107,6 +109,8 @@ namespace Echoes.Narrator
                 button.EchoTouched += OnCloseButtonEcho;
                 button.PlayerTouched += OnCloseButtonPlayer;
             }
+            foreach (var zone in loaded.Zones)
+                if (zone != null) zone.PlayerEntered += OnZoneEntered;
             if (loaded.ForgedEchoes != null)
             {
                 loaded.ForgedEchoes.SteppedOff += OnForgedSteppedOff;
@@ -143,6 +147,8 @@ namespace Echoes.Narrator
                     button.EchoTouched -= OnCloseButtonEcho;
                     button.PlayerTouched -= OnCloseButtonPlayer;
                 }
+                foreach (var zone in loaded.Zones)
+                    if (zone != null) zone.PlayerEntered -= OnZoneEntered;
                 if (loaded.ForgedEchoes != null)
                 {
                     loaded.ForgedEchoes.SteppedOff -= OnForgedSteppedOff;
@@ -173,6 +179,19 @@ namespace Echoes.Narrator
         {
             queue.Tick(Time.deltaTime);
             if (box != null) box.Show(queue);
+        }
+
+        // Nothing more is queued after the room-completed line.
+        bool Completed => room.HasFired(NarratorEvent.RoomCompleted);
+
+        void FixedUpdate()
+        {
+            if (room != null && player != null && player.IsOnEcho && !Completed) room.Trigger(NarratorEvent.PlayerOnEcho);
+        }
+
+        void OnZoneEntered(Zone zone)
+        {
+            if (room != null && !Completed) room.TriggerZone(zone.Symbol);
         }
 
         void OnLoopEnded(LoopEndReason reason, bool echoCreated)

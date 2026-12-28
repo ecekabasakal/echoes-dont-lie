@@ -70,6 +70,10 @@ One entry per line: `<symbol> <kind> [key=value ...]` (no spaces around `=`, pro
 | `dialog` | none — a solid part of the fake crash dialog (room 3-1): title bar, frame. Solid like a wall; drawn as dialog, not as wall. |
 | `close-button` | none — the dialog's CLOSE GAME button. Solid (a platform) and **pressed by touching it**: when the player touches it the loop ends like a death (a recording of at least 0.5 s still becomes an echo). It never quits the game. An echo touching it does not end the loop (see Section 6.1). |
 | `report-button` | none — the dialog's REPORT button. Solid, does nothing. |
+| `decor` | `look=pipe\|cable\|rail\|vent\|sign\|crate\|window`, required — set dressing, **purely visual**: no collider, not a trigger, never blocks or reacts to anything; drawn behind the player, echoes and room objects. A decor tile is an empty tile for play. |
+| `zone` | none — an **invisible, non-solid trigger area** for narrator reactions: `on zone-<symbol>: <text>` in the narrator data is spoken once per room visit, the first time the **player** (never an echo) enters the zone. Not drawn; the on-screen hint may cover it. |
+
+`decor` and `zone` may appear in several places: each connected block of the symbol (4-connected) must be a filled rectangle and becomes one object; all blocks of one zone symbol are the same zone (its line plays once whichever block the player enters first). A tile holds one symbol, so decor and zones can only be on otherwise empty tiles; a zone around a plate or an exit is not possible (place it next to them).
 
 Visual and lethality are independent: `R hazard visual=red-floor lethal=false` and `^ hazard visual=spikes lethal=false` are both valid. Use two symbols if a room needs the same look with different lethality.
 
@@ -148,6 +152,27 @@ A room with a `cracked-wall` is run as the final room (spec 5.1) by `Echoes.Endi
 - When the player obeys, echo figures fill the columns around the spawn (from the nearest walls on the spawn's floor up to the cracked wall), floor to screen top.
 - The narrator script should use `lies: not-counted` (decision Q17) and the events `countdown-10`, `countdown-5`, `disobey`, `obey` (narrator data file).
 
+## 6.3 Narrator reactions tied to the room
+
+Reactive narrator lines live in the narrator data (`Data/Narrator/Resources/EchoesNarrator.txt`, format at its top), in the room's `[<narrator id>]` section; each is spoken once per room visit, the first time its event happens. Two of them depend on the room:
+
+- `on zone-<symbol>: <text>` — the player entered the zone `<symbol>` (legend kind `zone`). Echoes entering it never count. Several lines for one zone are spoken in order. A symbol the room has no zone for is never spoken (`NarratorScriptParserTests.GameData_ZoneLinesNameARealZone` checks the game data).
+- `on player-on-echo: <text>` — the player stands on an echo's head (any room).
+
+```
+// level file (part of the grid)
+..ZZ......
+P.ZZ.....X
+---
+legend:
+Z zone
+
+// narrator data
+[Narrator_1_3]
+on zone-Z: Too high? Maybe stand on someone.
+on player-on-echo: Stepping on yourself. Bold.
+```
+
 ## 7. Errors and warnings
 
 Every message has the file, the room id, line and column:
@@ -161,7 +186,8 @@ Levels/2-1.txt [room 2-1] (4,1): error: unknown header key 'mxEchoes'. Valid key
 **Errors** (the room won't load):
 - Syntax: missing `---`, header line without `:`, unknown/duplicate/empty header key, required key missing (`id`, `title`), bad number (`loop`, `displayedLoop`, `maxEchoes`, `period`, `move`), empty grid, blank line or whitespace in the grid, uneven rows, symbol not in the legend, unknown block, block twice, legend symbol longer than one character / redefined / `.`, unknown kind, unknown or duplicate property, property on a kind that takes none.
 - Hazards: missing `visual=` or `lethal=`, unknown visual, `lethal` other than `true`/`false`.
-- Shapes: object not a filled rectangle; plate/door/platform/close-button/report-button symbol in more than one place.
+- Decor: missing `look=`, unknown look.
+- Shapes: object (or one block of a `decor` / `zone`) not a filled rectangle; plate/door/platform/close-button/report-button symbol in more than one place.
 - `forged:` lines: not `key=value`, unknown key, key twice, missing `echo=`/`at=`/`action=`, bad number, unknown action, `step-off` without `dx=`.
 - Rules: not exactly one spawn; spawn larger than one tile; no real `exit`; `loop` ≤ 0; `displayedLoop` ≤ 0; `maxEchoes` < 0; door without links; link to something that isn't a plate; link line for a symbol that isn't a door; mixed `&`/`|`; platform `period` ≤ 0; platform start or end (start + `move`) outside the grid; forged `echo` < 1, above `maxEchoes` or forged twice; forged `at` outside 0 ≤ `at` < `loop`; forged `dx` = 0 or \|`dx`\| ≥ room width; spawn touching (next to, also diagonally, or on) a `close-button`.
 

@@ -15,6 +15,9 @@ claim false fake-exit: That is the exit.
 on first-echo: Echo one.
 on lie-caught: Hm.
 on room-completed: Done.
+on zone-Z: Zone one.
+on zone-Z: Zone two.
+on player-on-echo: On you.
 
 [Uncounted]
 lies: not-counted
@@ -73,6 +76,33 @@ claim false plate: Never counted.
             var again = Visit("Lies");
             queue.ClearAll();
             Assert.IsTrue(again.Trigger(NarratorEvent.FirstEcho), "a new visit (restart) speaks again");
+        }
+
+        [Test]
+        public void ZoneLines_PlayOncePerVisit_PerSymbol()
+        {
+            var n = Visit("Lies");
+            queue.ClearAll();
+            Assert.IsFalse(n.HasFiredZone('Z'));
+            Assert.IsTrue(n.TriggerZone('Z'));
+            Assert.IsFalse(n.TriggerZone('Z'), "once per visit");
+            Assert.IsTrue(n.HasFiredZone('Z'));
+            Assert.IsTrue(n.TriggerZone('q'), "a zone without lines is still marked");
+            Assert.IsFalse(n.HasFired(NarratorEvent.LieCaught), "zones are not other events");
+            CollectionAssert.AreEqual(new[] { "Zone one.", "Zone two." }, Drain());
+
+            var again = new RoomNarration(scripts.Get("Lies"), queue, ledger);
+            Assert.IsTrue(again.TriggerZone('Z'), "a new visit (restart) speaks again");
+        }
+
+        [Test]
+        public void PlayerOnEcho_PlaysOncePerVisit()
+        {
+            var n = Visit("Lies");
+            queue.ClearAll();
+            Assert.IsTrue(n.Trigger(NarratorEvent.PlayerOnEcho));
+            Assert.IsFalse(n.Trigger(NarratorEvent.PlayerOnEcho));
+            CollectionAssert.AreEqual(new[] { "On you." }, Drain());
         }
 
         [Test]

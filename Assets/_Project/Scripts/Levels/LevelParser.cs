@@ -19,7 +19,7 @@ namespace Echoes.Levels
 
         public static LevelParseResult Parse(string text, string sourceName) => new Parser(text, sourceName).Run();
 
-        enum Kind { Wall, Spawn, Exit, FakeExit, Plate, Door, Hazard, Platform, CrackedWall, Dialog, CloseButton, ReportButton }
+        enum Kind { Wall, Spawn, Exit, FakeExit, Plate, Door, Hazard, Platform, CrackedWall, Dialog, CloseButton, ReportButton, Decor, Zone }
 
         static readonly Dictionary<string, Kind> Kinds = new Dictionary<string, Kind>
         {
@@ -35,9 +35,11 @@ namespace Echoes.Levels
             { "dialog", Kind.Dialog },
             { "close-button", Kind.CloseButton },
             { "report-button", Kind.ReportButton },
+            { "decor", Kind.Decor },
+            { "zone", Kind.Zone },
         };
 
-        const string KindList = "wall, spawn, exit, fake-exit, plate, door, hazard, platform, cracked-wall, dialog, close-button, report-button";
+        const string KindList = "wall, spawn, exit, fake-exit, plate, door, hazard, platform, cracked-wall, dialog, close-button, report-button, decor, zone";
 
         public static readonly string[] ForgedKeys = { "echo", "at", "action", "dx" };
 
@@ -47,6 +49,19 @@ namespace Echoes.Levels
             { "spikes", HazardVisual.Spikes },
             { "striped-floor", HazardVisual.StripedFloor },
         };
+
+        public static readonly Dictionary<string, DecorKind> DecorLooks = new Dictionary<string, DecorKind>
+        {
+            { "pipe", DecorKind.Pipe },
+            { "cable", DecorKind.Cable },
+            { "rail", DecorKind.Rail },
+            { "vent", DecorKind.Vent },
+            { "sign", DecorKind.Sign },
+            { "crate", DecorKind.Crate },
+            { "window", DecorKind.Window },
+        };
+
+        const string DecorLookList = "pipe, cable, rail, vent, sign, crate, window";
 
         sealed class LegendEntry
         {
@@ -59,6 +74,7 @@ namespace Echoes.Levels
             public Lethality Lethality;
             public Vector2Int Offset;
             public float Period;
+            public DecorKind Look;
         }
 
         sealed class LinkEntry
@@ -342,6 +358,7 @@ namespace Echoes.Levels
                 {
                     case Kind.Hazard: ReadHazardProps(i, e, props); break;
                     case Kind.Platform: ReadPlatformProps(i, e, props); break;
+                    case Kind.Decor: ReadDecorProps(i, e, props); break;
                     default:
                         foreach (var kv in props)
                             Error(At(i, kv.Value.Column - kv.Key.Length - 1), $"'{e.KindName}' takes no properties, got '{kv.Key}'");
@@ -388,6 +405,18 @@ namespace Echoes.Levels
                     else Error(At(i, period.Column), $"period must be a number of seconds, got '{period.Text}'");
                 }
                 else Error(e.Pos, $"platform '{e.Symbol}' has no period= (seconds for one full there-and-back cycle)");
+            }
+
+            void ReadDecorProps(int i, LegendEntry e, Dictionary<string, Token> props)
+            {
+                RejectUnknownProps(i, e, props, "look");
+
+                if (props.TryGetValue("look", out var look))
+                {
+                    if (DecorLooks.TryGetValue(look.Text, out var k)) e.Look = k;
+                    else Error(At(i, look.Column), $"unknown decor look '{look.Text}'. Valid: {DecorLookList}");
+                }
+                else Error(e.Pos, $"decor '{e.Symbol}' has no look= ({DecorLookList})");
             }
 
             void RejectUnknownProps(int i, LegendEntry e, Dictionary<string, Token> props, params string[] valid)
@@ -620,6 +649,8 @@ namespace Echoes.Levels
                             case Kind.CloseButton: def.DialogButtons.Add(new DialogButtonDefinition { Symbol = e.Symbol, Rect = rect, Pos = pos, IsClose = true }); break;
                             case Kind.ReportButton: def.DialogButtons.Add(new DialogButtonDefinition { Symbol = e.Symbol, Rect = rect, Pos = pos }); break;
                             case Kind.CrackedWall: def.CrackedWalls.Add(new CrackedWallDefinition { Symbol = e.Symbol, Rect = rect, Pos = pos }); break;
+                            case Kind.Decor: def.Decors.Add(new DecorDefinition { Symbol = e.Symbol, Rect = rect, Pos = pos, Look = e.Look, LegendPos = e.Pos }); break;
+                            case Kind.Zone: def.Zones.Add(new ZoneDefinition { Symbol = e.Symbol, Rect = rect, Pos = pos }); break;
                             case Kind.Platform:
                                 def.MovingPlatforms.Add(new MovingPlatformDefinition
                                 {
