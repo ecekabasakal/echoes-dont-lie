@@ -461,6 +461,74 @@ namespace Echoes.Tests
             Assert.IsFalse(completed);
         }
 
+        // ---------- 3-1: each route's plan reaches only its own exit (full budget: 3) ----------
+        // Exit 1 (ledge, top 11) needs a step at the title bar's left end (A: an echo on the error); exit 2 (shelf,
+        // top 10) needs a step near the ledge's right end (B). A spare echo only repeats one of these steps, so each
+        // plan is tried with its own echo and its strongest attempt at the other exit, with three jump lengths.
+
+        IEnumerator Room3_1ToTheLedge()
+        {
+            yield return JumpAt(1, 24.6f, 1f, 3f, "hop onto the step");
+            yield return JumpAt(1, 26.4f, 3f, 5f, "up onto the pillar");
+            yield return JumpAt(-1, 29.2f, 5f, 7f, "jump left onto the ledge");
+        }
+
+        // A's echo on the title bar's left end; from its head down the title bar and a running jump off the bar's
+        // right end (x 23, feet 8) at the shelf (x 29-30, top 10): about 3.5 tiles short.
+        [UnityTest]
+        public IEnumerator Room_3_1_A_Plan_CannotReachExit2OnTheShelf([Values(0, 6, 12)] int holdSteps)
+        {
+            yield return StartRoom("3-1");
+            var exit = new ExitHit(game);
+            yield return Room3_1ToTheLedge();
+            yield return JumpAt(-1, 26f, 7f, 8f, "step left onto the title bar (top 8)");
+            yield return RunTo(9.6f, "the title bar's left end (x 9)", 4f);
+            yield return EndLoopWithR("loop 1 on the title bar's left end");
+
+            yield return Room3_1ToTheLedge();
+            yield return JumpAt(-1, 26f, 7f, 8f, "step left onto the title bar (top 8)");
+            yield return RunTo(9.6f, "the title bar's left end (x 9)", 4f);
+            yield return UntilEchoFrozen(0, "echo 1 to freeze at the title bar's left end");
+            yield return Jump(0, "onto echo 1's head (feet 9)", 9f);
+            yield return Jump(1, "off echo 1 onto the title bar", 8f);
+            Hold(1);
+            yield return Until(() => X >= 23.5f, "the title bar's right end at full speed", 4f);
+            Assert.AreEqual(8f, Feet, 0.1f, "still on the title bar");
+            yield return Hop(1, holdSteps, $"running jump at the shelf (hold {holdSteps})");
+            // A full jump peaks at 2.50-2.78 above the take-off (PlayerMotorTests), so at most 8 + 2.78; the shelf
+            // starts 5+ tiles to the right, so the landing check below is what proves exit 2 is out of reach.
+            Assert.Less(jumpMaxFeet, 10.8f);
+            Assert.Less(Feet, 9.9f, "did not land on the shelf");
+            Assert.IsFalse(completed, "exit 2 is out of reach on route A's plan");
+            Assert.IsNull(exit.Symbol, "no real exit was used");
+        }
+
+        // B's echo at the ledge's right end; from its head onto the title bar and a running jump off the bar's
+        // left end (x 9, feet 8) at the exit-1 ledge (top 11): the apex is about 10.5.
+        [UnityTest]
+        public IEnumerator Room_3_1_B_Plan_CannotReachExit1OnTheLedge([Values(0, 6, 12)] int holdSteps)
+        {
+            yield return StartRoom("3-1");
+            var exit = new ExitHit(game);
+            yield return Room3_1ToTheLedge();
+            yield return RunTo(26.6f, "the ledge's right end (x 26)", 2f);
+            yield return EndLoopWithR("loop 1 at the ledge's right end");
+
+            yield return Room3_1ToTheLedge();
+            yield return RunTo(26.6f, "the ledge's right end (x 26)", 2f);
+            yield return UntilEchoFrozen(0, "echo 1 to freeze at the ledge's right end");
+            yield return Jump(0, "onto echo 1's head (feet 8)", 8f);
+            yield return Jump(-1, "off echo 1 onto the title bar", 8f);
+            Hold(-1);
+            yield return Until(() => X <= 9.5f, "the title bar's left end at full speed", 4f);
+            Assert.AreEqual(8f, Feet, 0.1f, "still on the title bar");
+            yield return Hop(-1, holdSteps, $"running jump at the exit-1 ledge (hold {holdSteps})");
+            Assert.Less(jumpMaxFeet, 10.9f);
+            Assert.Less(Feet, 10.9f, "did not land on the exit-1 ledge");
+            Assert.IsFalse(completed, "exit 1 is out of reach on route B's plan");
+            Assert.IsNull(exit.Symbol, "no real exit was used");
+        }
+
         // ---------- 3-2 (minimum 2): solo and one echo ----------
 
         [UnityTest]

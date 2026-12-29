@@ -31,6 +31,15 @@
 // Minimum echoes: 1. Solo is impossible: the exit ledge is 3 above the title bar (jump 2.5); the high shelf is
 //   3 above the ledge and 5 tiles from the title bar's end (a running jump from the title bar reaches about
 //   3.5 tiles at that height); nothing else is within reach of either exit.
+// Exclusive (checked against the full budget, 3 echoes, including echoes frozen mid-air): exit 1 (top 11) needs a
+//   step at the title bar's left end, i.e. an echo on the error (A), or, with very precise timing, a tower of 3
+//   echoes frozen mid-air at x 8 left of the dialog (heads about 3.6, 6.2, 8.9; a full jump of about 2.64 off the
+//   top reaches about 11.5): the same exit 1, skipping the error (accepted 2026-12-29, like 2-3's route C; the
+//   other exit is never in reach). Exit 2 (top 10) needs a step
+//   near the shelf (B: an echo at the ledge's right end); from the title bar a running jump falls short (about 3.5
+//   tiles at that height) and A's echo stands 20 tiles away. A spare echo can only add the other route's own step
+//   (an echo on the error for exit 1, a step near the shelf for exit 2), never a shortcut, so the limit stays 3 (2
+//   spare for players who test CLOSE GAME).
 // Tells: touching CLOSE GAME resets the room and the game does not close (narrator: "You are still here.").
 //   Echo 1 stands on the title bar and nothing happens to it: the error is solid and part of the room.
 // Believer: jumps into CLOSE GAME from below (it hangs right over the obvious path to the right); each touch
@@ -39,10 +48,15 @@
 // Movement needed: full jump > 2 (2-tile steps) and < 3 (title bar to exit ledge, ledge to shelf). Under the dialog
 //   a full jump from the floor must reach above 2 (head > 3) so CLOSE GAME is easy to touch; a tap jump (0.8)
 //   stays clear. From the pillar a full jump's head reaches 8.5, under the shelf (bottom 9).
-// Dressing (2026-12-28, "rooms feel flat"): geometry and routes unchanged (all heights are load-bearing, see Q35
-//   below). Decor: w one ghost window low on the back wall (x 3-5, y 5-6), under the exit ledge and out of every
-//   path (a floor jump's head reaches 4.5). Only one, far from the dialog and the title bar: in a room whose lie is
-//   "the dialog is not part of the room", a window frame near the jump paths could read as another platform.
+// Dressing (2026-12-28, 2026-12-29 "livelier rooms"): geometry and routes unchanged (all heights are load-bearing,
+//   see Q35 below; the room is 14 rows, the maximum). Decor (at least 3, where possible 4, tiles above a standable
+//   top under it, or beside it): w one big ghost window on the back wall (x 2-6, y 5-8, 4 above the floor), under
+//   the exit ledge and below A's jump to it (feet 9 and more over x 5-8); q a pipe run along the ceiling over the
+//   dialog (x 11-27, y 12: 4 above the title bar, 3 above an echo's head on it, 5 above the ledge; it starts right of
+//   A's jump to the exit ledge, head up to 12.5 over x 6-10, and ends left of the shelf, x 29-30). No signs: neither
+//   exit has room 3 above its top (both sit under the ceiling) and beside them a sign would read as a ledge. Nothing
+//   near the dialog's sides or the title bar: in a room whose lie is "the dialog is not part of the room", a frame
+//   near the jump paths could read as another platform.
 // Zone Z (x 9-22, y 8): the row right above the title bar. Fires the first time the player stands on (walks onto)
 //   the title bar: route A, loop 1. B never touches the dialog and never fires it; under the dialog it is out of
 //   reach (closed interior). For the narrator line "Nobody stands on error messages. Nobody."
@@ -66,14 +80,14 @@ maxEchoes: 3
 narrator: Narrator_3_1
 ---
 ################################
-#.XX...........................#
+#.XX.......qqqqqqqqqqqqqqqqq...#
 #.XX..........................O#
 ########......................O#
 #..........................YY###
-#........ZZZZZZZZZZZZZZ........#
-#........TTTTTTTTTTTTTTT.......#
-#..www...F.............F###....#
-#..www...F.............F.......#
+#.wwwww..ZZZZZZZZZZZZZZ........#
+#.wwwww..TTTTTTTTTTTTTTT.......#
+#.wwwww..F.............F###....#
+#.wwwww..F.............F.......#
 #........F.............F....####
 #........FFFFFFRRRFCCCCF....####
 #.........................######
@@ -90,5 +104,6 @@ F dialog
 R report-button
 C close-button
 w decor look=window
+q decor look=pipe
 Z zone
 Y zone
