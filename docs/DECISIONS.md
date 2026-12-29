@@ -237,3 +237,17 @@ What was built (details in `docs/LEVELS.md` and each room file's header):
 | Q40 | Ending sounds | **Raise both to about 0.40.** Measured with their drone / wall hiss, the whole sounds already peaked at 0.38 (obey) and 0.42 (disobey); a 0.40 melody would peak at 0.50-0.56 and break the no-clipping rule (`MaxPeak`). So the melodies went up (obey 0.28 → 0.34, disobey 0.26 → 0.28) and both whole sounds now peak at 0.44, above a jump (0.35). Ece listens to confirm. | Ece |
 
 Q34 (approve the new narrator lines) is still open.
+
+## 2026-12-29 — Playtest feedback (Ece)
+
+| # | Topic | Decision | By |
+|---|---|---|---|
+| Q34 | New narrator lines | **All approved.** | Ece |
+| Q40 | Ending volume | **OK** as built (both peak at about 0.44). | Ece |
+| — | Room transitions | The next room (and its timer) waits until the room-completed line has finished typing. Every transition. | Ece |
+| — | Cosmetics | Hide the demo-only DEV label on the ending screens; Numpad Enter works like Enter; fix the non-integer-scale dither only if low-risk. | Ece |
+| — | Dust | Jump / land dust clearly visible (bigger, more particles, a bit longer), still 1-bit, not distracting. | Ece |
+| — | Two visible exits | Every room except the tutorials 1-1 and 1-2 has two REAL exits, clearly apart, both visible from the start. Route A → exit 1, route B → exit 2; each exit reachable only by its own route, and both need the room's echoes. The narrator reacts per exit (short lines, max 70 chars; Ece approves the table before merging). 3-4 keeps its two endings. One playthrough test and "not too easy" tests per exit. | Ece |
+| — | Fake vs real exits | **Same frame, subtle tell:** all exits keep one shape so the fake still fools a first-time player; real exits get a small honest tell (e.g. a light above the door, on for real exits, off for the fake). Replaces "real and fake exits share one look" in LEVELS.md. | Ece |
+| — | Exits found | The end summary shows "EXITS FOUND x/y" next to the lie count, counted **across all runs**: every different real exit ever used, in its own small save that survives finishing the game. | Ece |
+| — | Livelier rooms | The difference must be visible at a glance: more shape and height in the rooms, stronger details, no clutter, readability first. | Ece |
