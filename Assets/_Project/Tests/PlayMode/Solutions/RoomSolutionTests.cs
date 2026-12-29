@@ -154,10 +154,11 @@ namespace Echoes.Tests
             Assert.AreEqual('X', exit.Symbol, "route A ends at exit 1 (X) in the tunnel");
         }
 
-        // Route A's plan (one echo holding a) can't reach exit 2 on the tower: the echo's head on a is the best step
-        // (9 tiles from the gallery, and 2 + 2.5 < 5), and inside the open tunnel the roof keeps every jump low.
+        // Route A's plan (one echo holding a) can't reach exit 2 on the shelf: the echo's head on a is the best step
+        // (2 + 2.5 < 5: below the gallery, far below the shelf, top 7), and inside the open tunnel the roof keeps
+        // every jump low.
         [UnityTest]
-        public IEnumerator Room_1_4_A_Plan_CannotReachExit2OnTheTower()
+        public IEnumerator Room_1_4_A_Plan_CannotReachExit2OnTheShelf()
         {
             yield return StartRoom("1-4");
             yield return RunTo(13.5f, "plate a (x 13)");
