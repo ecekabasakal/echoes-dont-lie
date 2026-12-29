@@ -2,86 +2,111 @@
 // Narrator claim (FALSE): "Every echo does exactly what you did. Nothing more."
 // Tell: the forged echo's visual jumps 1/8 tile for one frame every 2 s (1 s, 3 s, ...) and its dither is offset
 //   by one pixel, from loop start. At 2.5 s it walks 2 tiles right, off plate a, which the player never did.
-// No hazards. Loop 15 s. maxEchoes 3: each solution needs 2, 1 spare.
+// No hazards. Loop 15 s. maxEchoes 2 (was 3; review 2026-12-29, changed with this reason): each route needs
+//   exactly 2, and with 3 a player could do A's two loops, then stand a step echo by the shelf in loop 3 while
+//   the honest holder keeps A open, and reach both exits with one plan. With 2 there is no spare: a wasted echo
+//   is cleared with C.
 //
-// Layout (x from the left, y from the bottom): lower corridor (floor top 1, ceiling y 5) with plate a at x 1
-// against the left wall, spawn x 4, a 2-high block x 10-11 (top 3) under the trapdoor, door A at x 26.
-// Behind A: step x 28-30 (top 3), pillar x 29-30 (top 5) up to the upper floor (top 6), which runs left to the
-// exit X (x 2-3). Trapdoor T (x 10-15, 6 wide) in the upper floor is a door. A = a and T = a: plate a opens door A
-// AND the trapdoor. A holder that never leaves keeps T open (6 tiles: too wide to jump) and you fall back into
-// the lower corridor, unless you come up through T (solution B).
+// Two real exits, both visible from the start (Ece, 2026-12-29): exit 1 `X` on the raised upper-left floor
+//   (x 2-3, y 7-8), reached only by solution A; exit 2 `O` on a high shelf in the shaft at the right (x 30,
+//   y 9-10, shelf x 29-30, top 9), reached only by solution B.
+// Layout (x from the left, y from the bottom; 12 rows, 2 added at the top 2026-12-29): lower corridor (floor top
+//   1, ceiling y 5) with plate a at x 1 against the left wall, spawn x 4, a 1-high bump x 18-19 (top 2), door A
+//   at x 26. Behind A: step x 28 (top 3), pillar x 29-30 (top 5), up to the upper floor (top 6, x 8-27) whose
+//   right end (x 27) is 1 tile from the pillar. The trapdoor T (x 8-17, 10 wide) in the upper floor is a door:
+//   A = a and T = a. Left of T the upper floor is raised to top 7 (x 1-7) with exit 1. Ceiling over the upper
+//   floor y 9-10 (headroom 3, 2 over the raised part). Right of it the shaft x 26-30 is open up to y 10 (ceiling
+//   bottom 11) with the shelf x 29-30 (y 8, top 9) and exit 2 at x 30 only, so a head poking up beside the
+//   shelf can't touch it. The shelf hangs over the pillar (headroom 3): the climb from the pillar to the upper
+//   floor's right end is 1 up over a 1-tile gap and leaves the shelf at once.
+// Jumps (a full jump peaks at about 2.64, PlayerMotorTests 2.50-2.78; the highest echo frozen mid-air that a
+//   player can still climb onto is about 2.6 above the feet it was jumped from).
 //
 // Forgery: echo=1 at=2.5 step-off dx=+2. Echo 1 on a (x 1) at 2.5 s walks to x 3: floor at the same height,
-//   no wall in between (designer rule). Earliest arrival at A is about 3.5 s (21 tiles and a hop over the block),
-//   so nobody is in the doorway when A closes at about 2.7 s: it shuts in front of you. If echo 1's recording
-//   ended on a before 2.5 s, it is frozen there instead: A and T stay open for the whole loop. If echo 1 walks
-//   onto a after 2.5 s it is already shifted and stops at x 2, off the plate. a is against the wall, so no
-//   pre-shifted recording helps. So echo 1 can never be the honest, leaving holder of solution A.
+//   no wall in between (designer rule). Earliest arrival at A is about 3.5 s, so nobody is in the doorway when A
+//   closes at about 2.7 s: it shuts in front of you. If echo 1's recording ended on a before 2.5 s, it is frozen
+//   there instead: A and T stay open for the whole loop. If echo 1 walks onto a after 2.5 s it is already shifted
+//   and stops at x 2, off the plate. a is against the wall, so no pre-shifted recording helps. So echo 1 can never
+//   be the honest, leaving holder of solution A.
 //
 // Naive solution (fails): Loop 1: stand on a from about 0.5 s, wait until about 5 s, walk right, press R.
 //   Loop 2: run right; at 2.5 s echo 1 steps off a and door A closes about 1 s before you reach it.
-// Solution A (outwait the forgery: a holder that leaves, 2 echoes):
+// Solution A (outwait the forgery: a holder that leaves, 2 echoes) -> exit 1:
 //   Loop 1: as above (echo 1 = forged holder), or any throwaway loop of at least 0.5 s.
 //   Loop 2: stand on a from about 0.5 s to about 5 s (echo 1 leaves at 2.5 s; you keep A open), then step 1-2
 //           tiles right and press R. Echo 2 is an honest holder. Lie caught: echo 2 is on a after echo 1 left.
-//   Loop 3: run right, hop the block and the bump (x 18-19), reach A (about 3.7 s, open: echo 2 holds a), climb the step and pillar
-//           (about 4.8 s), run left on the upper floor. Echo 2 left a at about 5 s, so T is closed when you reach
-//           it (about 6.5 s). Cross T, hop the bump (x 5-6), enter X (about 8.5 s).
-//   Release window for the holder: leave a at 5 s or later (at the earliest after about 4.2 s, with a little slack for a fumbled hop; you are through A; a door stays open while a body is in it)
-//   and before about 6.5 s (you reach T). Leaving a at 5 s is safe.
-// Solution B (up through the open trapdoor: a frozen holder and a step, 2 echoes):
+//   Loop 3: run right, hop the bump (x 18-19), reach A (about 3.5 s, open: echo 2 holds a), climb the step and
+//           pillar onto the upper floor (about 4.5 s), run left. Echo 2 left a at about 5 s, so T is closed when
+//           you reach it (x 17, about 6 s). Cross T, hop up onto the raised floor (x 7, 1 up), enter X (about 8 s).
+//   Release window for the holder: leave a at 5 s or later (the player is through A by about 4.2 s; a door stays
+//   open while a body is in it) and before about 5.8 s (the player reaches T). Leaving a at 5 s is safe.
+// Solution B (around the forgery: a frozen holder and a step by the shelf, 2 echoes) -> exit 2:
 //   Loop 1: run left onto a (about 0.5 s) and press R right away (after 0.5 s). Echo 1 is frozen on a from
 //           about 0.6 s on: its recording ends before 2.5 s, so it never steps off. A and T stay open all loop.
-//   Loop 2: run right, jump onto the block (top 3), stand at its middle (x 11), press R. Echo 2 stands there.
-//   Loop 3: jump onto the block, then onto echo 2's head (feet 4), jump up through the open T
-//           (4 + 2.5 = 6.5 > 6) and steer left onto the upper floor. Run left, hop the bump (x 5-6), into X. About 5 s.
-//   (Either order works: a forged echo 1 that is the step freezes on the block before 2.5 s too.)
-//   B dodges the forgery instead of exposing it, so the lie is not caught on this path.
-// Minimum echoes: 2 (A or B). Solo is impossible: A and T open only while a is held, and a is 9 tiles from T and
-//   25 from A. With 1 echo: if it holds a frozen, T is open but too wide to jump (6 vs reach about 4.5) and the
-//   block alone reaches 3 + 2.5 = 5.5 < 6; if it holds a and leaves, it is echo 1 and the forgery shuts A; any
-//   other single echo (a step, also a mid-air echo frozen in a jump, spec 4.3) leaves A and T closed, and the
-//   lower corridor is a closed box (ceiling 5).
+//   Loop 2: run right through A, climb onto the upper floor, stand at its right end (x 27), press R.
+//   Loop 3: the same; echo 2 freezes at the right end. Jump onto its head (feet 7), full-jump right onto the
+//           shelf (7 + 2.64 = 9.64 > 9), walk right into exit 2 (x 30). About 6 s.
+//   (The order is fixed: in loop 1 nobody holds a, so the step can't be recorded first.) B dodges the forgery instead of exposing it, so the lie is not caught on this path.
+// Minimum echoes: 2 (A or B). Solo is impossible: A and T open only while a is held, and a is 25 tiles from A.
+//   With 1 echo: if it holds a frozen, A and T are open for good, T is too wide to jump (10 vs a running jump of
+//   about 4.5; under the ceiling at 9 even less) and the shelf is out of reach (upper floor 6 + 2.64 = 8.64 < 9);
+//   if it holds a and leaves, it is echo 1 and the forgery shuts A; any other single echo (a step, also a
+//   mid-air echo frozen in a jump, spec 4.3) leaves A and T closed, and the lower corridor is a closed box.
+// Exclusive (checked against the full budget, 2, including echoes frozen mid-air): getting past A needs a body on
+//   a when the player arrives (about 3.5 s). Echo 1 can only be that body frozen (then A and T are open for the
+//   whole loop), or, with a second echo, the forged echo 1 is outwaited by an honest echo 2 that leaves a later.
+//   Exit 1 needs T closed (the open trapdoor is 10 wide: from its right edge a jump to the raised floor is about 4
+//   tiles at most even off a frozen echo, the ceiling at 9 cutting every arc; from below, through the open T, the
+//   best climb is a mid-air echo on the corridor floor, head about 3.6 + 2.64 = 6.2 < 7, the raised floor's top),
+//   so exit 1 needs A's honest holder and both echoes. Exit 2 needs a step by the shelf (from the upper floor
+//   8.64 < 9, from the pillar under the shelf less), which takes the second echo, so the holder must be echo 1,
+//   frozen: B. A's plan has no echo left for the step; B's plan leaves T open for good.
+//   A climb up through the open T from the corridor bump (a mid-air echo jumped off the bump, head up to about
+//   5.6 at x 17) can reach the upper floor right of T: harmless, T open means a is held and A is open anyway.
 // Believer: re-records the holder thinking they mistimed. Without C the retry is echo 2 and works (caught by
 //   the rule). With C the retry is echo 1 again and fails the same way, until the tell is noticed.
-// Shape (2026-12-28, "rooms feel flat"): a 1-high bump in the lower corridor (x 18-19, top 2) to hop on the way to
-//   door A, and a 1-high bump on the upper floor (x 5-6, top 7) to hop just before the exit. Both are far from the
-//   trapdoor: nothing new under T (the block alone still reaches 5.5 < 6), and a jump from the corridor bump bumps
-//   the corridor ceiling (head 5.5 > 5). On the upper floor a full jump bumps the ceiling (head 9.5 > 9, feet max 8),
-//   still well over the bump's top 7. The hop adds about 0.1 s before A (arrival about 3.7 s; an honest holder
-//   keeps A open until about 5 s).
-// Decor (purely visual, quiet): c a short cable hanging from the corridor ceiling right over plate a (x 1, y 3-4), so
-//   the eye goes to the plate where the forged echo steps off (the tell happens in view). The game's ceiling lamp is
-//   fixed (middle column).
+// Shape (2026-12-28, "rooms feel flat"; 2026-12-29 "livelier rooms"): a 1-high bump in the lower corridor (x 18-19,
+//   top 2) to hop on the way to door A (a jump from it bumps the corridor ceiling, head 5.64 > 5); the raised
+//   upper-left floor (top 7, a 1-up hop just before exit 1, replacing the old bump there); the tall shaft at the
+//   right with the shelf. The old block under the trapdoor (x 10-11) is gone (it was the old B's step).
+// Decor (purely visual, at least 3 tiles above a standable top under it, or beside it): c a short cable from the
+//   corridor ceiling right over plate a (x 1, y 4, 3 above the floor), so the eye goes to the plate where the
+//   forged echo steps off (the tell happens in view); q a pipe along the corridor ceiling before door A (x 21-25,
+//   y 4, 3 above the floor, clear of the bump). Nothing on the upper floor (its ceiling is only 3 above it) or in
+//   the shaft (B's jump to the shelf goes through it). The game's ceiling lamp is fixed (middle column).
 // Zone Z (x 24-25, y 1-2): the corridor floor right in front of door A. Fires the first time the player reaches
 //   door A. Almost always A is closed then (loop 1 without a holder, or the naive holder's loop 2: the forgery shut
-//   it); only a player whose first visit to A comes with an honest holder already on a passes through it open.
+//   it); only a player whose first visit to A comes with a holder already on a passes through it open.
 // No hint in this room.
 id: 3-2
 title: Forged
 loop: 15
-maxEchoes: 3
+maxEchoes: 2
 narrator: Narrator_3_2
 ---
 ################################
-#..............................#
+##########################....O#
+##########################....O#
+#.XX.........................###
 #.XX...........................#
-#.XX.##........................#
-##########TTTTTT###########....#
-#c........................A..###
-#c........................A..###
-#.........##............ZZA.####
-#a..P.....##......##....ZZA.####
+########.......................#
+########TTTTTTTTTT##########...#
+#c...................qqqqqA..###
+#.........................A..###
+#.......................ZZA.####
+#a..P.............##....ZZA.####
 ################################
 ---
 legend:
 # wall
 P spawn
 X exit
+O exit
 a plate
 A door
 T door
 c decor look=cable
+q decor look=pipe
 Z zone
 
 links:

@@ -352,12 +352,13 @@ namespace Echoes.Tests
             Assert.AreEqual(7f, Feet, 0.1f, "standing on the ledge");
         }
 
-        // ---------- 3-2: B, a frozen holder and a step echo, up through the open trapdoor ----------
+        // ---------- 3-2: B, a frozen holder and a step echo at the upper floor's right end, onto the shelf ----------
 
         [UnityTest]
-        public IEnumerator Room_3_2_B_FrozenHolder_AndAStepEcho_UpThroughTheTrapdoor()
+        public IEnumerator Room_3_2_B_FrozenHolder_AndAStepEcho_ToTheShelfExit()
         {
             yield return StartRoom("3-2");
+            var exit = new ExitHit(game);
             var plate = PlateNear(1.5f);
             var trapdoor = Trapdoor();
 
@@ -366,29 +367,36 @@ namespace Echoes.Tests
             yield return EndLoopWithR("loop 1: echo 1 frozen on a");
             Assert.Less(EchoAt(0).Recording.Count, StepAt(2.5f), "echo 1's recording ends before the forgery");
 
-            // Loop 2: onto the block (top 3) under the trapdoor, press R: echo 2 is the step.
-            yield return JumpAt(1, 8f, 1f, 3f, "jump onto the block (x 10-11, top 3)");
-            yield return RunTo(10.7f, "the block's left half");
-            Assert.AreEqual(3f, Feet, 0.1f, "standing on the block");
+            // Loop 2: up to the upper floor's right end (x 27), press R: echo 2 is the step.
+            yield return Room3_2Up("loop 2");
+            yield return RunTo(27.5f, "loop 2: the upper floor's right end (x 27)", 2f);
+            Assert.AreEqual(6f, Feet, 0.1f, "standing on the upper floor");
             Assert.IsTrue(trapdoor.IsOpen, "T open: echo 1 holds a");
-            yield return EndLoopWithR("loop 2: echo 2 on the block");
+            yield return EndLoopWithR("loop 2: echo 2 at the upper floor's right end");
 
-            // Loop 3: block, echo 2's head (feet 4), straight up through the open T, steer left onto the upper floor.
-            yield return JumpAt(1, 8f, 1f, 3f, "loop 3: jump onto the block");
-            yield return RunTo(10.7f, "loop 3: the block's left half");
-            yield return UntilEchoFrozen(1, "echo 2 to freeze on the block");
-            yield return Until(() => Ctrl.Step > StepAt(2.8f), "past the forged step-off time", 3f);
+            // Loop 3: the same; on echo 2's head (feet 7), full-jump right onto the shelf (top 9), into exit 2 (x 30).
+            yield return Room3_2Up("loop 3");
+            yield return RunTo(27.5f, "loop 3: the upper floor's right end", 2f);
+            yield return UntilEchoFrozen(1, "echo 2 to freeze at the upper floor's right end");
             Assert.IsTrue(plate.IsActive, "frozen echo 1 still holds a after 2.5 s");
-            Assert.IsTrue(trapdoor.IsOpen, "T stays open");
-            yield return Jump(0, "jump onto echo 2's head (feet 4)", 4f);
-            yield return JumpSteer(0, 6.02f, -1, "straight up through T, then left");
-            Assert.AreEqual(6f, Feet, 0.1f, $"landed on the upper floor (x {X:F2}, highest feet {jumpMaxFeet:F2})");
-            yield return JumpAt(-1, 7.6f, 6f, float.NaN, "hop the upper bump (x 5-6, top 7)");
-            Hold(-1);
-            yield return UntilCompleted("run left to the exit (x 2-3)", 4f);
+            yield return Jump(0, "jump onto echo 2's head (feet 7)", 7f);
+            yield return Jump(1, "full-jump right onto the shelf (top 9)", float.NaN);
+            Hold(1);
+            yield return UntilCompleted("the shelf's exit (x 30)", 2f);
 
             AssertCompleted(3, 2);
+            Assert.AreEqual('O', exit.Symbol, "route B ends at exit 2 (O) on the shelf");
             Assert.AreEqual(0, game.Ledger.CaughtCount, "B dodges the forgery: the lie is not caught");
+        }
+
+        // Hop the corridor bump, through door A onto the step (x 28), the pillar (x 29-30), then left onto the upper
+        // floor's right end (x 27, top 6). From centre x 28.4 the step is clear of the ceiling over x 27 (bottom 5).
+        IEnumerator Room3_2Up(string who)
+        {
+            yield return JumpAt(1, 15.6f, 1f, float.NaN, who + ": hop the corridor bump (x 18-19, top 2)");
+            yield return JumpAt(1, 26.4f, 1f, 3f, who + ": through door A onto the step (x 28, top 3)");
+            yield return JumpAt(1, 28.45f, 3f, 5f, who + ": up onto the pillar (x 29-30, top 5)");
+            yield return JumpAt(-1, 29.6f, 5f, 6f, who + ": left onto the upper floor's right end (x 27, top 6)");
         }
 
         Door Trapdoor()

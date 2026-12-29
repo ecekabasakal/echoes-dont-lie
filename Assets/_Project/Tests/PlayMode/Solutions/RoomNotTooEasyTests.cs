@@ -529,7 +529,7 @@ namespace Echoes.Tests
             Assert.IsNull(exit.Symbol, "no real exit was used");
         }
 
-        // ---------- 3-2 (minimum 2): solo and one echo ----------
+        // ---------- 3-2 (minimum 2, limit 2): solo, one echo, and each route's plan with the full budget ----------
 
         [UnityTest]
         public IEnumerator Room_3_2_Solo_DoorAndTrapdoorCloseWhenThePlayerLeavesA()
@@ -541,50 +541,32 @@ namespace Echoes.Tests
 
             yield return RunTo(1.5f, "plate a (x 1)");
             Assert.IsTrue(trapdoor.IsOpen && door.IsOpen, "the player on a opens A and T");
-            yield return JumpAt(1, 8f, 1f, 3f, "jump onto the block under T");
+            yield return RunTo(12.5f, "under the trapdoor (x 8-17)");
             Assert.IsFalse(plate.IsActive);
             Assert.IsFalse(trapdoor.IsOpen, "T shut when the player left a");
-            yield return JumpTracked(0, "solo jump from the block into the closed trapdoor");
+            yield return JumpTracked(0, "solo jump into the closed trapdoor");
             Assert.Less(jumpMaxFeet, 4.1f, "the closed trapdoor is a ceiling at 5");
             Assert.IsFalse(completed);
         }
 
         [UnityTest]
-        public IEnumerator Room_3_2_OneEcho_FrozenHolder_TheBlockAloneFallsShort()
+        public IEnumerator Room_3_2_OneEcho_FrozenHolder_TheOpenTrapdoorIsTooWideToJump([Values(0, 6, 12)] int holdSteps)
         {
             yield return StartRoom("3-2");
-            var trapdoor = Trapdoor();
+            var exit = new ExitHit(game);
             yield return RunTo(1.5f, "plate a (x 1)");
             yield return EndLoopWithR("loop 1: echo 1 frozen on a");
 
-            yield return JumpAt(1, 8f, 1f, 3f, "jump onto the block");
-            yield return RunTo(10.7f, "the block's left half");
-            Assert.IsTrue(trapdoor.IsOpen, "T open: echo 1 holds a");
-            yield return JumpSteer(0, 5.4f, -1, "straight up into the open trapdoor, then left");
-            Assert.Less(jumpMaxFeet, 6f, "3 + 2.5 < 6: the block alone does not reach the upper floor");
-            Assert.Less(Feet, 5.9f, "did not land on the upper floor");
-            Assert.IsFalse(completed);
-        }
-
-        [UnityTest]
-        public IEnumerator Room_3_2_OneEcho_FrozenHolder_TheOpenTrapdoorIsTooWideToJump()
-        {
-            yield return StartRoom("3-2");
-            yield return RunTo(1.5f, "plate a (x 1)");
-            yield return EndLoopWithR("loop 1: echo 1 frozen on a");
-
-            // Loop 2: A is open for good; climb to the upper floor and take a full running jump over T (x 10-15).
-            yield return JumpAt(1, 8f, 1f, 3f, "hop onto the block");
-            yield return JumpAt(1, 15.6f, 1f, float.NaN, "hop the corridor bump (x 18-19, top 2)");
-            yield return JumpAt(1, 26.4f, 1f, 3f, "through door A onto the step");
-            yield return JumpAt(1, 28f, 3f, 5f, "up onto the pillar");
-            yield return JumpAt(-1, 30.2f, 5f, 6f, "jump left onto the upper floor");
+            // Loop 2: A is open for good; climb to the upper floor and take a running jump over T (x 8-17, 10 wide).
+            // Under the ceiling (bottom 9) a full jump bumps it; shorter jumps are tried too.
+            yield return Room3_2Up("loop 2");
             Hold(-1);
-            yield return Until(() => X <= 16.5f, "the trapdoor's right edge (x 16)", 4f);
+            yield return Until(() => X <= 18.45f, "the trapdoor's right edge (x 18) at full speed", 4f);
             Assert.AreEqual(6f, Feet, 0.1f, "running on the upper floor");
-            yield return JumpTracked(-1, "running jump over the open trapdoor (6 wide)");
-            Assert.Less(Feet, 5f, "fell through T into the lower corridor");
+            yield return Hop(-1, holdSteps, $"running jump over the open trapdoor (hold {holdSteps})");
+            Assert.Less(Feet, 5.5f, "fell through T into the lower corridor");
             Assert.IsFalse(completed);
+            Assert.IsNull(exit.Symbol, "no real exit was used");
         }
 
         [UnityTest]
@@ -594,9 +576,8 @@ namespace Echoes.Tests
             var trapdoor = Trapdoor();
             var door = VerticalDoor();
 
-            // Loop 1: on the block, jump and end the loop at the top of the jump: echo 1 freezes in the air.
-            yield return JumpAt(1, 8f, 1f, 3f, "jump onto the block");
-            yield return RunTo(10.7f, "the block's left half");
+            // Loop 1: under T, jump and end the loop at the top of the jump: echo 1 freezes in the air.
+            yield return RunTo(12.5f, "under the trapdoor");
             Hold(0);
             JumpKey(true);
             yield return Until(() => !P.IsGrounded, "take-off", 0.3f);
@@ -605,18 +586,117 @@ namespace Echoes.Tests
             var echo = EchoAt(0);
             yield return UntilEchoFrozen(0, "echo 1 to freeze in the air");
             float echoFeet = echo.Body.position.y - echo.BodySize.y * 0.5f;
-            Assert.Greater(echoFeet, 3.5f, "echo 1 is frozen in the air above the block");
+            Assert.Greater(echoFeet, 3f, "echo 1 is frozen in the air under the trapdoor");
 
-            // Loop 2: nobody holds a, so A and T stay shut; the mid-air echo's head is up against the closed T.
-            yield return JumpAt(1, 8f, 1f, 3f, "loop 2: jump onto the block");
-            yield return RunTo(10.7f, "loop 2: under the mid-air echo");
+            // Loop 2: nobody holds a, so A and T stay shut; the mid-air echo's head is out of reach under the closed T.
+            yield return RunTo(12.5f, "loop 2: under the mid-air echo");
             yield return JumpTracked(0, "jump at the mid-air echo's head");
-            Assert.Less(jumpMaxFeet, 4.1f, "the closed trapdoor stops the jump below the echo's head");
+            Assert.Less(jumpMaxFeet, 4.1f, "the jump stays below the echo's head and the closed trapdoor");
             Assert.IsFalse(door.IsOpen, "A shut");
             Assert.IsFalse(trapdoor.IsOpen, "T shut");
             yield return Until(() => Ctrl.Step > StepAt(6f), "6 s into loop 2", 6f);
             Assert.IsFalse(door.IsOpen || trapdoor.IsOpen, "A and T stay shut with no holder");
             Assert.IsFalse(completed);
+        }
+
+        // Full budget (2): a frozen holder keeps T open; echo 2 is frozen mid-air under T's left end, as high as a
+        // player can still climb onto (head about 3.5). From its head the climb up through T toward the raised floor
+        // (top 7) by exit 1 reaches about 6.1: short.
+        [UnityTest]
+        public IEnumerator Room_3_2_FullBudget_FrozenHolder_MidAirEchoUnderT_CannotReachTheRaisedFloor()
+        {
+            yield return StartRoom("3-2");
+            var exit = new ExitHit(game);
+            var trapdoor = Trapdoor();
+            yield return RunTo(1.5f, "plate a (x 1)");
+            yield return EndLoopWithR("loop 1: echo 1 frozen on a");
+
+            // Loop 2: under T's left end (x 8), jump and end the loop on the way up at feet 2.35 or more.
+            yield return RunTo(8.6f, "under T's left end (x 8)");
+            Assert.IsTrue(trapdoor.IsOpen, "T open: echo 1 holds a");
+            Hold(0);
+            JumpKey(true);
+            yield return Until(() => Feet >= 2.35f, "feet 2.35 on the way up", 1f);
+            yield return EndLoopWithR("loop 2 ended mid-jump");
+            var echo = EchoAt(1);
+            yield return UntilEchoFrozen(1, "echo 2 to freeze in the air");
+            float head = echo.Body.position.y + echo.BodySize.y * 0.5f;
+            Assert.That(head, Is.InRange(3.3f, 3.62f), "echo 2's head is just within a floor jump's reach");
+
+            // Loop 3: onto echo 2's head, then straight up through the open T and steer left toward the raised floor.
+            yield return RunTo(8.6f, "loop 3: under echo 2");
+            yield return UntilEchoFrozen(1, "loop 3: echo 2 frozen again");
+            yield return Jump(0, "onto echo 2's head", float.NaN);
+            Assert.AreEqual(head, Feet, 0.1f, "standing on echo 2's head");
+            yield return JumpSteer(0, 5f, -1, "up through the open T, then left toward the raised floor (top 7)");
+            Assert.Less(jumpMaxFeet, 7f, $"the climb reaches {jumpMaxFeet:F2} < 7");
+            Assert.Less(Feet, 6.9f, "not on the raised floor");
+            Assert.IsFalse(completed);
+            Assert.IsNull(exit.Symbol, "no real exit was used");
+        }
+
+        // A's plan (forged echo 1, honest holder echo 2; no echo left): from the upper floor's right end a running
+        // jump at the shelf (top 9) peaks at about 8.64.
+        [UnityTest]
+        public IEnumerator Room_3_2_A_Plan_CannotReachExit2OnTheShelf([Values(0, 6, 12)] int holdSteps)
+        {
+            yield return StartRoom("3-2");
+            var exit = new ExitHit(game);
+            var plate = PlateNear(1.5f);
+            yield return Room3_2Holder(plate, "loop 1 (forged echo 1)");
+            yield return Room3_2Holder(plate, "loop 2 (honest holder, echo 2)");
+
+            yield return Room3_2Up("loop 3");
+            yield return RunTo(22f, "back along the upper floor for a run-up", 2f);
+            Hold(1);
+            yield return Until(() => X >= 27.4f, "the upper floor's right end at full speed", 2f);
+            Assert.AreEqual(6f, Feet, 0.1f, "still on the upper floor");
+            yield return Hop(1, holdSteps, $"running jump at the shelf (hold {holdSteps})");
+            Assert.Less(jumpMaxFeet, 9f, $"peak {jumpMaxFeet:F2} < 9");
+            Assert.Less(Feet, 8.9f, "did not land on the shelf");
+            Assert.IsFalse(completed, "exit 2 is out of reach on route A's plan");
+            Assert.IsNull(exit.Symbol, "no real exit was used");
+        }
+
+        // B's plan (frozen holder, step echo at the upper floor's right end; no echo left): T is open for good, and a
+        // running jump off its right edge toward the raised floor and exit 1 falls through.
+        [UnityTest]
+        public IEnumerator Room_3_2_B_Plan_CannotReachExit1([Values(0, 6, 12)] int holdSteps)
+        {
+            yield return StartRoom("3-2");
+            var exit = new ExitHit(game);
+            var trapdoor = Trapdoor();
+            yield return RunTo(1.5f, "plate a (x 1)");
+            yield return EndLoopWithR("loop 1: echo 1 frozen on a");
+            yield return Room3_2Up("loop 2");
+            yield return RunTo(27.5f, "loop 2: the upper floor's right end", 2f);
+            yield return EndLoopWithR("loop 2: echo 2 at the upper floor's right end");
+
+            yield return Room3_2Up("loop 3");
+            Hold(-1);
+            yield return Until(() => X <= 18.45f, "the trapdoor's right edge (x 18) at full speed", 4f);
+            Assert.IsTrue(trapdoor.IsOpen, "T open for good: echo 1 holds a");
+            yield return Hop(-1, holdSteps, $"running jump over the open trapdoor (hold {holdSteps})");
+            Assert.Less(Feet, 5.5f, "fell through T into the lower corridor");
+            Assert.IsFalse(completed, "exit 1 is out of reach on route B's plan");
+            Assert.IsNull(exit.Symbol, "no real exit was used");
+        }
+
+        IEnumerator Room3_2Up(string who)
+        {
+            yield return JumpAt(1, 15.6f, 1f, float.NaN, who + ": hop the corridor bump (x 18-19, top 2)");
+            yield return JumpAt(1, 26.4f, 1f, 3f, who + ": through door A onto the step (x 28, top 3)");
+            yield return JumpAt(1, 28.45f, 3f, 5f, who + ": up onto the pillar (x 29-30, top 5)");
+            yield return JumpAt(-1, 29.6f, 5f, 6f, who + ": left onto the upper floor's right end (x 27, top 6)");
+        }
+
+        IEnumerator Room3_2Holder(PressurePlate plate, string what)
+        {
+            yield return RunTo(1.5f, what + ": plate a (x 1)");
+            Assert.IsTrue(plate.IsActive, what + ": standing on plate a");
+            yield return Until(() => Ctrl.Step >= Mathf.RoundToInt(5f * Hz), what + ": hold a until 5 s", 5f);
+            yield return RunTo(3f, what + ": step right off a");
+            yield return EndLoopWithR(what);
         }
 
         Door Trapdoor()

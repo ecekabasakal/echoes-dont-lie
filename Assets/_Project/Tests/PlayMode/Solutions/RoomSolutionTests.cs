@@ -280,7 +280,7 @@ namespace Echoes.Tests
             Assert.AreEqual(0, game.Ledger.CaughtCount, "the intended (skeptic) path does not catch the fake-exit lie");
         }
 
-        // A first-timer stops the step echo next to the lift, typically by the rail (x 8-9). The working range is echo
+        // A first-timer stops the step echo next to the lift, typically under the marker (x 8-9). The working range is echo
         // centre x 7.6-9.8 (lift's right edge x 7; a standing full jump to top 4 travels 2.54 tiles): both edges and
         // the middle are tried. QA 2026-12-28: x 8.1 (under the old 3-wide lift's edge) and x 7.4 (touching the 2-wide
         // lift's edge) failed.
@@ -426,18 +426,26 @@ namespace Echoes.Tests
 
             // Loop 3: run to A (open: echo 2 on a), climb step and pillar, run left on the upper floor; echo 2 left
             // a at about 5 s, so T is closed. Echo 1 left a at 2.5 s while echo 2 was on it: lie caught.
-            yield return JumpAt(1, 8f, 1f, 3f, "hop onto the block under the trapdoor (x 10-11, top 3)");
-            yield return JumpAt(1, 15.6f, 1f, float.NaN, "hop the corridor bump (x 18-19, top 2)");
-            yield return JumpAt(1, 26.4f, 1f, 3f, "through door A onto the step (x 28, top 3)");
-            yield return JumpAt(1, 28f, 3f, 5f, "up onto the pillar (x 29-30, top 5)");
-            yield return JumpAt(-1, 30.2f, 5f, 6f, "jump left onto the upper floor (top 6)");
-            yield return JumpAt(-1, 7.6f, 6f, float.NaN, "across the closed trapdoor T, hop the upper bump (x 5-6, top 7)");
+            var exit = new ExitHit(game);
+            yield return Room3_2Up("loop 3");
+            yield return JumpAt(-1, 9f, 6f, 7f, "across the closed trapdoor T, hop up onto the raised floor (top 7)");
             Hold(-1);
-            yield return Until(() => completed || Feet < 5.5f, "the exit (x 2-3)", 3f);
-            Assert.IsTrue(completed, $"fell through the trapdoor T at x {X:F2} (step {Ctrl.Step})");
+            yield return UntilCompleted("the exit (x 2-3)", 3f);
 
             AssertCompleted(3, 2);
+            Assert.AreEqual('X', exit.Symbol, "route A ends at exit 1 (X) on the raised upper-left floor");
             Assert.AreEqual(1, game.Ledger.CaughtCount, "lie caught: echo 2 was on a when forged echo 1 left it");
+        }
+
+        // From the lower corridor: hop the bump, through door A onto the step (x 28), the pillar (x 29-30), then left
+        // onto the upper floor's right end (x 27, top 6). The step is clear of the ceiling over x 27 (bottom 5) only
+        // from centre x 28.4 on, so the pillar jump starts there; the pillar jump leaves the shelf (bottom 8) at once.
+        IEnumerator Room3_2Up(string who)
+        {
+            yield return JumpAt(1, 15.6f, 1f, float.NaN, who + ": hop the corridor bump (x 18-19, top 2)");
+            yield return JumpAt(1, 26.4f, 1f, 3f, who + ": through door A onto the step (x 28, top 3)");
+            yield return JumpAt(1, 28.45f, 3f, 5f, who + ": up onto the pillar (x 29-30, top 5)");
+            yield return JumpAt(-1, 29.6f, 5f, 6f, who + ": left onto the upper floor's right end (x 27, top 6)");
         }
 
         // Stand on plate a (x 1) from about 0.5 s to 5 s, step right off it, press R.
