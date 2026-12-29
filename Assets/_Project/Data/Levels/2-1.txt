@@ -13,8 +13,9 @@
 // (x 1-2, y 6-8), reached only by solution B. Opposite corners of the room. This real upper exit supersedes open
 // question Q24 (the concept's upper EXIT is now a real one, not set dressing or a fake; no fake-exit here).
 // Exclusive (checked against the full echo budget, 1, including an echo frozen mid-air): the pillar (top 4) has one
-//   climbable face, at x 18 on the stripes; the ledge (top 6) is reachable only from the platform's left end (or,
-//   with 2 echoes, from a frozen one: not possible here). The platform shuttles x 7-9 <-> x 11-13: its right edge
+//   climbable face, at x 18 on the stripes; the ledge (top 6) is reachable from the platform's left end, or from
+//   B's own echo on the left floor when it is frozen mid-air (head about 3.6, then 3.6 + 2.64 = 6.2 > 6): both are
+//   B's side of the room, so both lead only to exit 2. The platform shuttles x 7-9 <-> x 11-13: its right edge
 //   (x 14) is 5 tiles from the pillar and a full jump from it under the spikes kills; a low hop falls short, so B
 //   (its one echo is the step at x 5) can't reach exit 1. A's echo stands at the pillar foot (x 18): from the pillar
 //   top (feet 4) the platform's right end is 5 tiles away under the spikes, so A can't reach exit 2. Bridging the gap
@@ -32,23 +33,23 @@
 //   Loop 1: run right 16 tiles across the striped floor to the foot of the pillar (x 18, about 2.7 s).
 //           Stand against the pillar and press R. Echo 1 ends its recording on the stripes.
 //   Loop 2: follow echo 1. It walks over the stripes, does not die, and freezes at the pillar.
-//           Jump onto its head (+1), full-jump onto the pillar (feet 1 + 1 + 2.5 = 4.5 > 4).
+//           Jump onto its head (+1), full-jump onto the pillar (feet 1 + 1 + 2.64 = 4.64 > 4).
 //           Run right, drop down, enter exit 1 (x 28). About 5 s of the 15 s.
 // Solution B (believer: never touch the stripes, 1 echo) -> exit 2:
 //   Loop 1: run right to x 5 (left floor, just right of the upper-left ledge). Press R (after 0.5 s).
 //   Loop 2: run to x 5; jump onto echo 1's head (feet 2) and wait. At about 3.5-4 s the platform reaches its
-//           left end (x 7-9): full-jump right onto it (2 + 2.5 = 4.5 > 4). Walk to its left edge (x 7) and
-//           full-jump left into the niche onto the ledge (4 + 2.5 = 6.5 > 6; head 7.5 under the block, bottom 8,
+//           left end (x 7-9): full-jump right onto it (2 + 2.64 = 4.64 > 4). Walk to its left edge (x 7) and
+//           full-jump left into the niche onto the ledge (4 + 2.64 = 6.64 > 6; head 7.64 under the block, bottom 8,
 //           and moving away from the spikes). Walk left into exit 2. About 5 s.
 //           (Do not jump from the platform further right than about x 8.5: under the spikes a full jump kills,
-//           head 5 + 2.5 = 7.5 > 7.)
+//           head 5 + 2.64 = 7.64 > 7.1.)
 //   B never touches the stripes, so the lie is not caught on this path (a test it skips catches nothing).
 // Minimum echoes: 1 (A or B, each exit needs 1). Solo is impossible: the pillar and the platform are 3 tiles above
-//   the floor (full jump 2.5); the platform's lowest point is its top 4 everywhere; the ledge is 5 above the floor.
-//   One echo standing at x 5 gives 4.5 < 6 (a mid-air echo low enough to climb gives at most 5.99 < 6), so with one
-//   echo the ledge needs the platform. (With 2 echoes a frozen echo 2 on echo 1 would reach it: same exit, moot at
-//   limit 1.)
-//   Jumping over the 8 stripes is impossible (reach about 4.5).
+//   the floor (a full jump peaks at about 2.64, PlayerMotorTests 2.50-2.78); the platform's lowest point is its
+//   top 4 everywhere; the ledge is 5 above the floor. One echo standing at x 5 gives 2 + 2.64 = 4.64 < 6, so the
+//   intended B uses the platform; one echo frozen mid-air at x 5 (a hop and R near its top, head about 3.6) reaches
+//   the ledge without it (3.6 + 2.64 = 6.2 > 6): the same exit with the same one echo, accepted (lead 2026-12-29).
+//   Jumping over the 8 stripes is impossible (reach about 4.7).
 // Tell: echo 1 walks over the striped floor and does not dissolve (no X marker). The player can also step on it.
 // The real danger: the ceiling spikes, never mentioned. Standing on the platform is safe (head at 5, spikes'
 //   hitbox from 7.1); any jump higher than about 2 tiles from it under x 8-17 kills.
@@ -57,7 +58,7 @@
 //   Three different ceilings: the tall niche over the upper-left ledge (x 1-4, open to y 9), the low spiked block
 //   (x 5-17, bottom 8) and the tall bay over the pillar (x 18-26, open to y 9) next to the hood over exit 1
 //   (x 27-31, bottom 7). All hang from the ceiling: nothing to stand on. A hop off the pillar's right end
-//   (feet 4, head up to 7.5) passes under the hood or just grazes it; no solution jumps there.
+//   (feet 4, head up to 7.64) passes under the hood or just grazes it; no solution jumps there.
 //   No raised floor on the left: anything 2 high within about 4 tiles of the platform's path makes the room solo.
 //   The spike strip stays one unbroken run (x 8-17): a gap in it would be a safe place to jump from the platform.
 // Decor (purely visual, neutral about the lie; review 2026-12-29: at least 4 tiles above a standable top under it
@@ -73,7 +74,7 @@
 //   touches it.
 // Zone Y (x 7-13, y 5): the row a platform rider's head touches (rider feet 4, head 5), along the platform's whole
 //   path under the spikes. It fires the first time the player boards the platform (B). Never reachable without the
-//   platform or an echo: from the floor a full jump's head reaches 4.5. For a narrator line that misdirects to the
+//   platform or an echo: from the floor a full jump's head reaches about 4.64. For a narrator line that misdirects to the
 //   stripes.
 // No hint in this room.
 id: 2-1

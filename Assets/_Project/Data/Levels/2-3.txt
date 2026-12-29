@@ -30,29 +30,30 @@
 // Shape (2026-12-29, "livelier rooms"; 1 row added at the top, all old coordinates kept): ceiling bottom 12, so
 //   exit 1 on the block has headroom and a jump from the lift at its top (head 11.5) clears the ceiling.
 // Decor (purely visual, no collision; review 2026-12-29: at least 3, where possible 4, tiles above a standable top
-//   under it, or beside it): r guide rail by the lift (x 8, y 5-10; marks where to stand the step echo; 3 above its
-//   head, 4 above the floor), v vent high on the back wall (x 10-11, y 9), q a pipe run along the ceiling
+//   under it, or beside it): r a short marker high above the step echo's spot (x 8, y 11: 9 above the floor, 3 above
+//   the lift's top, out of the jump from the lift, which goes left; a tall rail beside the lift read as a ladder), v vent high on the back wall (x 10-11, y 9), q a pipe run along the ceiling
 //   (x 12-23, y 11; 6 above step 2, 4 above the plate echo's head at x 24 beside it), c two cables hanging from it
-//   over step 1 (x 14, y 7-10, 4 above step 1) and step 2 (x 21, y 8-10, 3 above step 2: the room is 13 tall),
+//   over step 1 (x 14, y 7-10, 4 above step 1) and step 2 (x 21, y 9-10, 4 above step 2; a jump there reaches head 8.6),
 //   n a sign high beside each top exit, the same for both so neither is marked: beside exit 1 (x 3, y 11, 3 above
-//   the block) and beside the fake EXIT (x 29, y 10-11, 3 above the ledge). None in the pocket (its roof is 3 above
+//   the block) and beside the fake EXIT (x 29, y 10, 3 above the ledge): each one tile right of its exit, level with
+//   the row above the exit's top. None in the pocket (its roof is 3 above
 //   its floor). Decor is neutral about the lie: the real top exit and the fake one get the same sign. No crates
 //   (on the floor near the lift or steps one would read as a step).
 // Zone Z (x 26, y 7-8): between plate a and the fake EXIT, for a narrator line when the player walks on toward the
 //   EXIT. It starts 1 tile right of a, so standing anywhere on a (even its right half, x 24.9) never fires it.
 // No zone under the lift: a zone at the head height of a player on an echo there (y 3) is also touched by a rider
 //   landing on the lift at its low point (tried; it fired for riders), and one a row lower (y 2) by anyone standing
-//   on the floor (B and C wait at D). The rail at x 8 marks the stop instead.
+//   on the floor (B and C wait at D). The marker over x 8 marks the stop instead.
 //
 // Solution A (the lift, 1 echo) -> exit 1:
-//   Loop 1: run left to the rail by the lift (x 8, about 0.7 s). Wait until at least 0.5 s, then press R.
+//   Loop 1: run left under the marker by the lift (x 8, about 0.7 s). Wait until at least 0.5 s, then press R.
 //           Echo 1 ends its recording there. Working range: echo centre x 7.6-9.8, i.e. from 0.6 tiles right of
-//           the lift's edge (x 7) to the rail's right side; standing under the rail (x 8-9) is in the middle.
+//           the lift's edge (x 7) to about x 9.8; standing under the marker (x 8-9) is in the middle.
 //           Left of about 7.5 the player on its head touches the lift's underside at the low point; right of 9.8 a
 //           standing full jump (2.54 tiles to top 4) falls short. Press Left with the jump: Left pressed 0.3 s
 //           later (near the apex) only reaches about 0.7 tiles. Tested at 7.6, 8.1, 8.5, 9.5 and 9.8.
 //   Loop 2: echo 1 stands there from about 0.7 s. Jump onto its head (feet at 2) and wait.
-//           At about 3.7-4.3 s the lift is at its low point (top 4): full-jump left onto it (2 + 2.5 = 4.5 > 4).
+//           At about 3.7-4.3 s the lift is at its low point (top 4): full-jump left onto it (2 + 2.64 = 4.64 > 4).
 //           Ride it up to the top (top 8, t = 8 s), walk left onto wall x 4 and the block, enter exit 1 (x 1-2).
 //           (From lift top >= 6, about t >= 6 s, a full jump also reaches the wall top.) About 9-10 s of the 15 s.
 // Solution B (the plate by the fake EXIT, 1 echo) -> exit 2:
@@ -67,7 +68,7 @@
 //   Loop 2: run left to D and keep pressing left. Echo 1 crosses a on its way to the EXIT (about 5 s): D opens for
 //           about 0.3 s, you step into the doorway, and an open door stays open while a body is in it. Go through,
 //           enter exit 2 (about 5.5 s). The room completes before echo 1 reaches the EXIT, so the lie is not caught.
-// Minimum echoes: 1. Solo is impossible: the lift's lowest top is 3 tiles above the floor (full jump 2.5),
+// Minimum echoes: 1. Solo is impossible: the lift's lowest top is 3 tiles above the floor (a full jump peaks at about 2.64),
 //   the wall x 4 is 7 tiles; step 1's left end (x 13, top 3) is 6 tiles from the lift's right edge (x 7), and a
 //   full jump left from it (even coyote-timed, at either low point) falls about 1.3 tiles short (test
 //   Room_2_3_Solo_Step1ToLift_FallsShort);
@@ -90,13 +91,13 @@ maxEchoes: 3
 narrator: Narrator_2_3
 ---
 ################################
-#..n........qqqqqqqqqqqq.....n.#
-#XX.....r.....c......c.......n.#
-#XX.....r.vv..c......c.....EE..#
-#XX.....r.....c......c....ZEE..#
-#####==.r.....c.........a.ZEE..#
-#####...r...............########
-#####...r...............########
+#..n....r...qqqqqqqqqqqq.......#
+#XX...........c......c.......n.#
+#XX.......vv..c......c.....EE..#
+#XX...........c...........ZEE..#
+#####==.......c.........a.ZEE..#
+#####...................########
+#####...................########
 #####..............#############
 #OO.D..............#############
 #OO.D........###.~~#############
