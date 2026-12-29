@@ -219,8 +219,8 @@ Z zone
             var rt = box.Box;
             Assert.AreEqual(new Vector2(0f, 1f), rt.anchorMin);
             Assert.AreEqual(new Vector2(0f, 1f), rt.pivot);
-            Assert.AreEqual(new Vector2(40f, -616f), rt.anchoredPosition);
-            Assert.AreEqual(new Vector2(1200f, 76f), rt.sizeDelta);
+            Assert.AreEqual(new Vector2(40f, -630f), rt.anchoredPosition, "concept top 616, lowered 14 px (Q35)");
+            Assert.AreEqual(new Vector2(1200f, 62f), rt.sizeDelta, "concept 76 tall, 14 px shorter (Q35)");
             Assert.AreEqual("NARRATOR >", box.LabelText);
             var fill = rt.GetComponent<UnityEngine.UI.Image>();
             Assert.AreEqual(0.35f, fill.color.a, 1e-4f);

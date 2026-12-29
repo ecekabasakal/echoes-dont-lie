@@ -6,8 +6,10 @@ using UnityEngine.UI;
 namespace Echoes.UI
 {
     // The narrator box at the bottom of the screen, placed as in docs/concept/concept-gameplay-2-1.html:
-    // left 40, top 616, 1200x76 (1280x720 reference), 4 px white border, black 35% fill, "NARRATOR >" label
-    // (16 px) then the line, 22 px padding and 24 px gap. Built-in font until the font license check; the line
+    // left 40, 1200 wide (1280x720 reference), 4 px white border, black 35% fill, "NARRATOR >" label (16 px)
+    // then the line, 22 px padding and 24 px gap. The concept's box is top 616, 76 tall; ours is top 630, 62 tall
+    // (same bottom edge, 28 px above the screen bottom) so the band between the HUD and the box holds a 14-tile
+    // room (RoomFraming; Q35). Built-in font until the font license check; the line
     // uses up to LineFontSize (the concept's 34 px is for VT323, which is much narrower than the built-in
     // font) and shrinks so the whole line fits on one row.
     //
@@ -25,8 +27,8 @@ namespace Echoes.UI
         public enum Layout { Box, FinalInstruction }
 
         public const string Label = "NARRATOR >";
-        public static readonly Vector2 BoxPosition = new Vector2(40f, 616f); // left, top
-        public static readonly Vector2 BoxSize = new Vector2(1200f, 76f);
+        public static readonly Vector2 BoxPosition = new Vector2(40f, 630f); // left, top
+        public static readonly Vector2 BoxSize = new Vector2(1200f, 62f);
         public const float Border = 4f;
         public const float Padding = 22f;
         public const float Gap = 24f;

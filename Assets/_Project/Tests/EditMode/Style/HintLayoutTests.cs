@@ -23,6 +23,7 @@ namespace Echoes.Tests.Style
 
         GameObject root;
         static float cameraPxPerUnit; // from the Game scene's camera (CameraScale), not from HintLayout
+        static Vector2 cameraRef;     // the Pixel Perfect Camera's reference resolution
 
         // The Game scene's camera and Pixel Perfect Camera: 1280x720 reference, 40 px per tile, so a frame pixel
         // maps to 1/40 tile. Its scale is what the world checks below use, independent of HintLayout's mapping.
@@ -43,6 +44,7 @@ namespace Echoes.Tests.Style
                 Assert.AreEqual((int)UIFactory.ReferenceHeight, ppc.refResolutionY);
                 Assert.AreEqual(PixelPerfectCamera.CropFrame.StretchFill, ppc.cropFrame, "16:9 view, letterboxed like the UI frame");
                 cameraPxPerUnit = ppc.refResolutionY / (2f * cam.orthographicSize);
+                cameraRef = new Vector2(ppc.refResolutionX, ppc.refResolutionY);
                 Assert.AreEqual(ppc.assetsPPU, cameraPxPerUnit, 1e-4f, "scene ortho size matches the pixel-perfect PPU");
             }
             finally
@@ -139,24 +141,71 @@ namespace Echoes.Tests.Style
                 CollectionAssert.Contains(new[] { "Spawns", "ForgedEchoes", "Hints", "Zones" }, name, "only things never drawn are ignored");
         }
 
-        // The narrator box never covers room tiles; a room that fits between the HUD and the box (13 tiles) also
-        // stays clear of the HUD.
+        // Screen sizes the game is checked at: the 16:9 reference, the web page at other sizes (the page keeps the
+        // canvas 16:9), and non-16:9 screens (desktop/editor windows: letterboxed or pillarboxed).
+        static readonly Vector2Int[] ScreenSizes =
+        {
+            new Vector2Int(1280, 720), new Vector2Int(1920, 1080), new Vector2Int(640, 360), // 16:9
+            new Vector2Int(1280, 800), new Vector2Int(1024, 768), new Vector2Int(800, 600), new Vector2Int(2560, 1080),
+        };
+
+        // No HUD element and not the narrator box ever covers any of a room's tiles (walls included), on screen,
+        // at every screen size above. The room goes to the screen through the camera (placed as RoomFraming says,
+        // checked in RoomRunTests; scale and 16:9 stretch-fill crop from the Game scene's Pixel Perfect Camera), the
+        // UI through the canvas scaler (Expand) and its centred 1280x720 frame. The final room has no HUD and no box.
         [TestCaseSource(nameof(RoomIds))]
-        public void NarratorBox_NeverCoversTheRoom(string id)
+        public void RoomTiles_ClearOfHudAndNarratorBox_OnScreen(string id)
         {
             var def = Load(id);
-            if (def.IsFinalRoom) return; // narrator at the top there, no box, no HUD
-            var room = HintLayout.WorldToFrame(def, new Rect(0f, 0f, def.Width, def.Height));
-            var narrator = NarratorBox.Create(root.transform);
-            AssertApart(room, FrameRect((RectTransform)narrator.Box.parent, narrator.Box), Eps, id + ": narrator box over the room " + room);
+            if (def.IsFinalRoom) return;
             var hud = CreateHud(def);
-            foreach (var rt in hud.FixedRects)
+            var narrator = NarratorBox.Create(root.transform);
+            var scaler = hud.GetComponent<CanvasScaler>();
+            Assert.AreEqual(CanvasScaler.ScreenMatchMode.Expand, scaler.screenMatchMode);
+            Assert.AreEqual(CanvasScaler.ScaleMode.ScaleWithScreenSize, scaler.uiScaleMode);
+
+            var ui = new List<(string, RectTransform, RectTransform)>();
+            foreach (var rt in hud.FixedRects) ui.Add(("HUD " + rt.name, hud.Frame, rt));
+            ui.Add(("narrator box", (RectTransform)narrator.Box.parent, narrator.Box));
+
+            var failures = new List<string>();
+            foreach (var size in ScreenSizes)
             {
-                var r = FrameRect(hud.Frame, rt);
-                bool overlaps = room.Overlaps(r) && room.yMax > r.yMin + Eps;
-                if (RoomFraming.FitsBand(def)) Assert.IsFalse(overlaps, id + ": HUD " + rt.name + " over the room");
-                else if (overlaps) TestContext.Out.WriteLine($"{id}: {def.Height} tiles tall, taller than the 13-tile band: HUD {rt.name} reaches over its top wall");
+                var room = RoomOnScreen(def, size);
+                foreach (var (what, frame, rt) in ui)
+                {
+                    var r = UiOnScreen(scaler, frame, rt, size);
+                    var tolerance = Eps * Mathf.Min(size.x / UIFactory.ReferenceWidth, size.y / UIFactory.ReferenceHeight);
+                    if (room.xMin < r.xMax - tolerance && r.xMin < room.xMax - tolerance && room.yMin < r.yMax - tolerance && r.yMin < room.yMax - tolerance)
+                        failures.Add($"{size.x}x{size.y}: {what} {r} over the room's tiles {room}");
+                }
             }
+            Assert.IsEmpty(failures, id + " (" + def.Width + "x" + def.Height + " tiles):\n" + string.Join("\n", failures));
+        }
+
+        // The room's tile bounds in screen pixels: Pixel Perfect Camera, stretch-fill crop (the 1280x720 view
+        // scaled to fit, centred), camera at RoomFraming.CameraCenter.
+        static Rect RoomOnScreen(LevelDefinition def, Vector2Int screen)
+        {
+            float zoom = Mathf.Min(screen.x / cameraRef.x, screen.y / cameraRef.y);
+            var view = new Vector2((screen.x - cameraRef.x * zoom) * 0.5f, (screen.y - cameraRef.y * zoom) * 0.5f);
+            Vector2 cam = RoomFraming.CameraCenter(def);
+            Vector2 ToScreen(Vector2 world) => view + zoom * ((world - cam) * cameraPxPerUnit + cameraRef * 0.5f);
+            return Rect.MinMaxRect(ToScreen(Vector2.zero).x, ToScreen(Vector2.zero).y,
+                ToScreen(new Vector2(def.Width, def.Height)).x, ToScreen(new Vector2(def.Width, def.Height)).y);
+        }
+
+        // A UI element's rect in screen pixels: Expand scale factor, the canvas filling the screen, the frame
+        // placed in it by its own anchors.
+        static Rect UiOnScreen(CanvasScaler scaler, RectTransform frame, RectTransform rt, Vector2Int screen)
+        {
+            var refRes = scaler.referenceResolution;
+            float scale = Mathf.Min(screen.x / refRes.x, screen.y / refRes.y);
+            var canvas = new Vector2(screen.x / scale, screen.y / scale);
+            Vector2 frameMin = Vector2.Scale(canvas, frame.anchorMin) + frame.anchoredPosition - Vector2.Scale(frame.sizeDelta, frame.pivot);
+            Assert.AreEqual(frame.anchorMin, frame.anchorMax, "frame has a fixed size");
+            var r = FrameRect(frame, rt);
+            return new Rect((frameMin + r.position) * scale, r.size * scale);
         }
 
         [Test]

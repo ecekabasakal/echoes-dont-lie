@@ -5,9 +5,9 @@ namespace Echoes.UI
 {
     // Where a room sits in the 1280x720 game view (40 px per tile, pixel-perfect camera): centred horizontally,
     // and vertically centred in the band between the HUD (top) and the narrator box (bottom), so the box never
-    // covers room tiles. A room taller than that band (more than 13 tiles) sits with its bottom on the box's
-    // top edge; its top then reaches up under the HUD. The final room (no HUD, narrator at the top) stays
-    // centred. GameManager points the camera with CameraCenter; HintLayout maps tiles to the HUD with RoomOrigin.
+    // covers room tiles. The band is 560 px: rooms up to 14 tiles tall fit (3-1 exactly). A taller room would sit
+    // with its bottom on the box's top edge and reach up under the HUD (HintLayoutTests fails for it). The final
+    // room (no HUD, narrator at the top) stays centred. GameManager points the camera with CameraCenter; HintLayout maps tiles to the HUD with RoomOrigin.
     public static class RoomFraming
     {
         public const float PixelsPerTile = 40f;
