@@ -1,5 +1,6 @@
 using UnityEngine;
 using UnityEngine.EventSystems;
+using UnityEngine.InputSystem;
 using UnityEngine.InputSystem.UI;
 using UnityEngine.UI;
 
@@ -45,15 +46,25 @@ namespace Echoes.UI
             return BuiltinFont;
         }
 
-        // Keyboard/gamepad navigation through the Input System UI module (its default UI actions).
+        // Keyboard/gamepad navigation through the Input System UI module: its default UI actions, with Numpad
+        // Enter added to Submit (the default binds only the keys with the Submit usage: Enter, not Numpad Enter).
         public static void EnsureEventSystem()
         {
             if (EventSystem.current != null) return;
             if (Object.FindAnyObjectByType<EventSystem>() != null) return;
             var go = new GameObject("EventSystem");
+            go.SetActive(false); // the module enables its actions in OnEnable: set them up first
             go.AddComponent<EventSystem>();
-            go.AddComponent<InputSystemUIInputModule>();
+            var module = go.AddComponent<InputSystemUIInputModule>();
+            module.AssignDefaultActions();
+            // This event system's own copy (the shared defaults stay untouched), freed with it (UIActionsOwner).
+            var actions = go.AddComponent<UIActionsOwner>().Actions;
+            actions.UI.Submit.AddBinding(NumpadEnterPath);
+            module.actionsAsset = actions.asset; // re-points every assigned action to this copy, by name
+            go.SetActive(true);
         }
+
+        public const string NumpadEnterPath = "<Keyboard>/numpadEnter";
 
         public static Canvas CreateCanvas(string name, int sortingOrder, Transform parent = null)
         {

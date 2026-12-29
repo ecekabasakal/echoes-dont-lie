@@ -15,7 +15,9 @@ namespace Echoes.Core
     // saves progress, and shows "end of demo" after the last available room.
     //
     // Room flow: LoadRoom(i) builds the room and starts loop 1. When the player reaches a real exit the loop
-    // stops and, on the next Update, the next room loads (or the end-of-demo screen shows).
+    // stops, the room-completed line starts, and the next room loads (or the end-of-demo screen shows) once
+    // that line has finished typing plus a short beat (LineReadWait, decision 2026-12-29): the next room's
+    // loop timer never runs while the previous line is still typing.
     //
     // Narrator (NarratorDirector): data from Resources/EchoesNarrator.txt (or ConfigureNarrator). Each room
     // load starts a narration for the room's `narrator:` script; the room-completed line keeps playing into
@@ -45,6 +47,7 @@ namespace Echoes.Core
         NarratorScriptSet narratorScripts;
         LieLedger ledger;
         bool keepNarratorLine;
+        readonly LineReadWait completedLineWait = new LineReadWait();
 
         Transform roomParent;
         LoadedRoom room;
@@ -67,6 +70,8 @@ namespace Echoes.Core
         public LoadedRoom CurrentRoom => room;
         public LevelDefinition CurrentDefinition => room?.Definition;
         public bool IsPaused => paused;
+        // The room is completed and the switch waits for the room-completed line (LineReadWait).
+        public bool IsWaitingForCompletedLine => advancePending && completedLineWait.Active;
         public bool IsEndOfDemo => EndScreen != null && EndScreen.IsShown;
         public FinalRoom Final { get; private set; }
         public bool IsEnding => Final != null && Final.EndingStarted;
@@ -214,8 +219,13 @@ namespace Echoes.Core
 
         void SaveLies() => save?.SaveLies(ledger.Serialize());
 
-        public void LoadRoom(int index)
+        public void LoadRoom(int index) => LoadRoom(index, false);
+
+        // advancing: the natural switch after a completed room, whose line plays on into this one. Any other load
+        // (restart, CONTINUE, dev jump, even during the wait for that line) starts with a clear narrator box.
+        void LoadRoom(int index, bool advancing)
         {
+            if (!advancing) keepNarratorLine = false;
             if (index < 0 || index >= rooms.Count)
             {
                 Debug.LogError($"[Echoes] GameManager: room index {index} is out of range (0..{rooms.Count - 1}).", this);
@@ -227,6 +237,7 @@ namespace Echoes.Core
             DestroyFinal();
             EndScreen.Hide();
             advancePending = false;
+            completedLineWait.Cancel();
 
             var def = rooms[index];
             RoomIndex = index;
@@ -293,9 +304,16 @@ namespace Echoes.Core
             Loop.StopRoom();
             Player.InputEnabled = false;
             Bridge.InputBlocked = true;
+            // Frozen where it touched the exit until the next room's loop resets it (PlayerController.ResetTo):
+            // momentum can't carry it onto a hazard while the completed line is read.
+            Player.Freeze();
+            // CONTINUE after closing the game during the wait resumes the next room, not the finished one.
+            int next = sequence.Next(RoomIndex);
+            if (next != RoomSequence.EndOfDemo) save?.SaveRoom(rooms[next].Id);
             Narrator.RoomCompleted();
-            keepNarratorLine = true; // the room-completed line plays on into the next room
-            advancePending = true; // switch rooms in Update, outside the physics callback
+            keepNarratorLine = true; // the room-completed line's hold plays on into the next room
+            completedLineWait.Begin(Narrator.Queue.Current);
+            advancePending = true; // switch rooms in Update, outside the physics callback, once the line is read
         }
 
         void Update()
@@ -306,11 +324,11 @@ namespace Echoes.Core
                 Bridge.InputBlocked = false;
             }
 
-            if (!advancePending) return;
+            if (!advancePending || completedLineWait.Waiting(Narrator.Queue, Time.deltaTime)) return;
             advancePending = false;
             int next = sequence.Next(RoomIndex);
             if (next == RoomSequence.EndOfDemo) ShowEndOfDemo();
-            else LoadRoom(next);
+            else LoadRoom(next, true);
         }
 
         void ShowEndOfDemo()

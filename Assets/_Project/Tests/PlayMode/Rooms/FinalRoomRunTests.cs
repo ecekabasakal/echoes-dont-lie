@@ -292,6 +292,33 @@ X exit
             Assert.IsTrue(first == null, "and is destroyed");
         }
 
+        // Decision 2026-12-29: the demo-only DEV label shows in the rooms but not in 3-4, the ending or the credits.
+        [UnityTest]
+        public IEnumerator DevLabel_Hidden_InTheFinalRoom_TheEndingAndTheCredits()
+        {
+            yield return StartGame(new List<RoomSource> { new RoomSource("fr", ShortRoom), FileSource("3-4") });
+            yield return null;
+            Assert.IsNotNull(game.DevJump, "the dev room jump exists in the editor");
+            Assert.IsTrue(game.DevJump.LabelShown, "shown in an ordinary room");
+
+            game.LoadRoom(1);
+            yield return null;
+            Assert.IsFalse(game.DevJump.LabelShown, "hidden in 3-4");
+
+            ShortenEnding();
+            Time.timeScale = 4f;
+            yield return WaitUntil(() => game.Final.View.EndingTextVisible, "the ending text");
+            Assert.IsFalse(game.DevJump.LabelShown, "hidden on the ending screen");
+            yield return WaitUntil(() => game.Final.View.Credits.IsShown, "the credits");
+            Assert.IsFalse(game.DevJump.LabelShown, "hidden in the credits");
+            yield return WaitUntil(() => game.Final.View.Summary.IsShown, "the summary");
+            Assert.IsFalse(game.DevJump.LabelShown, "hidden on the summary");
+
+            Assert.IsTrue(game.DevJump.Jump(-1), "the keys still work");
+            yield return null;
+            Assert.IsTrue(game.DevJump.LabelShown, "back in an ordinary room");
+        }
+
         [UnityTest]
         public IEnumerator DevRoomJump_FromTheFinalRoom_LoadsThePreviousRoom()
         {

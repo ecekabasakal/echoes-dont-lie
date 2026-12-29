@@ -41,6 +41,8 @@ namespace Echoes.Player
         public bool IsGrounded { get; private set; }
         public bool JumpedThisStep { get; private set; }
         public bool IsDead { get; private set; }
+        // Held still with physics off (the room is completed; GameManager.OnRoomCompleted). ResetTo releases it.
+        public bool IsFrozen { get; private set; }
         // Standing on an echo's head this step (grounded, with a head under the feet).
         public bool IsOnEcho { get; private set; }
 
@@ -127,7 +129,7 @@ namespace Echoes.Player
         void FixedUpdate()
         {
             JumpedThisStep = false;
-            if (IsDead) return;
+            if (IsDead || IsFrozen) return;
 
             bool readInput = _inputEnabled && inputReader != null && inputReader.isActiveAndEnabled;
             var input = readInput
@@ -269,6 +271,7 @@ namespace Echoes.Player
         public void ResetTo(Vector2 spawnPosition)
         {
             IsDead = false;
+            IsFrozen = false;
             _rb.simulated = true;
             transform.position = new Vector3(spawnPosition.x, spawnPosition.y, transform.position.z);
             _rb.position = spawnPosition;
@@ -281,6 +284,19 @@ namespace Echoes.Player
             IsOnEcho = false;
             JumpedThisStep = false;
             FacingRight = true;
+        }
+
+        // Stops the body where it is: no gravity, no momentum, no contacts (hazards and exits ignore a body that is
+        // not simulated, WorldBodies.TryGetLive). Not a death: Died is not raised.
+        public void Freeze()
+        {
+            if (IsDead || IsFrozen) return;
+            IsFrozen = true;
+            _rb.linearVelocity = Vector2.zero;
+            _rb.simulated = false;
+            _jumpQueued = false;
+            Velocity = Vector2.zero;
+            JumpedThisStep = false;
         }
 
         public void Kill()
