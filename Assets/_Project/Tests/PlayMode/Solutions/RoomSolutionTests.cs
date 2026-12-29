@@ -392,6 +392,7 @@ namespace Echoes.Tests
         public IEnumerator Room_3_1_IntendedSolution_CatchesTheDialogLie_AndCompletes()
         {
             yield return StartRoom("3-1");
+            var exit = new ExitHit(game);
             Assert.AreEqual(1, game.CurrentRoom.CloseButtons.Count);
             int closeTouches = 0;
             game.CurrentRoom.CloseButtons[0].PlayerTouched += () => closeTouches++;
@@ -410,6 +411,7 @@ namespace Echoes.Tests
             yield return UntilCompleted("the exit (x 2-3)", 3f);
 
             AssertCompleted(2, 1);
+            Assert.AreEqual('X', exit.Symbol, "route A ends at exit 1 (X) on the upper-left ledge");
             Assert.AreEqual(0, closeTouches, "the solution never touches CLOSE GAME");
             Assert.AreEqual(1, game.Ledger.CaughtCount, "the crash-dialog lie is caught (echo 1 on the title bar)");
         }

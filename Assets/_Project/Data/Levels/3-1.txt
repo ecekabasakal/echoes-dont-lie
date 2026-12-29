@@ -12,9 +12,9 @@
 // C CLOSE GAME x 19-22), side frames x 9 and x 23, title bar T y 7 (top 8). Interior closed and empty (dialog text).
 // 2 tiles of headroom under the dialog: walking under it is safe, a full jump under CLOSE GAME touches it.
 // Right side: step x 26-27 (top 3), pillar x 28-30 (top 5), ledge x 24-26 (top 7) next to the title bar,
-// high shelf x 29-30 (top 10) against the right wall with a second real exit X at its right end (x 30), so a
+// high shelf x 29-30 (top 10) against the right wall with a second real exit O (exit 2) at its right end (x 30), so a
 // head that pokes up beside the shelf (a solo jump from the ledge, feet 9.5) can't touch it.
-// Exit X on the upper-left ledge x 1-7 (top 11), 3 tiles above the title bar.
+// Exit 1 X on the upper-left ledge x 1-7 (top 11), 3 tiles above the title bar.
 //
 // Shared route (R): run right under the dialog (do not jump under it) to x 25 (about 3.8 s). Hop onto the step
 //   (x 26-27, 2 up), the pillar (x 28, 2 up), jump left onto the ledge (x 26, 2 up, 1-tile gap).
@@ -26,7 +26,7 @@
 // Solution B (around the error, 1 echo, never touches the dialog):
 //   Loop 1: route R, then walk to the ledge's right end (x 26, about 6 s). Press R. Echo 1 stands there.
 //   Loop 2: same route; echo 1 freezes at the ledge's right end. Jump onto its head (feet 8), full-jump right
-//           onto the high shelf (8 + 2.5 = 10.5 > 10, 2-tile gap), walk right into the second exit X (x 30). About 8 s.
+//           onto the high shelf (8 + 2.5 = 10.5 > 10, 2-tile gap), walk right into exit 2, O (x 30). About 8 s.
 //   B never touches the dialog or CLOSE GAME, so neither lie is caught on this path (a test it skips catches nothing).
 // Minimum echoes: 1. Solo is impossible: the exit ledge is 3 above the title bar (jump 2.5); the high shelf is
 //   3 above the ledge and 5 tiles from the title bar's end (a running jump from the title bar reaches about
@@ -67,8 +67,8 @@ narrator: Narrator_3_1
 ---
 ################################
 #.XX...........................#
-#.XX..........................X#
-########......................X#
+#.XX..........................O#
+########......................O#
 #..........................YY###
 #........ZZZZZZZZZZZZZZ........#
 #........TTTTTTTTTTTTTTT.......#
@@ -84,6 +84,7 @@ legend:
 # wall
 P spawn
 X exit
+O exit
 T dialog
 F dialog
 R report-button

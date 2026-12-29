@@ -186,17 +186,17 @@ No hazards in 3-1, 3-2 or 3-4, so there is no lethality to set.
 ### 3-1 The Crash
 **Tonight (2026-12-28), what changed and why it is more fun:** this is dressing plus two narrator zones; geometry and routes are unchanged, because every height in this room is load-bearing. One faint ghost window sits low on the back wall, far from the dialog, so nothing near the jumps could pass for a platform. Zone `Z` lets the narrator react the moment someone stands on the error (`[Narrator_3_1]`). Zone `Y` rewards the player who goes around the error (`[Narrator_3_1]`). The dialog's glitch flicker and jolt are handled by code, not by the level.
 
-The fake dialog (15 × 5, x 9-23, y 3-7, after `docs/concept/concept-crash.html`) floats 2 tiles above the floor. Its bottom edge holds REPORT (x 15-17) and CLOSE GAME (x 19-22); the interior is closed, so the buttons can only be touched from below. Right side: step x 26-27 (top 3), pillar x 28-30 (top 5), ledge x 24-26 (top 7) next to the title bar, and a high shelf x 29-30 (top 10) against the right wall with a second real exit. Upper-left exit ledge x 1-7 (top 11).
+The fake dialog (15 × 5, x 9-23, y 3-7, after `docs/concept/concept-crash.html`) floats 2 tiles above the floor. Its bottom edge holds REPORT (x 15-17) and CLOSE GAME (x 19-22); the interior is closed, so the buttons can only be touched from below. Right side: step x 26-27 (top 3), pillar x 28-30 (top 5), ledge x 24-26 (top 7) next to the title bar, and a high shelf x 29-30 (top 10) against the right wall with exit 2 (`O`, x 30). Upper-left exit ledge x 1-7 (top 11) with exit 1 (`X`). Each exit belongs to one route (DECISIONS 2026-12-29): A -> `X`, B -> `O`.
 
 Shared route: run right under the dialog without jumping (about 3.8 s to x 25). Step (2 up), pillar (2 up), jump left to the ledge (2 up, 1-tile gap).
 
 **A (stand on the error, 1 echo):**
 1. Loop 1: route, step onto the title bar (1 up), run left to its left end (x 9, about 8 s). Press R: echo 1 stands on the error message.
-2. Loop 2: same route; echo 1 freezes at the title bar's left end at about 8 s. Jump on its head (feet 9), full-jump left onto the exit ledge (11.5 > 11), enter X. About 10 s.
+2. Loop 2: same route; echo 1 freezes at the title bar's left end at about 8 s. Jump on its head (feet 9), full-jump left onto the exit ledge (11.5 > 11), enter exit 1 (`X`). About 10 s.
 
 **B (around the error, 1 echo):**
 1. Loop 1: route, walk to the ledge's right end (x 26, about 6 s). Press R.
-2. Loop 2: same route; echo 1 freezes there. Jump on its head (feet 8), full-jump right onto the high shelf (10.5 > 10, 2-tile gap), walk right into the second exit (x 30, at the shelf's right end so a head poking up beside the shelf can't touch it). About 7 s.
+2. Loop 2: same route; echo 1 freezes there. Jump on its head (feet 8), full-jump right onto the high shelf (10.5 > 10, 2-tile gap), walk right into exit 2 (`O`, x 30, at the shelf's right end so a head poking up beside the shelf can't touch it). About 7 s.
 
 - Minimum echoes: 1. Solo is impossible: the exit ledge is 3 above the title bar; the shelf is 3 above the ledge and 5 tiles from the title bar's right end (a running jump reaches about 3.5 tiles at that height).
 - **CLOSE GAME rules: pending Q23.** Both solutions work under every answer: CLOSE GAME's top can never be stood on (closed interior), no solution jumps under it, and no solution echo touches it.

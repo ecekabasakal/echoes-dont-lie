@@ -312,6 +312,7 @@ namespace Echoes.Tests
         public IEnumerator Room_3_1_B_EchoOnTheLedge_ToTheHighShelfExit()
         {
             yield return StartRoom("3-1");
+            var exit = new ExitHit(game);
             int closeTouches = 0;
             game.CurrentRoom.CloseButtons[0].PlayerTouched += () => closeTouches++;
 
@@ -328,7 +329,7 @@ namespace Echoes.Tests
             yield return UntilCompleted("the shelf's exit (x 30)", 2f);
 
             AssertCompleted(2, 1);
-            Assert.Greater(X, 28f, "completed at the high shelf's exit, not the upper-left one");
+            Assert.AreEqual('O', exit.Symbol, "route B ends at exit 2 (O) on the high shelf");
             Assert.AreEqual(0, closeTouches, "B never touches CLOSE GAME");
             Assert.AreEqual(0, game.Ledger.CaughtCount, "B never stands on the error: no lie caught");
         }
