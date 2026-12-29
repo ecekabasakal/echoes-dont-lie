@@ -22,13 +22,13 @@
 //   4.5; onto b's ledge head 4.5; on the ledge a full jump bumps the alcove block (head 6.5 > 6), harmless; B's stack
 //   jump (x 21-24) head 6.5, the gallery-to-tower jump (x 26-27) head 8.5, both in the open bay. No floor bumps
 //   anywhere (a bump within 4 tiles of A would let one echo do B).
-// Decor (purely visual, neutral; 2026-12-29 more and larger): p a pipe down the left bay (x 7, y 5-8) into q, a pipe
-//   run along the ceiling (x 7-15, y 9); v a vent on the back wall (x 10-11, y 6); w a window in the tall right bay
-//   (x 19-21, y 7-8, above every head: 6.5 max there); r a handrail along the gallery (x 23-25, y 5; x 26 left
-//   clear in front of the tower face so nothing reads as a step up to it); s a sign in the tunnel before exit 1
-//   (x 24-25, y 3, under the roof, above every head in the tunnel: 2); t a sign over exit 2 (x 27-28, y 9, above the
-//   head of anyone on the tower: 8). Nothing runs between a plate and a door, and nothing marks a or b. No crates (a
-//   crate near the door reads as the step B needs).
+// Decor (purely visual, neutral; 2026-12-29 more and larger; every piece is at least 3 tiles above a standable top
+//   under it, or beside it): p a pipe down the left bay (x 7, y 5-8) into q, a pipe run along the ceiling (x 7-15,
+//   y 9); v a vent on the back wall (x 10-11, y 6); w a window in the tall right bay (x 19-21, y 7-8, beside the
+//   gallery, 4 above the stack's top head); t a sign over the gallery on the way to exit 2 (x 24-25, y 8-9, 3 above
+//   the gallery, left of the gallery-to-tower jump at x 26-27). No decor in the tunnel (its roof is 3 above the floor)
+//   or on the gallery. Nothing runs between a plate and a door, and nothing marks a or b. No crates (a crate near the
+//   door reads as the step B needs).
 // Plate b is against the alcove's back wall (x 1; QA round 6, 2026-12-28): a believer who climbs up and holds Left
 //   until the wall stops them is standing on it (at x 2 the wall stop was off the plate and R wasted an echo).
 //   A and B never go near b; the believer path is tested end to end.
@@ -71,13 +71,13 @@ maxEchoes: 2
 narrator: Narrator_1_4
 ---
 ##############################
-######.qqqqqqqqq##.........tt#
-######.p........##.www......O#
+######.qqqqqqqqq##......tt...#
+######.p........##.www..tt..O#
 ######.p........##.www......O#
 ######.p..vv...............###
-#......p...............rrr.###
+#......p...................###
 #..ZZ.................########
-#b.ZZ.................A.ss.###
+#b.ZZ.................A....###
 #####.................A...X###
 #####...P....a........A...X###
 ##############################
@@ -94,8 +94,6 @@ v decor look=vent
 p decor look=pipe
 q decor look=pipe
 w decor look=window
-r decor look=rail
-s decor look=sign
 t decor look=sign
 Z zone
 

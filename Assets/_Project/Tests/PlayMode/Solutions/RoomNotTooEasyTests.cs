@@ -100,6 +100,26 @@ namespace Echoes.Tests
             Assert.IsFalse(completed);
         }
 
+        // Exit 2: the step echo at x 5 alone (no platform) is far below the upper-left ledge (top 6).
+        [UnityTest]
+        public IEnumerator Room_2_1_StepEchoWithoutThePlatform_DoesNotReachTheLedge()
+        {
+            yield return StartRoom("2-1");
+            yield return RunTo(5.5f, "x 5 on the left floor");
+            yield return JumpTracked(-1, "solo jump at the ledge (top 6)");
+            Assert.Less(jumpMaxFeet, 6f);
+            yield return RunTo(5.5f, "back to x 5");
+            yield return EndLoopWithR("loop 1: step echo at x 5");
+
+            yield return RunTo(5.5f, "the step echo at x 5");
+            yield return UntilEchoFrozen(0, "the step echo to freeze at x 5");
+            yield return Jump(0, "jump onto echo 1's head", 2f);
+            yield return JumpTracked(-1, "full-jump left from the echo's head at the ledge (top 6)");
+            Assert.Less(jumpMaxFeet, 6f, "2 + 2.5 < 6: the ledge needs the platform");
+            Assert.Less(Feet, 5.9f, "did not land on the ledge");
+            Assert.IsFalse(completed, "exit 2 is out of reach");
+        }
+
         // ---------- 2-3 (minimum 1) ----------
 
         [UnityTest]
