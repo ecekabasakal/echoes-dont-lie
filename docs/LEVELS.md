@@ -6,6 +6,8 @@ Coordinates: `x` = column from the left, `y` = row from the bottom (as in the fo
 
 **Movement assumptions** (starting values, tuned later): full jump apex 2.5 tiles, gaps of at most 3 tiles, echo body 1 tile tall (standing on an echo's head = +1 tile). Chapter 1 needs the full jump to stay **above 2 and below 3 tiles**: 1-1 and 1-4 need a 2-tile step, and 1-3 is only a puzzle if a 3-tile wall can't be jumped alone but can be from an echo's head. Recommended tuning band: 2.3-2.7.
 
+**Two visible exits** (DECISIONS 2026-12-29, Ece's playtest): every room except the tutorials 1-1 and 1-2 has two REAL exits, clearly apart and both on screen from the start. Route A leads to exit 1, route B to exit 2; each exit is reachable only by its own route and both need the room's echoes. 2-3's fake EXIT is a third, false exit. Exit 1 is `X`, exit 2 is `O` (one legend symbol each; exit id = room id + symbol). Tests check the symbol the player left through (`ExitHit` in `RoomSolutionTests.cs`).
+
 **Two solutions per room** (DECISIONS 2026-12-27, Q31): every room except the tutorials 1-1 and 1-2 has at least two genuinely different solutions (different echo plans or routes). Every solution is played by an automated PlayMode test with real input and physics: A in `Tests/PlayMode/Solutions/RoomSolutionTests.cs`, B in `RoomSecondSolutionTests.cs`; `RoomNotTooEasyTests.cs` checks that no room got easier than its minimum.
 
 **Mid-air echo** (spec 4.3): ending a loop during a jump freezes the echo in the air. Its head can be a step up to about 3.4 above the floor (one tile higher or more than a standing echo, 2). It can replace a stack of two echoes (1-3 B, 1-4 B), but it never lowers a room's minimum (solo is never possible; 3-2 still needs 2, see there).
@@ -14,7 +16,7 @@ Coordinates: `x` = column from the left, `y` = row from the bottom (as in the fo
 |---|---|---|---|
 | 1-1 | Run, hop, jump the spike pit, exit | single (tutorial) | 0 / – (0) |
 | 1-2 | Echo holds plate `a`, walk through `A` | single (tutorial) | 1 / – (3) |
-| 1-3 | Echo at the wall foot as a step onto the ledge | Stack two echoes against the left tower, jump onto it, second exit | 1 / 2 (3) |
+| 1-3 | Echo at the wall foot as a step onto the ledge, exit 1 | Stack two echoes against the left tower, jump onto it, exit 2 | 1 / 2 (3) |
 | 1-4 | Echo on plate `a` (skeptic) | Stack two echoes at door `A`, climb over the cut wall | 1 / 2 (2) |
 | 2-1 | Echo walks onto the stripes as a step to the pillar (tests the lie) | Echo step on the left floor, ride the platform over the stripes, hop to the pillar past the spikes | 1 / 1 (3) |
 | 2-3 | Echo step, ride the lift over wall x 4 | Echo climbs (shuttle over the spike pit) and holds plate `a` next to the fake EXIT, walk left through door `D` (also route C: the believer's echo opens `D`) | 1 / 1 (3) |
@@ -28,7 +30,7 @@ Coordinates: `x` = column from the left, `y` = row from the bottom (as in the fo
 |---|---|---|---|---|---|---|
 | 1-1 | Wake | 28 × 11 | 15 s | 0 | 0 | none (one true warning about the spikes) |
 | 1-2 | One Plate | 30 × 9 | 15 s | 3 | 1 | none |
-| 1-3 | Stand On Me | 26 × 11 | 15 s | 3 | 1 | none |
+| 1-3 | Stand On Me | 26 × 13 | 15 s | 3 | 1 | none |
 | 1-4 | Two Plates? | 30 × 9 | 15 s | 2 | 1 | "This door needs two plates." (false) |
 
 Hazards: 1-1 pit spikes `^` `lethal=true` (real, and the narrator says so). No other hazards in Chapter 1. Every room is a closed box: nothing to fall out of.
@@ -63,18 +65,20 @@ Teaches: end the loop on the plate, your echo holds it, you walk through. Single
 - Tell: none.
 
 ### 1-3 Stand On Me
-**Tonight (2026-12-28), what changed and why it is more fun:** this is mostly dressing. Two beams hang from the ceiling, and each exit has the same hood over it, so the room has a skyline and the two exits read as a matched pair without either one being marked as the answer. A vent and a hanging pipe add detail away from the jumps. Both solutions, the 3-tile wall and the minimum echoes are unchanged. The one new feel is that a full jump at the ledge's right end bumps the hood, which is harmless.
+**2026-12-29 (two visible exits, livelier rooms):** the room already had two real exits; now each belongs to one route: exit 1 on the right ledge (x 23, y 4-5) is route A's, exit 2 on top of the left tower (x 2, y 5-6) route B's. They are 21 tiles apart, one right and low, one far left and high. The ceiling is 2 rows higher, so the beams and both exit hoods hang 4-5 tiles from it as deep ceiling bays, dressed with high windows, a pipe run and a sign by each exit. Routes, heights and minimum echoes are unchanged.
 
-Teaches: stand on your echo's head. Both solutions use exactly that skill (2-1, 2-3 and 3-1 need it), so it can't be skipped; B also previews 1-4's stack. Layout: spawn x 6; 3-tile wall/ledge x 16-25 (top 4) with the exit at x 23; a 4-tile tower x 1-3 (top 5) against the left wall with a second real exit at x 2 on top. Shape (2026-12-28): two beams hang from the ceiling (x 7-8 and x 12-13, bottom 8) and each exit has the same hood above it (tower exit x 1-3, bottom 8; ledge exit x 22-24, bottom 7). All hang from the ceiling, so there is nothing new to stand on; the jumps of A and B stay below them (highest head 6.5, B onto the tower). A full jump on the ledge at x ≥ 21.6 bumps the ledge hood (head 7.5 > 7): harmless. Decor: a vent low on the back wall (x 10-11, y 1-2) and a pipe hanging over the ledge (x 19, y 6-9); the top strip stays open for the hint. No floor bumps (a 2-high spot near the wall foot or the tower would make A or B easier), no hazards. Optional narrator line: `on player-on-echo`.
+Teaches: stand on your echo's head. Both solutions use exactly that skill (2-1, 2-3 and 3-1 need it), so it can't be skipped; B also previews 1-4's stack. Layout: spawn x 6; 3-tile wall/ledge x 16-25 (top 4) with exit 1 at x 23; a 4-tile tower x 1-3 (top 5) against the left wall with exit 2 at x 2 on top. Shape: ceiling bottom 12; two beams (x 7-8 and x 12-13, bottom 8), the tower hood (x 0-3, bottom 8) and the ledge hood (x 22-25, bottom 7) hang from it. All hang from the ceiling, so there is nothing new to stand on; the jumps of A and B stay below them (highest head 6.5, B onto the tower). A full jump on the ledge at x ≥ 21.6 bumps the ledge hood (head 7.5 > 7): harmless. Decor (more and larger, 2026-12-29): a vent low on the back wall (x 10-11, y 1-2); a pipe hanging over the ledge (x 19, y 6-10) into a pipe run along the top of the right bay (x 14-21, y 11, far above any head); two high windows in the left and middle bays (x 4-6, x 9-11, y 10-11); a sign before exit 1 (x 20-21, y 6-7) and one high beside the tower hood (x 4-5, y 8-9), both above every head near them. No crates (in the room that teaches "stand on it" a crate reads as a step). No floor bumps (a 2-high spot near the wall foot or the tower would make A or B easier), no hazards. Optional narrator line: `on player-on-echo`.
+
+Exclusive: A's echo stands at the wall foot (x 15); from it only the ledge is in reach, and the tower (11 tiles away) needs a stack (one standing echo: 4.5 < 5). B's stack stands at the tower (x 4); the ledge face is 12 tiles away and a floor jump reaches 3.5 < 4.
 
 **A (the wall, 1 echo):**
 1. Loop 1: run right 9 tiles to the foot of the 3-tile wall (x 15, about 1.6 s). Stand against it and press R.
-2. Loop 2: follow echo 1. It stops at the wall and freezes. Jump onto its head, then full-jump onto the ledge (1 + 2.5 = 3.5 > 3). Run to the exit (x 23).
+2. Loop 2: follow echo 1. It stops at the wall and freezes. Jump onto its head, then full-jump onto the ledge (1 + 2.5 = 3.5 > 3). Run to exit 1 (x 23).
 
 **B (the tower, a stack of 2 echoes):**
 1. Loop 1: run left against the tower (x 4, under 1 s). Press R (after 0.5 s).
 2. Loop 2: run to the tower; echo 1 freezes there. Jump onto its head (feet 2), press R. Echo 2 is recorded standing on echo 1.
-3. Loop 3: get onto echo 2's head (feet 3) once it stands on echo 1 (about 1.5 s). Either jump works: run left with the echoes into the stack and jump straight up from the floor inside it, or wait a little to the right and take a running jump left at the stack (the tower stops you right above it). Full-jump left onto the tower (3 + 2.5 = 5.5 > 5) into the exit.
+3. Loop 3: get onto echo 2's head (feet 3) once it stands on echo 1 (about 1.5 s). Either jump works: run left with the echoes into the stack and jump straight up from the floor inside it, or wait a little to the right and take a running jump left at the stack (the tower stops you right above it). Full-jump left onto the tower (3 + 2.5 = 5.5 > 5) into exit 2.
 
 - Minimum echoes: 1 (A); B needs 2 (one standing echo: 2 + 2.5 = 4.5 < 5). Solo is impossible: wall 3, tower 4 above the floor, jump 2.5.
 - Tell: none.
@@ -242,7 +246,7 @@ The narrator says "THIS TIME, DO NOTHING. JUST WAIT." (top of the screen, the 15
 ## Requirements on the game (from these rooms)
 - Plates must look the same whether linked or not, and show the pressed state the same way. No wires, colours or icons that show which plate drives which door; otherwise 1-4's lie is visible without testing.
 - 1-1 uses `maxEchoes: 0`. The HUD should handle 0 (e.g. hide the echo counter or show 0/0).
-- Striped floor and spikes must look the same whatever their `lethal` flag (1-1, 2-1). Real and fake exits share one look (2-3); a room may have two real exits (1-3, 3-1).
+- Striped floor and spikes must look the same whatever their `lethal` flag (1-1, 2-1). All exits share one frame so the fake still fools a first-time player (2-3), with one small honest tell (DECISIONS 2026-12-29): a light above real exits, off on the fake. Every room except 1-1 and 1-2 has two real exits.
 - 2-1: a player or echo standing on a moving platform must ride it (carried horizontally). 2-3: the lift carries the rider up; a body under it at the low point must not be crushed or pushed into the floor.
 - 3-1: the dialog is drawn from its `dialog`/button cells; the closed interior shows the error text. CLOSE GAME is only reachable from below here.
 - 3-2: a door used horizontally (trapdoor `T`, 6 × 1 in a floor) must work: solid floor while closed, open (gone) while `a` is held, and look the same as door `A`.

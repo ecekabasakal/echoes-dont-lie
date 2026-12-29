@@ -1,4 +1,5 @@
 using System.Collections;
+using Echoes.Core;
 using Echoes.Ending;
 using Echoes.Loop;
 using Echoes.Player;
@@ -9,9 +10,21 @@ using UnityEngine.TestTools;
 
 namespace Echoes.Tests
 {
-    // Every room's intended solution (docs/LEVELS.md and the room files' comment blocks), played with real
-    // keyboard input and physics. Coordinates below are world units: tile column x spans x..x+1, the
-    // player's centre stands 0.4 from a wall it is pressed against, feet = row top.
+    // Which real exit the player left through (DECISIONS 2026-12-29: two real exits per room, route A -> exit 1 `X`,
+    // route B -> exit 2 `O`): the symbol of the first exit whose PlayerExited fired.
+    public sealed class ExitHit
+    {
+        public char? Symbol { get; private set; }
+
+        public ExitHit(GameManager game)
+        {
+            foreach (var exit in game.CurrentRoom.Exits)
+                if (!exit.IsFake) exit.PlayerExited += e => { if (Symbol == null) Symbol = e.Symbol; };
+        }
+
+        public override string ToString() => Symbol == null ? "no exit" : $"exit '{Symbol}'";
+    }
+
     public class RoomSolutionTests : SolutionTestBase
     {
         // ---------- Chapter 1 ----------
@@ -77,6 +90,7 @@ namespace Echoes.Tests
         public IEnumerator Room_1_3_IntendedSolution_Completes()
         {
             yield return StartRoom("1-3");
+            var exit = new ExitHit(game);
 
             // Loop 1: run right to the foot of the 3-tile wall (x 15), press R.
             yield return RunUntil(1, () => X >= 15.5f, "the foot of the 3-tile wall (x 15)");
@@ -89,9 +103,29 @@ namespace Echoes.Tests
             yield return Jump(0, "jump onto echo 1's head", 2f);
             yield return Jump(1, "full-jump from the head onto the ledge (3 tiles)", 4f);
             Hold(1);
-            yield return UntilCompleted("the exit (x 23)", 3f);
+            yield return UntilCompleted("exit 1 (x 23)", 3f);
 
             AssertCompleted(2, 1);
+            Assert.AreEqual('X', exit.Symbol, "route A ends at exit 1 (X) on the ledge");
+        }
+
+        // Route A's plan (one echo at the wall foot) can't reach exit 2 on the tower: from the ledge, run back left
+        // to the tower and jump at it.
+        [UnityTest]
+        public IEnumerator Room_1_3_A_Plan_CannotReachExit2OnTheTower()
+        {
+            yield return StartRoom("1-3");
+            yield return RunUntil(1, () => X >= 15.5f, "the foot of the 3-tile wall (x 15)");
+            yield return EndLoopWithR("loop 1 at the wall");
+
+            yield return RunUntil(1, () => X >= 15.5f, "follow echo 1 to the wall");
+            yield return UntilEchoFrozen(0, "echo 1 to freeze at the wall");
+            yield return Jump(0, "jump onto echo 1's head", 2f);
+            yield return Jump(1, "full-jump onto the ledge", 4f);
+            yield return RunUntil(-1, () => X <= 4.5f, "back left, against the tower (x 4)");
+            yield return JumpTracked(-1, "jump at the tower (top 5)");
+            Assert.Less(jumpMaxFeet, 4f, "far below the tower");
+            Assert.IsFalse(completed, "exit 2 is out of reach on route A's plan");
         }
 
         [UnityTest]

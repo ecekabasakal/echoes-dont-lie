@@ -64,6 +64,7 @@ namespace Echoes.Tests
         public IEnumerator Room_1_3_B_StackTwoEchoes_ToTheTowerExit()
         {
             yield return StartRoom("1-3");
+            var exit = new ExitHit(game);
 
             // Loop 1: echo 1 against the tower (x 1-3, top 5).
             yield return RunUntil(-1, () => X <= 4.5f, "against the tower (x 4)");
@@ -83,10 +84,33 @@ namespace Echoes.Tests
             yield return JumpAt(-1, 7f, 1f, 3f, "running jump left onto echo 2's head (top 3)");
             yield return Jump(-1, "full-jump left onto the tower (top 5)", float.NaN);
             Hold(-1);
-            yield return UntilCompleted("the tower's exit (x 2)", 2f);
+            yield return UntilCompleted("exit 2 on the tower (x 2)", 2f);
 
             AssertCompleted(3, 2);
-            Assert.Less(X, 4f, "completed at the tower's exit, not the ledge's");
+            Assert.AreEqual('O', exit.Symbol, "route B ends at exit 2 (O) on the tower");
+        }
+
+        // Route B's plan (a stack of 2 at the tower) can't reach exit 1 on the ledge: from the top of the stack run
+        // right to the 3-tile wall and jump at it.
+        [UnityTest]
+        public IEnumerator Room_1_3_B_Plan_CannotReachExit1OnTheLedge()
+        {
+            yield return StartRoom("1-3");
+            yield return RunUntil(-1, () => X <= 4.5f, "against the tower (x 4)");
+            yield return EndLoopWithR("loop 1: echo 1 at the tower");
+            yield return RunUntil(-1, () => X <= 4.5f, "echo 1 at the tower");
+            yield return UntilEchoFrozen(0, "echo 1 to freeze at the tower");
+            yield return Jump(0, "jump onto echo 1's head", 2f);
+            yield return EndLoopWithR("loop 2: echo 2 on echo 1's head");
+
+            yield return RunUntil(-1, () => X <= 4.5f, "inside the stack at the tower");
+            yield return UntilEchoFrozen(1, "echo 2 to freeze on echo 1's head");
+            yield return Jump(0, "onto echo 2's head (top 3)", 3f);
+            yield return JumpTracked(1, "full-jump right off the stack");
+            yield return RunUntil(1, () => X >= 15.5f, "the foot of the 3-tile wall (x 15)");
+            yield return JumpTracked(1, "jump at the wall (top 4)");
+            Assert.Less(jumpMaxFeet, 4f, "the ledge is out of reach from the floor");
+            Assert.IsFalse(completed, "exit 1 is out of reach on route B's plan");
         }
 
         // ---------- 1-4: B, climb over the door (a stack of 2 echoes, no plate) ----------
