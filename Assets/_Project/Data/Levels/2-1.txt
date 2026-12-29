@@ -1,18 +1,24 @@
 // Room 2-1 "Striped Floor" (Chapter 2). Purpose: spend an echo to test the narrator's claim before trusting it.
 // Narrator claim (FALSE): "The striped floor kills on contact." Striped floor s: lethal=false.
 // Not mentioned by the narrator (TRUE danger): ceiling spikes ^: lethal=true.
-// Loop 15 s. maxEchoes 3: each solution needs 1; the rest is for testing and mistakes.
+// Loop 15 s. maxEchoes 1 (was 3; review 2026-12-29, changed with this reason): each route needs exactly 1 echo, and
+//   with 2 a second echo frozen MID-AIR over the 5-tile gap between the platform and the pillar (x 14-18) bridged
+//   it, so each route reached the other exit (B -> X never touching the stripes; A -> O). Any route to the other
+//   exit needs 2 echoes (its own step + a bridge), so limit 1 closes both. A wasted echo is cleared with C. The
+//   narrator's loop-limit line ("No echoes left. Now you have to believe something.") now plays after the first
+//   echo, which fits the room.
 //
 // Two real exits, both visible from the start (Ece, 2026-12-29): exit 1 `X` bottom right behind the pillar
 // (x 28-29, y 1-3), reached only by solution A; exit 2 `O` top left on the upper-left ledge in a tall niche
 // (x 1-2, y 6-8), reached only by solution B. Opposite corners of the room. This real upper exit supersedes open
 // question Q24 (the concept's upper EXIT is now a real one, not set dressing or a fake; no fake-exit here).
-// Exclusive: the pillar (top 4) has one climbable face, at x 18 on the stripes; the ledge (top 6) is reachable only
-//   from the platform's left end. The platform now shuttles x 7-9 <-> x 11-13: its right edge (x 14) is 5 tiles from
-//   the pillar and a jump from it under the spikes kills, so a rider can't reach the pillar (B -> no exit 1).
-//   A's echo stands at the pillar foot (x 18): from its head (feet 2) the platform's nearest point (x 13, top 4) is
-//   more than 4 tiles away, and the ledge needs the platform (B's step echo at x 5 gives only 4.5 < 6), so A -> no
-//   exit 2.
+// Exclusive (checked against the full echo budget, 1, including an echo frozen mid-air): the pillar (top 4) has one
+//   climbable face, at x 18 on the stripes; the ledge (top 6) is reachable only from the platform's left end (or,
+//   with 2 echoes, from a frozen one: not possible here). The platform shuttles x 7-9 <-> x 11-13: its right edge
+//   (x 14) is 5 tiles from the pillar and a full jump from it under the spikes kills; a low hop falls short, so B
+//   (its one echo is the step at x 5) can't reach exit 1. A's echo stands at the pillar foot (x 18): from the pillar
+//   top (feet 4) the platform's right end is 5 tiles away under the spikes, so A can't reach exit 2. Bridging the gap
+//   needs a second echo, which the limit forbids.
 //
 // Layout (x from the left, y from the bottom): left floor x 1-10, striped floor x 11-18 (8 tiles, y 1),
 // pillar/right ledge x 19-25 (3 tall, top y 4), drop to the floor x 26-30, exit 1 x 28-29.
@@ -22,7 +28,7 @@
 // left 4 tiles to x 7-9 (reached at 4 s), back to x 11-13 at 8 s (period 8 s, linear, 1 tile/s).
 // The only face to climb the pillar from the floor is at x 18, which is striped.
 //
-// Solution A (skeptic: test the stripes, 1 echo) -> exit 1:
+// Solution A (skeptic: test the stripes, the one echo) -> exit 1:
 //   Loop 1: run right 16 tiles across the striped floor to the foot of the pillar (x 18, about 2.7 s).
 //           Stand against the pillar and press R. Echo 1 ends its recording on the stripes.
 //   Loop 2: follow echo 1. It walks over the stripes, does not die, and freezes at the pillar.
@@ -39,6 +45,9 @@
 //   B never touches the stripes, so the lie is not caught on this path (a test it skips catches nothing).
 // Minimum echoes: 1 (A or B, each exit needs 1). Solo is impossible: the pillar and the platform are 3 tiles above
 //   the floor (full jump 2.5); the platform's lowest point is its top 4 everywhere; the ledge is 5 above the floor.
+//   One echo standing at x 5 gives 4.5 < 6 (a mid-air echo low enough to climb gives at most 5.99 < 6), so with one
+//   echo the ledge needs the platform. (With 2 echoes a frozen echo 2 on echo 1 would reach it: same exit, moot at
+//   limit 1.)
 //   Jumping over the 8 stripes is impossible (reach about 4.5).
 // Tell: echo 1 walks over the striped floor and does not dissolve (no X marker). The player can also step on it.
 // The real danger: the ceiling spikes, never mentioned. Standing on the platform is safe (head at 5, spikes'
@@ -51,13 +60,13 @@
 //   (feet 4, head up to 7.5) passes under the hood or just grazes it; no solution jumps there.
 //   No raised floor on the left: anything 2 high within about 4 tiles of the platform's path makes the room solo.
 //   The spike strip stays one unbroken run (x 8-17): a gap in it would be a safe place to jump from the platform.
-// Decor (purely visual, neutral about the lie; 2026-12-29 more and larger; every piece is at least 3 tiles above a
-//   standable top under it, or beside it): v a vent flush under the upper-left ledge (x 2-3, y 4, 3 above the
-//   floor); q a pipe run along the top of the right bay (x 18-26, y 9, hugging the ceiling); w a window in the right
-//   bay's back wall (x 20-22, y 7-8, 3 above the pillar); c a cable hanging from the pipe over the pillar (x 24,
-//   y 7-8); n a sign in the niche over exit 2's ledge (x 3-4, y 9, 3 above the ledge) and one over exit 1 under its
-//   hood (x 29-30, y 4-5, 3 above the floor). Nothing over the stripes or the spikes; no crate (it would look
-//   standable).
+// Decor (purely visual, neutral about the lie; review 2026-12-29: at least 4 tiles above a standable top under it
+//   where possible, never at a ledge's height, or beside it): q a pipe run along the top of the right bay
+//   (x 22-26, y 9, hugging the ceiling); w a window in the right bay's back wall (x 19-21, y 8-9, 4 above the
+//   pillar); c a cable hanging from the pipe (x 24, y 8, 4 above the pillar); n a sign in the niche over exit 2's
+//   ledge (x 3-4, y 9, 3 above the ledge: the niche is only 4 tall) and one under the hood over exit 1 (x 29-30,
+//   y 6, beside the pillar, 5 above the floor). No vent under the upper-left ledge (it read as a thicker ledge).
+//   Nothing over the stripes or the spikes; no crate (it would look standable).
 //   The ceiling lamp is placed by the game over the middle column.
 // Zone Z (x 11-18, y 2): the row right above the striped floor (a zone can't share a tile with the stripes). It
 //   fires the first time the player steps onto the stripes (walking flat touches it), or hops over them. B never
@@ -70,16 +79,16 @@
 id: 2-1
 title: Striped Floor
 loop: 15
-maxEchoes: 3
+maxEchoes: 1
 narrator: Narrator_2_1
 ---
 ################################
-#..nn#############qqqqqqqqq#####
-#OO..#############..www.c..#####
-#OO.....^^^^^^^^^^..www.c..#####
-#OO............................#
-#####..YYYYYYY...............nn#
-#.vv.........................nn#
+#..nn#############.wwwqqqqq#####
+#OO..#############.www..c..#####
+#OO.....^^^^^^^^^^.........#####
+#OO..........................nn#
+#####..YYYYYYY.................#
+#..............................#
 #..........===.....#######..XX.#
 #..........ZZZZZZZZ#######..XX.#
 #.P........ssssssss#######..XX.#
@@ -93,7 +102,6 @@ O exit
 s hazard visual=striped-floor lethal=false
 ^ hazard visual=spikes lethal=true
 = platform move=-4,0 period=8
-v decor look=vent
 q decor look=pipe
 w decor look=window
 c decor look=cable

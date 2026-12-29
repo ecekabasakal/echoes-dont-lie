@@ -25,12 +25,12 @@
 //   at the stack (from x 19) heads 4.5 < 6; the stack jump (x 21-24) head 6.5 clear of the shelf (right edge x 20);
 //   the gallery-to-shelf jump (x 22 -> 19) head 8.5 in the open bay. No floor bumps anywhere (a bump within 4 tiles
 //   of A would let one echo do B).
-// Decor (purely visual, neutral; every piece at least 3 tiles above a standable top under it, or beside it): q a
+// Decor (purely visual, neutral; at least 4 tiles above a standable top under it where possible, or beside it): q a
 //   pipe run along the ceiling from the alcove block to the stalk (x 6-14, y 9; 8 above the floor, 6 above b's
-//   ledge); v a vent on the back wall (x 10-11, y 6); w a window in the tall bay over the gallery (x 23-25, y 8-9,
-//   3 above the gallery); t a sign hanging under the shelf, below exit 2 (x 17-18, y 4-5, 3 above the floor, left of
-//   B's take-off at x 19). No decor in the tunnel (its roof is 3 above the floor). Nothing runs between a plate and a
-//   door, and nothing marks a or b. No crates (a crate near the door reads as the step B needs).
+//   ledge); v a vent on the back wall (x 10-11, y 6); w a window strip high in the bay over the gallery (x 23-25,
+//   y 9, 4 above the gallery); t a sign hanging under the shelf, below exit 2 (x 17-18, y 5, 4 above the floor, left
+//   of B's take-off at x 19). No decor in the tunnel (its roof is 3 above the floor). Nothing runs between a plate
+//   and a door, and nothing marks a or b. No crates (a crate near the door reads as the step B needs).
 // Plate b is against the alcove's back wall (x 1; QA round 6, 2026-12-28): a believer who climbs up and holds Left
 //   until the wall stops them is standing on it (at x 2 the wall stop was off the plate and R wasted an echo).
 //   A and B never go near b; the believer path is tested end to end.
@@ -76,11 +76,11 @@ narrator: Narrator_1_4
 ---
 ##############################
 ######qqqqqqqqq##......www...#
-######.........##O.....www...#
+######.........##O...........#
 ######.........##O...........#
 ######....vv...#####.........#
 #................tt..........#
-#..ZZ............tt...########
+#..ZZ.................########
 #b.ZZ.................A....###
 #####.................A...X###
 #####...P....a........A...X###

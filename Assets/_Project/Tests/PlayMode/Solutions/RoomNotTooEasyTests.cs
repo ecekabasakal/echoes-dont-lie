@@ -1,7 +1,9 @@
 using System.Collections;
+using Echoes.Loop;
 using Echoes.World;
 using NUnit.Framework;
 using UnityEngine;
+using UnityEngine.InputSystem;
 using UnityEngine.TestTools;
 
 namespace Echoes.Tests
@@ -98,6 +100,172 @@ namespace Echoes.Tests
             Assert.Less(jumpMaxFeet, 4f);
             Assert.AreEqual(1f, Feet, 0.1f, "back on the stripes");
             Assert.IsFalse(completed);
+        }
+
+        // ---------- 2-1 exclusivity (review 2026-12-29: strongest attempts, full echo budget 1, mid-air echoes) ----------
+
+        // A hop toward `dir`: jump held for `holdSteps` fixed steps after take-off (0 = a full jump). Ends on landing,
+        // completion or death; records the highest feet in jumpMaxFeet.
+        IEnumerator Hop(int dir, int holdSteps, string what)
+        {
+            Hold(dir);
+            JumpKey(true);
+            jumpMaxFeet = Feet;
+            yield return Until(() => !P.IsGrounded || P.IsDead, what + " (take-off)", 0.3f);
+            int n = 0;
+            yield return Until(() =>
+            {
+                jumpMaxFeet = Mathf.Max(jumpMaxFeet, Feet);
+                if (holdSteps > 0 && ++n >= holdSteps) JumpKey(false);
+                return P.IsGrounded || completed || P.IsDead;
+            }, what + " (landing)", 3f);
+            JumpKey(false);
+        }
+
+        // R pressed at the echo limit: the loop ends, no echo is made.
+        IEnumerator PressR_NoEchoMade(string what)
+        {
+            int loop = LoopNumber, echoes = game.Loop.EchoesUsed;
+            ReleaseAll();
+            var kb = Keyboard.current;
+            InputSystem.Update();
+            Press(kb.rKey);
+            InputSystem.Update();
+            Release(kb.rKey);
+            InputSystem.Update();
+            expectedLoop = loop + 1;
+            yield return Until(() => LoopNumber == loop + 1, what + " (R ends the loop)", 0.2f);
+            Assert.AreEqual(echoes, game.Loop.EchoesUsed, what + ": no echo is made, the limit (1) is reached");
+            yield return AlignLoopStart(what);
+        }
+
+        bool died;
+
+        void WatchDeath()
+        {
+            died = false;
+            Ctrl.LoopEnded += (r, created) => { if (r == LoopEndReason.Death) died = true; };
+        }
+
+        // Route B's loops up to riding the platform: L1 step echo at x 5; then onto its head, onto the platform at its
+        // left end, ride it right until it comes close to its right end (x 11-13, 8 s), standing at its right edge.
+        IEnumerator Room2_1_B_RideToTheRightEdge(bool makeStepEcho)
+        {
+            var platform = game.CurrentRoom.Platforms[0].GetComponent<Rigidbody2D>();
+            if (makeStepEcho)
+            {
+                yield return RunTo(5.5f, "x 5 on the left floor");
+                yield return EndLoopWithR("loop 1: step echo at x 5");
+            }
+            yield return RunTo(5.5f, "the step echo at x 5");
+            yield return UntilEchoFrozen(0, "the step echo to freeze at x 5");
+            yield return Jump(0, "jump onto echo 1's head", 2f);
+            yield return Until(() => platform.position.x <= 9.4f, "the platform nearing its left end", 5f);
+            yield return Jump(1, "full-jump right onto the platform", float.NaN);
+            Hold(0);
+            Assert.AreEqual(4f, Feet, 0.1f, "on the platform");
+            yield return Until(() => platform.position.x >= 12.2f, "ride toward the platform's right end", 6f);
+            Hold(1);
+            yield return Until(() => X >= platform.position.x + 1.0f, "run to the platform's right edge", 2f);
+        }
+
+        // Route A's loops up to the pillar's left edge: L1 echo at the pillar foot; then onto its head, the pillar,
+        // and (when the platform comes right, about 7.5 s) a run left to the pillar's left edge.
+        IEnumerator Room2_1_A_ToThePillarsLeftEdge(bool makeEcho)
+        {
+            var platform = game.CurrentRoom.Platforms[0].GetComponent<Rigidbody2D>();
+            if (makeEcho)
+            {
+                yield return RunUntil(1, () => X >= 18.5f, "the foot of the pillar across the stripes (x 18)");
+                yield return EndLoopWithR("loop 1 on the stripes");
+            }
+            yield return RunUntil(1, () => X >= 18.5f, "follow echo 1 to the pillar");
+            yield return UntilEchoFrozen(0, "echo 1 to freeze at the pillar");
+            yield return Jump(0, "jump onto echo 1's head", 2f);
+            yield return Jump(1, "full-jump onto the pillar", 4f);
+            yield return RunTo(22f, "a run-up spot on the pillar");
+            yield return Until(() => platform.position.x >= 11.8f && Ctrl.Step < StepAt(8f), "the platform coming right", 8f);
+            Hold(-1);
+            yield return Until(() => X <= 19.5f, "run to the pillar's left edge", 2f);
+        }
+
+        // B's plan can't reach exit 1: from the platform's right edge (the highest point B gives near the pillar), a
+        // hop of any length toward the pillar 5 tiles away falls onto the stripes or, if high, dies on the spikes.
+        [UnityTest]
+        public IEnumerator Room_2_1_B_Plan_CannotReachExit1BehindThePillar([Values(0, 3, 6, 9, 14)] int holdSteps)
+        {
+            yield return StartRoom("2-1");
+            Assert.AreEqual(1, def.MaxEchoes, "2-1's echo limit is 1");
+            yield return Room2_1_B_RideToTheRightEdge(true);
+            WatchDeath();
+            failOnDeath = false;
+            expectedLoop = 0;
+            yield return Hop(1, holdSteps, $"hop right toward the pillar (jump held {holdSteps} steps)");
+            Assert.IsTrue(died || P.IsDead || Feet < 1.1f, $"killed by the spikes or fell onto the stripes (x {X:F2}, feet {Feet:F2})");
+            Assert.IsFalse(completed, "exit 1 is out of reach on route B's plan");
+        }
+
+        // A's plan can't reach exit 2: from the pillar's left edge (feet 4, A's highest point near the platform), a hop
+        // of any length toward the platform's right end 5 tiles away falls onto the stripes or dies on the spikes.
+        [UnityTest]
+        public IEnumerator Room_2_1_A_Plan_CannotReachExit2OnTheLedge([Values(0, 3, 6, 9, 14)] int holdSteps)
+        {
+            yield return StartRoom("2-1");
+            yield return Room2_1_A_ToThePillarsLeftEdge(true);
+            WatchDeath();
+            failOnDeath = false;
+            expectedLoop = 0;
+            yield return Hop(-1, holdSteps, $"hop left toward the platform (jump held {holdSteps} steps)");
+            Assert.IsTrue(died || P.IsDead || Feet < 1.1f, $"killed by the spikes or fell onto the stripes (x {X:F2}, feet {Feet:F2})");
+            Assert.IsFalse(completed, "exit 2 is out of reach on route A's plan");
+        }
+
+        // The review's bridge (B -> exit 1): a second echo frozen mid-air over the gap. At limit 1 it is never made:
+        // R pressed mid-hop ends the loop without an echo, and the next loop's hop has nothing to land on.
+        [UnityTest]
+        public IEnumerator Room_2_1_B_Plan_MidAirBridgeEcho_IsNotMade_CannotReachExit1()
+        {
+            yield return StartRoom("2-1");
+            yield return Room2_1_B_RideToTheRightEdge(true);
+            Hold(1);
+            JumpKey(true);
+            yield return Until(() => !P.IsGrounded, "hop right off the platform", 0.3f);
+            yield return Steps(5);
+            JumpKey(false);
+            yield return Until(() => P.Velocity.y < 0f, "on the way down over the gap", 1f);
+            yield return PressR_NoEchoMade("loop 2: R mid-air over the gap");
+            Assert.IsNull(EchoAt(1), "no second echo");
+
+            yield return Room2_1_B_RideToTheRightEdge(false);
+            WatchDeath();
+            failOnDeath = false;
+            expectedLoop = 0;
+            yield return Hop(1, 5, "the same hop: no bridge echo to land on");
+            Assert.IsTrue(died || P.IsDead || Feet < 1.1f, $"fell onto the stripes (x {X:F2}, feet {Feet:F2})");
+            Assert.IsFalse(completed, "exit 1 is out of reach");
+        }
+
+        // The review's bridge (A -> exit 2), the same way round: R mid-hop off the pillar makes no echo at limit 1.
+        [UnityTest]
+        public IEnumerator Room_2_1_A_Plan_MidAirBridgeEcho_IsNotMade_CannotReachExit2()
+        {
+            yield return StartRoom("2-1");
+            yield return Room2_1_A_ToThePillarsLeftEdge(true);
+            JumpKey(true);
+            yield return Until(() => !P.IsGrounded, "hop left off the pillar", 0.3f);
+            yield return Steps(5);
+            JumpKey(false);
+            yield return Until(() => P.Velocity.y < 0f, "on the way down over the gap", 1f);
+            yield return PressR_NoEchoMade("loop 2: R mid-air over the gap");
+            Assert.IsNull(EchoAt(1), "no second echo");
+
+            yield return Room2_1_A_ToThePillarsLeftEdge(false);
+            WatchDeath();
+            failOnDeath = false;
+            expectedLoop = 0;
+            yield return Hop(-1, 5, "the same hop: no bridge echo to land on");
+            Assert.IsTrue(died || P.IsDead || Feet < 1.1f, $"fell onto the stripes (x {X:F2}, feet {Feet:F2})");
+            Assert.IsFalse(completed, "exit 2 is out of reach");
         }
 
         // Exit 2: the step echo at x 5 alone (no platform) is far below the upper-left ledge (top 6).

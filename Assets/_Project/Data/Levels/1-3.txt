@@ -19,13 +19,14 @@
 // nothing to stand on. The jumps of both solutions stay below them (highest head: 6.5, B's jump onto the tower;
 // A's jump onto the ledge: 5.5). A full jump on the ledge at x >= 21.6 bumps the ledge hood (head 7.5 > 7):
 // harmless, it only cuts that jump short.
-// Decor (purely visual, neutral; 2026-12-29 more and larger, "visible at a glance"; review M7: every piece is at
-// least 3 tiles above a standable top under it, or beside it): v a vent on the back wall (x 10-11, y 4-5, 3 above
-// the floor); p a pipe hanging over the ledge (x 19, y 7-10, 3 above the ledge) into q, a pipe run along the top of
-// the right bay (x 14-21, y 11, hugging the ceiling); w two high windows in the left and middle bays (x 4-6 and
-// x 9-11, y 10-11); s a sign on the back wall before exit 1 (x 20-21, y 7-8, beside the ledge hood, 3 above the
-// ledge); t a sign high beside the tower hood (x 4-5, y 8-9, 5 above B's stack: top head 3). No crates: in the room
-// that teaches "stand on it" a crate would read as a step.
+// Decor (purely visual, neutral; 2026-12-29 more and larger, "visible at a glance"; reviews M7 and 2026-12-29: at
+// least 4 tiles above a standable top under it, never at a ledge's height, or beside it): v a vent on the back wall
+// (x 10-11, y 6-7, 5 above the floor, out of reach of every jump: 4.5 max there); p a pipe hanging over the ledge
+// (x 19, y 8-10, 4 above the ledge) into q, a pipe run along the top of the right bay (x 14-21, y 11, hugging the
+// ceiling); w two high windows in the left and middle bays (x 4-6 and x 9-11, y 10-11); s a sign on the back wall
+// before exit 1 (x 20-21, y 8-9, beside the ledge hood, 4 above the ledge); t a sign high beside the tower hood
+// (x 4-5, y 8-9, 5 above B's stack: top head 3). No crates: in the room that teaches "stand on it" a crate would read
+// as a step.
 // No floor bumps: a 2-high spot near the wall foot or the tower would make A or B easier. No hazards.
 // Narrator (optional, nw-lines): on player-on-echo, the first time the player stands on an echo's head.
 //
@@ -59,12 +60,12 @@ hint: JUMP ON YOUR ECHO'S HEAD
 ##########################
 ####www##www##qqqqqqqq####
 ####www##www##.....p..####
-####tt.##...##.....p..####
 ####tt.##...##.....pss####
-#..................pss####
-#.O......................#
-#.O.......vv...........X.#
-####......vv...........X.#
+####tt.##...##.....pss####
+#.........vv..........####
+#.O.......vv.............#
+#.O....................X.#
+####...................X.#
 ####............##########
 ####............##########
 ####..P.........##########

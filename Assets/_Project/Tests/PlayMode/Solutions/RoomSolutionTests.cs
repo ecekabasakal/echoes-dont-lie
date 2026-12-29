@@ -239,29 +239,6 @@ namespace Echoes.Tests
             Assert.AreEqual('X', exit.Symbol, "route A ends at exit 1 (X) behind the pillar");
         }
 
-        // Route A's plan (one echo at the pillar foot) can't reach exit 2 on the upper-left ledge: from the echo's head
-        // the platform's nearest point (its right end, x 11-13) is out of reach, and from the floor the ledge (top 6)
-        // is far too high.
-        [UnityTest]
-        public IEnumerator Room_2_1_A_Plan_CannotReachExit2OnTheLedge()
-        {
-            yield return StartRoom("2-1");
-            var platform = game.CurrentRoom.Platforms[0].GetComponent<Rigidbody2D>();
-            yield return RunUntil(1, () => X >= 18.5f, "the foot of the pillar across the stripes (x 18)");
-            yield return EndLoopWithR("loop 1 on the stripes");
-
-            yield return RunUntil(1, () => X >= 18.5f, "follow echo 1 to the pillar");
-            yield return UntilEchoFrozen(0, "echo 1 to freeze at the pillar");
-            yield return Jump(0, "jump onto echo 1's head", 2f);
-            yield return Until(() => platform.position.x >= 12.45f, "the platform back at its right end (x 11-13, 8 s)", 8f);
-            yield return JumpTracked(-1, "full-jump left from echo 1's head toward the platform");
-            Assert.AreEqual(1f, Feet, 0.1f, "fell short of the platform, back on the stripes");
-            yield return RunUntil(-1, () => X <= 5.6f, "left, under the upper-left ledge's edge (x 5)");
-            yield return JumpTracked(-1, "jump at the ledge (top 6)");
-            Assert.Less(jumpMaxFeet, 6f, "the ledge is out of reach from the floor");
-            Assert.IsFalse(completed, "exit 2 is out of reach on route A's plan");
-        }
-
         [UnityTest]
         public IEnumerator Room_2_1_Believer_StandingOnThePlatformIsSafe_AFullJumpIntoTheSpikesKills()
         {

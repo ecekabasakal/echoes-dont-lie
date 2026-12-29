@@ -251,38 +251,6 @@ namespace Echoes.Tests
             Assert.AreEqual(0, game.Ledger.CaughtCount, "B never touches the stripes: the lie is not caught");
         }
 
-        // Route B's plan (the step echo at x 5 and the platform) can't reach exit 1. The highest point B gives near the
-        // pillar is the platform's right end (x 11-13, top 4): a full jump right from its edge toward the pillar
-        // (5 tiles away) runs into the ceiling spikes or falls short onto the stripes.
-        [UnityTest]
-        public IEnumerator Room_2_1_B_Plan_CannotReachExit1BehindThePillar()
-        {
-            yield return StartRoom("2-1");
-            var platform = game.CurrentRoom.Platforms[0].GetComponent<Rigidbody2D>();
-            yield return RunTo(5.5f, "x 5 on the left floor");
-            yield return EndLoopWithR("loop 1: step echo at x 5");
-
-            yield return RunTo(5.5f, "the step echo at x 5");
-            yield return UntilEchoFrozen(0, "the step echo to freeze at x 5");
-            yield return Jump(0, "jump onto echo 1's head", 2f);
-            yield return Until(() => platform.position.x <= 9.4f, "the platform nearing its left end", 5f);
-            yield return Jump(1, "full-jump right onto the platform", float.NaN);
-            Hold(0);
-            Assert.AreEqual(4f, Feet, 0.1f, "on the platform");
-            yield return Until(() => platform.position.x >= 12.4f, "ride to the platform's right end (x 11-13)", 5f);
-            Assert.AreEqual(4f, Feet, 0.1f, "rode the platform");
-
-            bool died = false;
-            Ctrl.LoopEnded += (r, created) => { if (r == LoopEndReason.Death) died = true; };
-            failOnDeath = false;
-            expectedLoop = 0;
-            Hold(1);
-            yield return Until(() => X >= platform.position.x + 1.0f, "run to the platform's right edge", 2f);
-            yield return JumpTracked(1, "full-jump right from the platform's edge toward the pillar (top 4)");
-            Assert.IsTrue(died || Feet < 1.1f, $"killed by the spikes or fell short onto the stripes ({X:F2}, feet {Feet:F2})");
-            Assert.IsFalse(completed, "exit 1 is out of reach on route B's plan");
-        }
-
         // ---------- 2-3: B, the plate by the fake EXIT opens door D ----------
 
         [UnityTest]
