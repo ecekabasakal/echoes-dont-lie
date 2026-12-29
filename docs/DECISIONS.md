@@ -224,3 +224,16 @@ What was built (details in `docs/LEVELS.md` and each room file's header):
 
 ## 2026-12-28 — Echoes never block the player (Ece)
 - An echo must never block the only path in a way the player can't get past; a first-time player would not understand it. Already true by design (spec 4.3: echoes are solid only from above, the player walks through them sideways). The one exception found (an echo frozen mid-jump with its head a hair above the floor acted as a tiny invisible step) is fixed: the player steps up onto such a head. Tested in every room (`WalkFloorsAndPlatesTests`).
+
+## 2026-12-29 — Polish-night questions (Ece)
+
+| # | Topic | Decision | By |
+|---|---|---|---|
+| Q33 | 2-3 "EXIT ->" sign | **No extra sign.** The room is about not trusting signs. | Ece |
+| Q35 | HUD over the wall | **Fix it:** the HUD must not overlap a room's walls in 3-1 or in any other room. | Ece |
+| Q37 | 2-3 third route | **Keep it** (believe the fake EXIT once, then wait at D). | Ece |
+| Q38 | Zone lines wait behind the intro | **Keep the queue** (no code change; the intro is never cut off). | Ece |
+| Q39 | 1-4 end line | **"Past the door. Let us not count the plates. I never do."** | Ece |
+| Q40 | Ending sounds | **Raise both to about 0.40.** Measured with their drone / wall hiss, the whole sounds already peaked at 0.38 (obey) and 0.42 (disobey); a 0.40 melody would peak at 0.50-0.56 and break the no-clipping rule (`MaxPeak`). So the melodies went up (obey 0.28 → 0.34, disobey 0.26 → 0.28) and both whole sounds now peak at 0.44, above a jump (0.35). Ece listens to confirm. | Ece |
+
+Q34 (approve the new narrator lines) is still open.
