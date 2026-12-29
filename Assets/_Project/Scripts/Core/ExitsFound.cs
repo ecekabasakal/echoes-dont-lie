@@ -7,7 +7,7 @@ namespace Echoes.Core
     // The real exits the PLAYER has ever left through, across all runs (decision 2026-12-29: "EXITS FOUND x/y"
     // on the end summary). One PlayerPrefs key per exit id (room id + exit symbol, e.g. "2-1X"), apart from the
     // progress save: finishing the game (GameManager.FinishGame) and NEW TEST clear SaveData, never this. An index
-    // key lists the ids written, so ClearAll (tests, tools) can remove them all without knowing the rooms.
+    // key lists the ids written, so ClearAll (RESET PROGRESS, tests) can remove them all without knowing the rooms.
     public sealed class ExitsFound
     {
         const char IndexSeparator = '|';
@@ -44,7 +44,9 @@ namespace Echoes.Core
             return count;
         }
 
-        // Tests and tools: forget every exit found under this save key (no key is left behind).
+        public bool Any => PlayerPrefs.GetString(indexKey, "").Length > 0;
+
+        // RESET PROGRESS and tests: forget every exit found under this save key (no key is left behind).
         public void ClearAll()
         {
             foreach (var id in PlayerPrefs.GetString(indexKey, "").Split(IndexSeparator))

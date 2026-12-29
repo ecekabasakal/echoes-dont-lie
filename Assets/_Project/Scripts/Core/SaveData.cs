@@ -6,7 +6,8 @@ namespace Echoes.Core
     // Narrator.LieLedger serialized), so CONTINUE keeps "You caught X of Y lies." PlayerPrefs works in WebGL
     // (IndexedDB) and desktop. The room is saved when a room starts, so CONTINUE resumes the room the player
     // was in. After the last available room it keeps pointing at that room. Clear() (NEW TEST, finishing the
-    // game) clears both, but not Exits: the exits found across all runs (ExitsFound, its own keys).
+    // game) clears both, but not Exits: the exits found across all runs (ExitsFound, its own keys). ResetAll()
+    // (the title's RESET PROGRESS) clears everything, so the next run is a first run again.
     public sealed class SaveData
     {
         public const string DefaultKey = "echoes.currentRoom";
@@ -53,6 +54,15 @@ namespace Echoes.Core
             PlayerPrefs.DeleteKey(key);
             PlayerPrefs.DeleteKey(liesKey);
             PlayerPrefs.Save();
+        }
+
+        // Anything a reset would clear: the run CONTINUE resumes, its lie record, or an exit found.
+        public bool HasProgress => HasSave || PlayerPrefs.HasKey(liesKey) || Exits.Any;
+
+        public void ResetAll()
+        {
+            Clear();
+            Exits.ClearAll();
         }
     }
 }
