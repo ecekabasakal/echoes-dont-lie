@@ -18,6 +18,8 @@ namespace Echoes.Style
     // a caught lie pulses a white outline around its subject(s) with a small shake and specks ("caught!").
     // Room 3-1: the crash dialog flickers and jolts when CLOSE GAME is touched (CrashDialogGlitch).
     // Room 3-4: countdown pulse, crack specks and shake, corridor footsteps (FinalRoomJuice).
+    // 2026-12-29 (Ece: "clearly visible dust"): a small dust puff on every jump too, and landing dust is bigger,
+    // denser and lasts longer, more again for a hard landing (a fall higher than a flat jump). See JuiceParticles.Dust.
     public sealed class GameJuice : MonoBehaviour
     {
         public const int PlayerDeathShakePx = 4;
@@ -27,10 +29,13 @@ namespace Echoes.Style
 
         public const int DissolveSpecks = 8;
         public const float DissolveSeconds = 0.4f;
-        public const int LandingSpecks = 3;
-        public const float LandingSeconds = 0.3f;
-        public const float LandingMinFall = 1f; // tiles
-        public const float PlayerLandingAlpha = 0.6f;
+        public const float LandingMinFall = 1f;     // tiles
+        public const float HardLandingFall = 3.5f;  // tiles: more than a flat jump's apex (about 2.5)
+        public const float PlayerDustAlpha = 0.85f;
+        // count, start size px, outward speed, upward kick, life s
+        public static readonly DustSpec JumpDust = new DustSpec(4, 6, 2f, 0.6f, 0.35f);
+        public static readonly DustSpec LandingDust = new DustSpec(6, 6, 3f, 1f, 0.45f);
+        public static readonly DustSpec HardLandingDust = new DustSpec(10, 8, 4f, 1.4f, 0.55f);
         public const float PlayerDissolveAlpha = 1f;
         public const int PlateSpecks = 2;
         public const float PlateSpeckSeconds = 0.25f;
@@ -81,7 +86,11 @@ namespace Echoes.Style
             this.blocked = blocked;
             if (Particles == null) Particles = JuiceParticles.Create(transform);
             if (Pulse == null) Pulse = LiePulse.Create(transform);
-            if (player != null) player.Died += OnPlayerDied;
+            if (player != null)
+            {
+                player.Died += OnPlayerDied;
+                player.Jumped += OnPlayerJumped;
+            }
             if (loop != null)
             {
                 loop.Controller.EchoesCleared += OnEchoesCleared;
@@ -96,7 +105,11 @@ namespace Echoes.Style
 
         void Unsubscribe()
         {
-            if (player != null) player.Died -= OnPlayerDied;
+            if (player != null)
+            {
+                player.Died -= OnPlayerDied;
+                player.Jumped -= OnPlayerJumped;
+            }
             if (loop != null)
             {
                 loop.Controller.EchoesCleared -= OnEchoesCleared;
@@ -210,6 +223,14 @@ namespace Echoes.Style
             if (s != null) s.Kick(PlayerDeathShakePx, PlayerDeathShakeSeconds);
             if (player != null && Particles != null)
                 Particles.Burst(player.Position, DissolveSpecks, 2.5f, 1f, DissolveSeconds, PlayerDissolveAlpha);
+        }
+
+        void OnPlayerJumped()
+        {
+            if (IsBlocked || player == null || Particles == null) return;
+            var p = player.Position;
+            Particles.Dust(new Vector2(p.x, p.y - PlayerController.BodySize.y * 0.5f), PlayerController.BodySize.x * 0.5f,
+                JumpDust, PlayerDustAlpha);
         }
 
         void OnPlateChanged(PressurePlate plate, bool active, bool byPlayer)
@@ -332,7 +353,8 @@ namespace Echoes.Style
                 return;
             }
             if (!playerWasGrounded && playerPeakY - y >= LandingMinFall)
-                Land(new Vector2(player.Position.x, y - PlayerController.BodySize.y * 0.5f), PlayerLandingAlpha);
+                Particles.Dust(new Vector2(player.Position.x, y - PlayerController.BodySize.y * 0.5f),
+                    PlayerController.BodySize.x * 0.5f, LandingDustFor(playerPeakY - y), PlayerDustAlpha);
             playerWasGrounded = true;
         }
 
@@ -344,12 +366,19 @@ namespace Echoes.Style
             {
                 var echo = spawner.GetActive(i);
                 if (echo == null || echo.Recording == null) continue;
-                if (trackedEcho[i] != echo || echo.FrameIndex < lastFrame[i])
+                if (trackedEcho[i] != echo)
                 {
                     trackedEcho[i] = echo;
                     wasDead[i] = echo.IsDead;
                     lastFrame[i] = echo.FrameIndex;
                     continue;
+                }
+                if (echo.FrameIndex < lastFrame[i])
+                {
+                    // Rewound to the loop start: frame 0 is the reset, so frames 1.. (a jump buffered at the
+                    // spawn) still get their puff.
+                    wasDead[i] = echo.IsDead;
+                    lastFrame[i] = 0;
                 }
 
                 float alpha = EchoAlpha(echo.AgeInLoops);
@@ -363,19 +392,42 @@ namespace Echoes.Style
                 wasDead[i] = echo.IsDead;
                 if (echo.IsDead) { lastFrame[i] = echo.FrameIndex; continue; }
 
+                // Several fixed steps can pass between two LateUpdates (slow WebGL frames): at most one puff of
+                // each kind per window, so a jump right after a landing still puffs.
+                bool landed = false, jumped = false;
                 for (int f = lastFrame[i] + 1; f <= echo.FrameIndex; f++)
-                    if (LandedAt(echo.Recording, f, out float _))
+                {
+                    if (!landed && LandedAt(echo.Recording, f, out float fall))
                     {
-                        var p = echo.TargetPosition;
-                        Land(new Vector2(p.x, p.y - echo.BodySize.y * 0.5f), alpha);
-                        break;
+                        landed = true;
+                        Particles.Dust(EchoFeetAt(echo, f), echo.BodySize.x * 0.5f, LandingDustFor(fall), alpha);
                     }
+                    if (!jumped && JumpedAt(echo.Recording, f))
+                    {
+                        jumped = true;
+                        Particles.Dust(EchoFeetAt(echo, f - 1), echo.BodySize.x * 0.5f, JumpDust, alpha);
+                    }
+                }
                 lastFrame[i] = echo.FrameIndex;
             }
         }
 
-        void Land(Vector2 feet, float alpha) =>
-            Particles.Burst(feet + new Vector2(0f, JuiceParticles.SpeckSize * 0.5f), LandingSpecks, 2f, 0.8f, LandingSeconds, alpha, true);
+        // Where the echo's feet were on frame f: the recorded position plus a forged echo's step-off (Echo.ReplayStep
+        // shifts frame f by the deviation of step f - 1), so a forged echo's dust is under its body, not where
+        // the original stood.
+        public static Vector2 EchoFeetAt(Echo echo, int f)
+        {
+            var p = echo.Recording[f].Position;
+            if (echo.Forgery != null) p.x += echo.Forgery.OffsetAt(f - 1);
+            return new Vector2(p.x, p.y - echo.BodySize.y * 0.5f);
+        }
+
+        public static DustSpec LandingDustFor(float fall) => fall >= HardLandingFall ? HardLandingDust : LandingDust;
+
+        // Frame f starts a jump (the recorded player's jump began on that step). Its puff is at the feet of
+        // frame f - 1 (still on the floor).
+        public static bool JumpedAt(EchoRecording r, int f) =>
+            r != null && f > 0 && f < r.Count && (r[f].Events & EchoEvents.JumpPressed) != 0;
 
         // Echo specks are white at the strength of the echo's look (cheaper than its dither, readable at 4 px).
         public static float EchoAlpha(int ageInLoops) => ageInLoops <= 0 ? 0.7f : ageInLoops == 1 ? 0.55f : 0.4f;
