@@ -228,9 +228,9 @@ Jumps: a full jump peaks at about 2.64 (PlayerMotorTests 2.50-2.78); the highest
 Forgery: `echo=1 at=2.5 action=step-off dx=2`. Echo 1 walks from `a` (x 1) to x 3 at 2.5 s (2 tiles, so it clears the plate even when the holder stood pressed against the wall): same floor height, no wall between. The player can't reach `A` before about 3.5 s, so `A` shuts in front of them (about 1 s early). An echo whose recording ended before 2.5 s is frozen and never steps off.
 
 **A (outwait the forgery, 2 echoes) -> exit 1 (`X`):**
-1. Loop 1: echo 1 (forged), e.g. the naive holder: on `a` from about 0.5 s to about 5 s, then a step right, R. Or any throwaway loop of at least 0.5 s.
-2. Loop 2: stand on `a` from about 0.5 s to about 5 s, step right 1-2 tiles, R. Echo 2 is honest. Echo 1 leaves `a` at 2.5 s while echo 2 is on it: **lie caught**.
-3. Loop 3: run right, hop the corridor bump, reach `A` (about 3.5 s, open), climb onto the upper floor (about 4.5 s), run left. Echo 2 left `a` at about 5 s, so `T` is closed when you reach it (about 6 s). Cross it, hop up onto the raised floor (1 up), into exit 1. About 8 s.
+1. Loop 1: echo 1 (forged), e.g. the naive holder: on `a` from about 0.5 s to about 5 s, then a step right, R. Or any throwaway loop of at least 0.5 s: then echo 1 is never on `a`, the forgery is never shown, and A reaches exit 1 with the lie not caught (as on B).
+2. Loop 2: stand on `a` from about 0.5 s to about 5 s, step right 1-2 tiles, R. Echo 2 is honest. Nothing is caught yet: in loop 2 only the player is on `a` when echo 1 steps off.
+3. Loop 3: echo 1 leaves `a` at 2.5 s while echo 2 replays on it: **lie caught** (in loop 3). Run right, hop the corridor bump, reach `A` (about 3.5 s, open), climb onto the upper floor (about 4.5 s), run left. Echo 2 left `a` at about 5 s, so `T` is closed when you reach it (about 6 s). Cross it, hop up onto the raised floor (1 up), into exit 1. About 8 s.
 
 **B (around the forgery, 2 echoes) -> exit 2 (`O`):**
 1. Loop 1: run left onto `a` and press R at once (after 0.5 s). Echo 1's recording ends before 2.5 s: it is frozen on `a` and never steps off, so `A` and `T` stay open all loop.
@@ -245,7 +245,7 @@ The order is fixed (in loop 1 nobody holds `a`, so the step can't be recorded fi
 - Believer: re-records the holder thinking they mistimed. Without C the retry is echo 2 and works (caught by the rule). With C it is echo 1 again and fails the same way, until they notice the tell.
 - maxEchoes 2: 2 needed, no spare (a wasted echo is cleared with C).
 - Shape: the corridor bump (x 18-19, top 2; a jump from it hits the corridor ceiling, head 5.64 > 5), the raised upper-left floor (a 1-up hop before exit 1), the tall shaft with the shelf at the right.
-- Decor (at least 3 tiles above a standable top under it, or beside it): a short cable from the corridor ceiling right over plate `a` (x 1, y 4), so the forged step-off happens where the eye already is; a pipe along the corridor ceiling before `A` (x 21-25, y 4), clear of the bump. Nothing on the upper floor (only 3 under its ceiling) or in the shaft (B's jump to the shelf). No hint.
+- Decor (at least 3 tiles above a standable top under it, or beside it): a short cable from the corridor ceiling right over plate `a` (x 1, y 4), so the forged step-off happens where the eye already is; a short pipe under the corridor ceiling right before `A` (x 24-25, y 4), out of the bump hop's arc. Nothing on the upper floor (only 3 under its ceiling) or in the shaft (B's jump to the shelf). No hint.
 - Zone `Z` (x 24-25, y 1-2), the corridor floor in front of `A`: fires the first time the player reaches `A`. Almost always `A` is closed then (no holder yet, or the forged holder's loop); only a first visit with a holder already on `a` passes through it open.
 
 ### 3-4 Do Nothing
