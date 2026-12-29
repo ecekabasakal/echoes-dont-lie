@@ -128,6 +128,17 @@ namespace Echoes.Tests.Audio
             Assert.That(SfxLibrary.EchoVolume, Is.InRange(0.3f, 0.9f), "echo sounds a bit quieter than the player's");
         }
 
+        // Ece 2026-12-29 (Q40): the endings are the climax, louder than a jump; "about 0.40" -> whole sounds peak ~0.44.
+        [Test]
+        public void Library_EndingsAreLouderThanAJump()
+        {
+            foreach (var ending in new[] { SfxSound.EndingObey, SfxSound.EndingDisobey })
+            {
+                Assert.That(Peak(ending), Is.GreaterThan(Peak(SfxSound.Jump)), ending.ToString());
+                Assert.That(Peak(ending), Is.InRange(0.40f, 0.45f), ending.ToString());
+            }
+        }
+
         [Test]
         public void Death_IsADescendingWahWah()
         {

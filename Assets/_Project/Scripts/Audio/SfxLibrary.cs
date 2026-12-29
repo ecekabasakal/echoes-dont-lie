@@ -193,13 +193,14 @@ namespace Echoes.Audio
                 N(0f, Vib(Sq(300f, 1800f, 0.5f, 0.003f, 0.06f, 0.16f, 0.25f), 25f, 0.04f)),
                 N(0f, Noise(2000f, 8000f, 0.05f, 0.03f, 0.12f, 0.12f, 0xFA4Eu)));
 
+            // Ending levels (Ece, Q40, 2026-12-29): both peak at about 0.44 with their drone / hiss, louder than a jump.
             // Obey: slow falling A minor notes, each softer, over a low drone that fades out (spec 7.6 drone).
             var obey = Cue(10, 1f,
                 N(0f, Sq(110f, 110f, 0.5f, 0.3f, 1.6f, 1.4f, 0.1f)),
-                N(0f, Sq(440f, 440f, 0.25f, 0.02f, 0.3f, 0.25f, 0.28f)),
-                N(0.6f, Sq(349f, 349f, 0.25f, 0.02f, 0.3f, 0.25f, 0.25f)),
-                N(1.2f, Sq(294f, 294f, 0.25f, 0.02f, 0.3f, 0.25f, 0.22f)),
-                N(1.8f, Vib(Sq(220f, 220f, 0.25f, 0.02f, 0.5f, 1f, 0.2f), 5f, 0.02f)));
+                N(0f, Sq(440f, 440f, 0.25f, 0.02f, 0.3f, 0.25f, 0.34f)),
+                N(0.6f, Sq(349f, 349f, 0.25f, 0.02f, 0.3f, 0.25f, 0.30f)),
+                N(1.2f, Sq(294f, 294f, 0.25f, 0.02f, 0.3f, 0.25f, 0.27f)),
+                N(1.8f, Vib(Sq(220f, 220f, 0.25f, 0.02f, 0.5f, 1f, 0.24f), 5f, 0.02f)));
             obey.MaxSeconds = 3.5f;
             c[(int)SfxSound.EndingObey] = obey;
 
@@ -207,11 +208,11 @@ namespace Echoes.Audio
             // hiss (the wall opening) and a drone.
             var disobey = Cue(10, 1f,
                 N(0f, Sq(147f, 147f, 0.5f, 0.2f, 0.8f, 0.6f, 0.08f)),
-                N(0f, Sq(294f, 294f, 0.25f, 0.004f, 0.07f, 0.05f, 0.26f)),
-                N(0.13f, Sq(370f, 370f, 0.25f, 0.004f, 0.07f, 0.05f, 0.26f)),
-                N(0.26f, Sq(440f, 440f, 0.25f, 0.004f, 0.07f, 0.05f, 0.26f)),
-                N(0.39f, Sq(587f, 587f, 0.25f, 0.004f, 0.07f, 0.05f, 0.26f)),
-                N(0.52f, Vib(Sq(880f, 988f, 0.25f, 0.01f, 0.35f, 0.6f, 0.26f), 6f, 0.015f)),
+                N(0f, Sq(294f, 294f, 0.25f, 0.004f, 0.07f, 0.05f, 0.28f)),
+                N(0.13f, Sq(370f, 370f, 0.25f, 0.004f, 0.07f, 0.05f, 0.28f)),
+                N(0.26f, Sq(440f, 440f, 0.25f, 0.004f, 0.07f, 0.05f, 0.28f)),
+                N(0.39f, Sq(587f, 587f, 0.25f, 0.004f, 0.07f, 0.05f, 0.28f)),
+                N(0.52f, Vib(Sq(880f, 988f, 0.25f, 0.01f, 0.35f, 0.6f, 0.28f), 6f, 0.015f)),
                 N(0.1f, Noise(400f, 4000f, 0.5f, 0.1f, 0.4f, 0.08f, 0x0FE4u)));
             disobey.MaxSeconds = 1.7f;
             c[(int)SfxSound.EndingDisobey] = disobey;
