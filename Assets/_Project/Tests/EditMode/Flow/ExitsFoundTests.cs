@@ -117,7 +117,6 @@ namespace Echoes.Tests
         // 1-2 and the final room has exactly the real exits X and O; 1-1 and 1-2 have X only; the final room
         // counts none: 2 x 1 + 6 x 2 = 14 exits.
         [Test]
-        [Ignore("until rooms 1-4..3-2 have exit O — lead un-ignores")]
         public void RealExitIds_ForThePlayOrder()
         {
             var rooms = new List<LevelDefinition>();
