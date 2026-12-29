@@ -39,4 +39,3 @@ Questions waiting for Ece's answer. Once answered, each one moves to `DECISIONS.
 - **Font license check** (Silkscreen, VT323, OFL) together with Ece, by Dec 16.
 
 ## 2026-12-28 overnight (polish night)
-- **Q34 Lines are drafts.** All new reactive narrator lines added tonight are drafts in the same voice (max 70 characters). Approve or change in the morning.
