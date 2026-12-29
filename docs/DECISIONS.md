@@ -251,3 +251,4 @@ Q34 (approve the new narrator lines) is still open.
 | — | Fake vs real exits | **Same frame, subtle tell:** all exits keep one shape so the fake still fools a first-time player; real exits get a small honest tell (e.g. a light above the door, on for real exits, off for the fake). Replaces "real and fake exits share one look" in LEVELS.md. | Ece |
 | — | Exits found | The end summary shows "EXITS FOUND x/y" next to the lie count, counted **across all runs**: every different real exit ever used, in its own small save that survives finishing the game. | Ece |
 | — | Livelier rooms | The difference must be visible at a glance: more shape and height in the rooms, stronger details, no clutter, readability first. | Ece |
+| — | Reset progress | The title screen gets a **RESET PROGRESS** option with a confirmation, so the game can be shown fresh (e.g. to the instructor): it clears the saved run and the exits found. | Ece |
