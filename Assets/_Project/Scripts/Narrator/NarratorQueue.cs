@@ -15,6 +15,7 @@ namespace Echoes.Narrator
         public const float DefaultHoldSeconds = 2f;
 
         readonly Queue<NarratorLine> pending = new Queue<NarratorLine>(16);
+        NarratorLine lastPending;
         float charsPerSecond = DefaultCharsPerSecond;
         float typed;
         float holdLeft;
@@ -27,6 +28,18 @@ namespace Echoes.Narrator
 
         public float HoldSeconds { get; set; } = DefaultHoldSeconds;
 
+        // The line that will be on screen last if nothing else is queued: the last pending one, else Current.
+        public NarratorLine LastQueued => pending.Count > 0 ? lastPending : Current;
+
+        // True if `line` is queued and not shown yet. No allocations (struct enumerator).
+        public bool IsPending(NarratorLine line)
+        {
+            if (line == null) return false;
+            foreach (var l in pending)
+                if (l == line) return true;
+            return false;
+        }
+
         public float CharsPerSecond
         {
             get => charsPerSecond;
@@ -37,7 +50,9 @@ namespace Echoes.Narrator
 
         public void Enqueue(NarratorLine line)
         {
-            if (line != null) pending.Enqueue(line);
+            if (line == null) return;
+            pending.Enqueue(line);
+            lastPending = line;
         }
 
         // Drops everything queued and shows `line` now (e.g. the room-completed line).

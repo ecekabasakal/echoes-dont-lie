@@ -626,8 +626,10 @@ namespace Echoes.Levels
                     }
 
                     var parts = Components(list);
+                    // A real exit is saved by its symbol (ExitsFound) and has its own narrator lines (on exit-<symbol>):
+                    // two separate exits under one symbol would count and speak as one.
                     bool single = e.Kind == Kind.Plate || e.Kind == Kind.Door || e.Kind == Kind.Platform
-                        || e.Kind == Kind.CloseButton || e.Kind == Kind.ReportButton;
+                        || e.Kind == Kind.CloseButton || e.Kind == Kind.ReportButton || e.Kind == Kind.Exit;
                     if (single && parts.Count > 1)
                     {
                         Error(CellPos(parts[1][0]),

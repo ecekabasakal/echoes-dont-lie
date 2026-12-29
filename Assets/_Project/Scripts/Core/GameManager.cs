@@ -19,8 +19,8 @@ namespace Echoes.Core
     // have several, one legend symbol each: the exit is saved as found, ExitsFound, and its `on exit-<symbol>`
     // line is spoken instead of room-completed if the room has one) the loop
     // stops, the room-completed line starts, and the next room loads (or the end-of-demo screen shows) once
-    // that line has finished typing plus a short beat (LineReadWait, decision 2026-12-29): the next room's
-    // loop timer never runs while the previous line is still typing.
+    // every line queued at that moment has been shown and the last has finished typing, plus a short beat
+    // (LineReadWait, decision 2026-12-29): the next room's loop timer never runs while those lines still type.
     //
     // Narrator (NarratorDirector): data from Resources/EchoesNarrator.txt (or ConfigureNarrator). Each room
     // load starts a narration for the room's `narrator:` script; the room-completed line keeps playing into
@@ -319,7 +319,7 @@ namespace Echoes.Core
             if (next != RoomSequence.EndOfDemo) save?.SaveRoom(rooms[next].Id);
             Narrator.RoomCompleted(exit.Symbol); // its `on exit-<symbol>` line, else room-completed
             keepNarratorLine = true; // the room-completed line's hold plays on into the next room
-            completedLineWait.Begin(Narrator.Queue.Current);
+            completedLineWait.Begin(Narrator.Queue);
             advancePending = true; // switch rooms in Update, outside the physics callback, once the line is read
         }
 
@@ -345,7 +345,7 @@ namespace Echoes.Core
             Narrator.EndRoom(false);
             Player.gameObject.SetActive(false);
             Hud.gameObject.SetActive(false);
-            EndScreen.SetNote(LiesSummary(ledger));
+            EndScreen.SetNote(EndSummary); // the lie count and EXITS FOUND, like the ending
             EndScreen.Show();
         }
 

@@ -67,6 +67,12 @@ X exit
         const string Narrator = "[Narrator_WA]\nsay: Room A.\non room-completed: " + CompletedLine
             + "\n[Narrator_WB]\nsay: " + IntroB + "\n";
 
+        // A two-line exit reaction: the next room must wait for the second line too.
+        const string ExitFirst = "Out through there. Noted.";
+        const string ExitSecond = "And this second line still has to be read before you go on.";
+        const string TwoLineNarrator = "[Narrator_WA]\nsay: Room A.\non exit-X: " + ExitFirst + "\non exit-X: " + ExitSecond
+            + "\n[Narrator_WB]\nsay: " + IntroB + "\n";
+
         GameObject go;
         GameManager game;
         SaveData save;
@@ -97,7 +103,7 @@ X exit
             Assert.IsTrue(condition(), "timed out waiting for " + what);
         }
 
-        IEnumerator StartAndComplete()
+        IEnumerator StartAndComplete(string narrator = Narrator, string firstLine = CompletedLine)
         {
             keyboard = InputSystem.AddDevice<Keyboard>();
             save = new SaveData(SaveKey);
@@ -107,7 +113,7 @@ X exit
             game = go.AddComponent<GameManager>();
             game.Configure(new List<RoomSource> { new RoomSource("wa", RoomA), new RoomSource("wb", RoomB) }, save, false);
             go.SetActive(true);
-            game.ConfigureNarrator(Narrator);
+            game.ConfigureNarrator(narrator);
             yield return null; // Start
             Assert.AreEqual(2, game.RoomCount, "both test rooms parsed");
             game.LoadRoom(0);
@@ -118,7 +124,25 @@ X exit
                 if (!e.IsFake) exit = e;
             game.Player.ResetTo(exit.transform.position); // mid-air, over the spikes
             yield return WaitUntil(() => game.IsWaitingForCompletedLine, "the room to be completed");
-            Assert.AreEqual(CompletedLine, game.Narrator.Queue.Current.Text);
+            Assert.AreEqual(firstLine, game.Narrator.Queue.Current.Text);
+        }
+
+        [UnityTest]
+        public IEnumerator TwoLineExitReaction_TheNextRoomWaitsForTheSecondLine()
+        {
+            yield return StartAndComplete(TwoLineNarrator, ExitFirst);
+            bool secondTyped = false;
+            float completedAt = Time.time;
+            while (game.RoomIndex == 0)
+            {
+                var q = game.Narrator.Queue;
+                if (q.Current != null && q.Current.Text == ExitSecond && q.VisibleChars == ExitSecond.Length) secondTyped = true;
+                Assert.Less(Time.time - completedAt, LineReadWait.MaxSeconds + 1f, "the cap still holds");
+                yield return null;
+            }
+            Assert.IsTrue(secondTyped, "the second exit line was fully typed before the next room loaded");
+            Assert.Greater(Time.time - completedAt,
+                (ExitFirst.Length + ExitSecond.Length) / NarratorQueue.DefaultCharsPerSecond, "both lines were typed out");
         }
 
         [UnityTest]

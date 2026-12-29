@@ -11,8 +11,8 @@ namespace Echoes.UI
     //   there is something to reset: SaveData.HasProgress), QUIT (hidden in WebGL, where Application.Quit does
     //   nothing). No OPTIONS (decision 2026-12-14). RESET PROGRESS (decision 2026-12-29) swaps the menu for a
     //   second step in its place: "RESET PROGRESS?" over YES / NO, NO selected; NO or Esc goes back, YES clears
-    //   the saved run and the exits found (SaveData.ResetAll) and rebuilds the menu (no CONTINUE, no RESET). Echo-age figure lineup at left
-    //   700, dithered floor band at top 600. Background: the camera's BackgroundCycler.
+    //   the saved run and the exits found (SaveData.ResetAll) and rebuilds the menu (no CONTINUE, no RESET).
+    //   Echo-age figure lineup at left 700, dithered floor band at top 600. Background: the camera's BackgroundCycler.
     // Not built (decisions): the ceiling pipe band and dust (ambient, only if time is left), the narrator line
     // and the version label (no approved text yet).
     // Lives in the Boot scene; builds its UI in code.
@@ -100,10 +100,12 @@ namespace Echoes.UI
             confirm = rt.gameObject;
             confirm.SetActive(false);
 
-            var prompt = UIFactory.CreateText("Prompt", rt, ResetPrompt, MenuView.FontSize, TextAnchor.MiddleLeft, UIFactory.HeadingFont);
+            var prompt = UIFactory.CreateText("Prompt", rt, ResetPrompt, MenuView.FontSize, TextAnchor.MiddleLeft,
+                UIFactory.HeadingFont);
             UIFactory.PlaceTopLeft(prompt.rectTransform, MenuLeft + 16f, MenuTop, MenuWidth - 16f, MenuView.ItemHeight);
 
-            ConfirmMenu = MenuView.Create(rt, new Vector2(0f, 1f), new Vector2(MenuLeft, -(MenuTop + MenuView.ItemHeight + MenuView.ItemGap)), MenuWidth);
+            float top = MenuTop + MenuView.ItemHeight + MenuView.ItemGap; // one row below the question
+            ConfirmMenu = MenuView.Create(rt, new Vector2(0f, 1f), new Vector2(MenuLeft, -top), MenuWidth);
             ConfirmMenu.Add(YesLabel, ConfirmReset);
             ConfirmMenu.SetDefault(ConfirmMenu.Add(NoLabel, CancelReset));
             ConfirmMenu.Cancelled = CancelReset;

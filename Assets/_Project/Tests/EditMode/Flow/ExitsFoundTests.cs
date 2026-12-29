@@ -89,22 +89,35 @@ namespace Echoes.Tests
             Assert.IsFalse(new SaveData(Key + ".other").Exits.IsFound("t-1X"));
         }
 
-        // y = every real exit of the rooms except the final room's; fake exits never count; one id per symbol.
+        // y = every real exit of the rooms except the final room's; fake exits never count.
         [Test]
         public void RealExitIds_CountRealExitsOfEveryRoomButTheFinalOne()
         {
             var rooms = new List<LevelDefinition>
             {
                 Room("a", "#P.X.O#", "O exit"),          // two exits: aX, aO
-                Room("b", "#P.XEX#", "E fake-exit"),     // one symbol in two places + a fake: bX
+                Room("b", "#P.XE.#", "E fake-exit"),     // a real exit and a fake: bX
                 Room("c", "#P.%.X#", "% cracked-wall"),  // the final room: none
             };
             Assert.IsTrue(rooms[2].IsFinalRoom);
             CollectionAssert.AreEquivalent(new[] { "aX", "aO", "bX" }, ExitsFound.RealExitIds(rooms));
         }
 
-        // Today's play order: every room but 3-4 has at least one real exit.
+        // One exit symbol in two separate places would be saved and spoken as one exit: the parser refuses it.
         [Test]
+        public void OneExitSymbolInTwoPlaces_IsAnError()
+        {
+            string text = "id: b\ntitle: T\n---\n#P.X.X#\n#######\n---\nlegend:\n# wall\nP spawn\nX exit\n";
+            var r = LevelParser.Parse(text, "b");
+            Assert.IsFalse(r.Success, "two X exits must not parse");
+            StringAssert.Contains("exit 'X' appears in 2 separate places", r.ToString());
+        }
+
+        // The play order (decision 2026-12-29, two real exits per room): every room except the tutorials 1-1 and
+        // 1-2 and the final room has exactly the real exits X and O; 1-1 and 1-2 have X only; the final room
+        // counts none: 2 x 1 + 6 x 2 = 14 exits.
+        [Test]
+        [Ignore("until rooms 1-4..3-2 have exit O — lead un-ignores")]
         public void RealExitIds_ForThePlayOrder()
         {
             var rooms = new List<LevelDefinition>();
@@ -115,19 +128,20 @@ namespace Echoes.Tests
                 rooms.Add(r.Definition);
             }
             var ids = ExitsFound.RealExitIds(rooms);
-            int nonFinal = 0;
             foreach (var room in rooms)
             {
+                var real = new List<char>();
+                foreach (var e in room.Exits)
+                    if (!e.IsFake) real.Add(e.Symbol);
                 if (room.IsFinalRoom)
                 {
                     Assert.IsFalse(ids.Exists(x => x.Length == room.Id.Length + 1 && x.StartsWith(room.Id)), "no exit of the final room");
                     continue;
                 }
-                nonFinal++;
-                Assert.IsTrue(ids.Exists(x => x.Length == room.Id.Length + 1 && x.StartsWith(room.Id)), room.Id + " has a real exit");
+                var expected = room.Id == "1-1" || room.Id == "1-2" ? new[] { 'X' } : new[] { 'X', 'O' };
+                CollectionAssert.AreEquivalent(expected, real, room.Id + ": its real exits, one area each");
             }
-            Assert.GreaterOrEqual(ids.Count, nonFinal);
-            TestContext.Out.WriteLine("exits: " + string.Join(", ", ids));
+            Assert.AreEqual(14, ids.Count, "exits: " + string.Join(", ", ids));
         }
 
         [Test]

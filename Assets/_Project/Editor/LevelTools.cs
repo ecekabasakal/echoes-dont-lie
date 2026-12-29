@@ -2,13 +2,15 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using Echoes.Levels;
+using Echoes.Narrator;
 using UnityEditor;
 using UnityEngine;
 
 namespace Echoes.EditorTools
 {
     // Room files on disk: validation (Tools/Echoes/Validate All Levels) and the RoomCatalog asset the game
-    // reads at runtime, generated from Data/RoomOrder.txt.
+    // reads at runtime, generated from Data/RoomOrder.txt. Validation also checks the narrator data against the
+    // rooms (NarratorDataCheck: every `on exit-<symbol>` / `on zone-<symbol>` names a real exit / zone).
     //
     // Batchmode: -executeMethod Echoes.EditorTools.LevelTools.ValidateAllLevels exits with code 1 if any
     // room file has an error (or RoomOrder.txt names a missing room), 0 otherwise.
@@ -17,6 +19,7 @@ namespace Echoes.EditorTools
         public const string LevelsFolder = "Assets/_Project/Data/Levels";
         public const string RoomOrderPath = "Assets/_Project/Data/RoomOrder.txt";
         public const string CatalogPath = "Assets/_Project/Data/RoomCatalog.asset";
+        public const string NarratorPath = "Assets/_Project/Data/Narrator/Resources/EchoesNarrator.txt";
 
         [MenuItem("Tools/Echoes/Validate All Levels")]
         public static void ValidateAllLevels()
@@ -34,6 +37,7 @@ namespace Echoes.EditorTools
         {
             var lines = new List<string>();
             int errors = 0, warnings = 0, files = 0;
+            var parsed = new List<LevelDefinition>();
 
             foreach (var path in RoomFiles())
             {
@@ -42,6 +46,19 @@ namespace Echoes.EditorTools
                 errors += result.Errors.Count;
                 warnings += result.Warnings.Count;
                 foreach (var m in result.Messages) lines.Add(m.ToString());
+                if (result.Success) parsed.Add(result.Definition);
+            }
+
+            if (File.Exists(NarratorPath))
+            {
+                var narrator = NarratorScriptParser.Parse(File.ReadAllText(NarratorPath), NarratorPath);
+                foreach (var e in narrator.Errors) lines.Add($"{NarratorPath}: error: {e}");
+                errors += narrator.Errors.Count;
+                foreach (var problem in NarratorDataCheck.Check(narrator.Scripts, parsed))
+                {
+                    errors++;
+                    lines.Add($"{NarratorPath}: error: {problem}");
+                }
             }
 
             var ids = RoomOrderIds();

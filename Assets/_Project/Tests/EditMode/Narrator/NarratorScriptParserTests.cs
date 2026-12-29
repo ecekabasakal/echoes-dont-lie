@@ -206,47 +206,22 @@ claim false door: Never counted.
             StringAssert.Contains("exit-<symbol>", r.Errors[0]);
         }
 
-        // Every `on exit-<symbol>` in the game data names a real exit of a room that uses that script.
+        // Every `on exit-<symbol>` / `on zone-<symbol>` in the game data names a real exit / zone of every room
+        // that uses that script (NarratorDataCheck; Validate All Levels runs the same check).
         [Test]
-        public void GameData_ExitLinesNameARealExit()
+        public void GameData_ExitAndZoneLinesNameARealExitOrZone()
         {
             var scripts = NarratorScriptParser.Parse(File.ReadAllText(DataPath)).Scripts;
-            var exitsByScript = new System.Collections.Generic.Dictionary<string, System.Collections.Generic.HashSet<char>>();
+            var rooms = new System.Collections.Generic.List<LevelDefinition>();
             string folder = Path.Combine(Application.dataPath, "_Project/Data/Levels");
             foreach (var file in Directory.GetFiles(folder, "*.txt"))
             {
                 var parsed = LevelParser.Parse(File.ReadAllText(file), Path.GetFileName(file));
-                if (!parsed.Success || string.IsNullOrEmpty(parsed.Definition.NarratorId)) continue;
-                if (!exitsByScript.TryGetValue(parsed.Definition.NarratorId, out var set))
-                    exitsByScript[parsed.Definition.NarratorId] = set = new System.Collections.Generic.HashSet<char>();
-                foreach (var e in parsed.Definition.Exits)
-                    if (!e.IsFake) set.Add(e.Symbol);
+                Assert.IsTrue(parsed.Success, parsed.ToString());
+                rooms.Add(parsed.Definition);
             }
-            foreach (var room in scripts.Rooms)
-                foreach (char exit in room.ExitSymbols)
-                    Assert.IsTrue(exitsByScript.TryGetValue(room.Id, out var set) && set.Contains(exit),
-                        $"[{room.Id}] has 'on exit-{exit}' but no room using it has a real exit '{exit}'");
-        }
-
-        // Every `on zone-<symbol>` in the game data names a zone of a room that uses that script.
-        [Test]
-        public void GameData_ZoneLinesNameARealZone()
-        {
-            var scripts = NarratorScriptParser.Parse(File.ReadAllText(DataPath)).Scripts;
-            var zonesByScript = new System.Collections.Generic.Dictionary<string, System.Collections.Generic.HashSet<char>>();
-            string folder = Path.Combine(Application.dataPath, "_Project/Data/Levels");
-            foreach (var file in Directory.GetFiles(folder, "*.txt"))
-            {
-                var parsed = LevelParser.Parse(File.ReadAllText(file), Path.GetFileName(file));
-                if (!parsed.Success || string.IsNullOrEmpty(parsed.Definition.NarratorId)) continue;
-                if (!zonesByScript.TryGetValue(parsed.Definition.NarratorId, out var set))
-                    zonesByScript[parsed.Definition.NarratorId] = set = new System.Collections.Generic.HashSet<char>();
-                foreach (var z in parsed.Definition.Zones) set.Add(z.Symbol);
-            }
-            foreach (var room in scripts.Rooms)
-                foreach (char zone in room.ZoneSymbols)
-                    Assert.IsTrue(zonesByScript.TryGetValue(room.Id, out var set) && set.Contains(zone),
-                        $"[{room.Id}] has 'on zone-{zone}' but no room using it has a zone '{zone}'");
+            var problems = NarratorDataCheck.Check(scripts, rooms);
+            Assert.IsEmpty(problems, string.Join("\n", problems));
         }
 
         // ---------- the real data file ----------
