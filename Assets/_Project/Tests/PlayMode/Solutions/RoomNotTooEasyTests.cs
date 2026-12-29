@@ -327,6 +327,61 @@ namespace Echoes.Tests
             Assert.IsFalse(completed);
         }
 
+        // ---------- 2-3 exclusivity (full budget 3, mid-air echoes: header) ----------
+
+        // A's plan (the step echo by the lift) can't reach exit 2: from its highest point (the lift's top and wall x 4,
+        // feet 8) the pocket is closed by the block; back on the floor door D is shut (nothing holds a).
+        [UnityTest]
+        public IEnumerator Room_2_3_A_Plan_CannotReachExit2InThePocket()
+        {
+            yield return StartRoom("2-3");
+            var lift = PlatformMoving(vertical: true);
+            var door = VerticalDoor();
+            yield return RunTo(8.5f, "x 8.5, just right of the lift");
+            yield return EndLoopWithR("loop 1: step echo at x 8.5");
+
+            yield return RunTo(8.5f, "the step echo at x 8.5");
+            yield return UntilEchoFrozen(0, "the step echo to freeze");
+            yield return Jump(0, "jump onto the step echo's head", 2f);
+            yield return Until(() => LiftTop(lift) <= 4.2f, "the lift's low point (top 4)", 5f);
+            yield return Jump(-1, "full-jump left onto the lift", float.NaN);
+            Hold(0);
+            yield return Until(() => LiftTop(lift) >= 7.95f, "ride the lift to its top (top 8)", 5f);
+            yield return RunTo(4.6f, "step left onto wall x 4 (top 8), short of exit 1");
+            Assert.AreEqual(8f, Feet, 0.1f, "on wall x 4: the block closes the pocket below");
+            Assert.IsFalse(completed);
+
+            yield return RunUntil(1, () => Feet < 1.1f, "back right, down to the floor", 6f);
+            yield return RunUntil(-1, () => X <= 5.5f && Feet < 1.1f, "door D (x 4)", 6f);
+            yield return Steps(25);
+            Assert.IsFalse(door.IsOpen, "D is shut: nothing holds a");
+            Assert.Greater(X, 5f, "blocked by D");
+            Assert.IsFalse(completed, "exit 2 is out of reach on route A's plan");
+        }
+
+        // B's plan (an echo on plate a) can't reach exit 1: the best floor jump at the lift's low point falls short of
+        // it (top 4), and inside the open pocket the roof (the block, bottom 4) keeps every jump under exit 1.
+        [UnityTest]
+        public IEnumerator Room_2_3_B_Plan_CannotReachExit1OnTheBlock()
+        {
+            yield return StartRoom("2-3");
+            var lift = PlatformMoving(vertical: true);
+            var door = VerticalDoor();
+            yield return ClimbRoom2_3("loop 1");
+            yield return RunTo(24.5f, "plate a (x 24)");
+            yield return EndLoopWithR("loop 1 on plate a");
+
+            yield return RunTo(7.6f, "the floor right of the lift (x 7.6)");
+            yield return Until(() => LiftTop(lift) <= 4.2f, "the lift's low point (top 4)", 5f);
+            yield return JumpTracked(-1, "full jump left at the lift from the floor");
+            Assert.Less(Feet, 3.9f, "not on the lift: its low point is 3 above the floor");
+            yield return Until(() => door.IsOpen, "echo 1 on a opens D", 6f);
+            yield return RunTo(3.6f, "through D into the pocket, short of exit 2");
+            yield return JumpTracked(0, "jump in the pocket");
+            Assert.Less(jumpMaxFeet, 3.1f, "the block (bottom 4) keeps the jump low");
+            Assert.IsFalse(completed, "exit 1 is out of reach on route B's plan");
+        }
+
         // Step 1's left end (x 13, top 3) is the closest the climb gets to the lift (x 5-6, top 4 at its low point,
         // 4 s and 12 s). A full jump left run off the end, inside coyote time, falls short of the lift: the player
         // ends on the floor. Tried at both low points.

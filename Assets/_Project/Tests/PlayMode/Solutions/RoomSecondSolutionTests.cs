@@ -257,6 +257,7 @@ namespace Echoes.Tests
         public IEnumerator Room_2_3_B_EchoOnThePlateByTheFakeExit_OpensDoorD()
         {
             yield return StartRoom("2-3");
+            var exit = new ExitHit(game);
             var plate = PlateNear(24.5f);
             var door = VerticalDoor();
 
@@ -270,10 +271,11 @@ namespace Echoes.Tests
             // Loop 2: echo 1 repeats the climb onto a (about 5 s); run left to D, wait, through it into the pocket.
             Assert.IsFalse(door.IsOpen, "D closed at loop start");
             Hold(-1);
-            yield return UntilCompleted("door D (echo 1 on a) and the real exit X (x 1-2)", 10f);
+            yield return UntilCompleted("door D (echo 1 on a) into the pocket and exit 2 (O, x 1-2)", 10f);
 
             AssertCompleted(2, 1);
             Assert.AreEqual(0, game.Ledger.CaughtCount, "B never sends an echo into the fake EXIT");
+            Assert.AreEqual('O', exit.Symbol, "ends at exit 2 (O) in the pocket");
         }
 
         // ---------- 2-3: route C, the believer's echo opens door D ----------
@@ -285,6 +287,7 @@ namespace Echoes.Tests
         public IEnumerator Room_2_3_C_BelieverEchoCrossesPlateA_PlayerWaitingAtD_GetsThrough()
         {
             yield return StartRoom("2-3");
+            var exit = new ExitHit(game);
             var plate = PlateNear(24.5f);
             var door = VerticalDoor();
 
@@ -303,12 +306,13 @@ namespace Echoes.Tests
             // Loop 2: run left to D and keep pressing; echo 1 crosses a (D opens), get into the doorway, through.
             Assert.IsFalse(door.IsOpen, "D closed at loop start");
             Hold(-1);
-            yield return UntilCompleted("door D (opened by echo 1 crossing a) and the real exit X (x 1-2)", 10f);
+            yield return UntilCompleted("door D (opened by echo 1 crossing a) into the pocket and exit 2 (O, x 1-2)", 10f);
 
             AssertCompleted(2, 1);
             // The room completes (about 5.5 s) before echo 1 reaches the fake EXIT, so the lie is not caught on this
             // route (the player saw the tell in loop 1, but no echo tested it yet).
             Assert.AreEqual(0, game.Ledger.CaughtCount, "route C completes before echo 1 enters the fake EXIT");
+            Assert.AreEqual('O', exit.Symbol, "ends at exit 2 (O) in the pocket");
         }
 
         // ---------- 3-1: B, around the error to the high shelf ----------

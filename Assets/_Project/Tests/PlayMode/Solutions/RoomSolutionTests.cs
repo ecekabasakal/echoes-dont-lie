@@ -271,9 +271,11 @@ namespace Echoes.Tests
         public IEnumerator Room_2_3_IntendedSolution_Completes()
         {
             yield return StartRoom("2-3");
+            var exit = new ExitHit(game);
             yield return PlayRoom2_3Solution(echoIndex: 0, loop: 1);
 
             AssertCompleted(2, 1);
+            Assert.AreEqual('X', exit.Symbol, "route A ends at exit 1 (X) on the block");
             // The skeptic never sends an echo into the fake EXIT, so the 2-3 lie is not caught on this path.
             Assert.AreEqual(0, game.Ledger.CaughtCount, "the intended (skeptic) path does not catch the fake-exit lie");
         }
@@ -286,8 +288,10 @@ namespace Echoes.Tests
         public IEnumerator Room_2_3_A_AnyNaturalStepEchoStop_Works([Values(7.6f, 8.1f, 8.5f, 9.5f, 9.8f)] float stopX)
         {
             yield return StartRoom("2-3");
+            var exit = new ExitHit(game);
             yield return PlayRoom2_3Solution(echoIndex: 0, loop: 1, stopX: stopX);
             AssertCompleted(2, 1);
+            Assert.AreEqual('X', exit.Symbol, "route A ends at exit 1 (X)");
         }
 
         // Zone Z (x 26, y 7-8) starts 1 tile right of plate a (x 24): standing anywhere on a, even its right half,
@@ -312,6 +316,7 @@ namespace Echoes.Tests
         public IEnumerator Room_2_3_BelieverPath_FakeExitFirst_CatchesTheLie_AndCompletes()
         {
             yield return StartRoom("2-3");
+            var exit = new ExitHit(game);
             Assert.AreEqual(1, game.Ledger.ToldCount, "2-3 tells one lie");
 
             // Loop 1: the climb (step 1, the shuttle over the spike pit, step 2, the ledge), then walk on into the
@@ -330,6 +335,7 @@ namespace Echoes.Tests
 
             AssertCompleted(3, 2);
             Assert.AreEqual(1, game.Ledger.CaughtCount, "lie caught: echo 1 vanished in the fake EXIT");
+            Assert.AreEqual('X', exit.Symbol, "the believer then takes route A to exit 1 (X)");
         }
 
         // Loop `loop`: record the step echo just right of the lift (centre stopX); next loop: echo head, lift at its
@@ -356,12 +362,12 @@ namespace Echoes.Tests
             Assert.AreEqual(LiftTop(lift), Feet, 0.1f, $"landed on the lift (lift top {LiftTop(lift):F2}, x {X:F2})");
             Assert.That(X, Is.InRange(4.6f, 7.4f), "on the lift (x 5-6)");
 
-            // Ride it up; from lift top >= 6 a full jump left clears wall x 4 (top 8); drop into the pocket, X.
+            // Ride it up; from lift top >= 6 a full jump left clears wall x 4 (top 8) onto the block, exit 1.
             yield return Until(() => Ctrl.Step > lowStep && LiftTop(lift) >= 6.5f, "the lift to rise to top 6.5", 4f);
             Assert.AreEqual(LiftTop(lift), Feet, 0.1f, "rode the lift up");
             yield return Jump(-1, "full-jump left from the rising lift over wall x 4", float.NaN);
             Hold(-1);
-            yield return UntilCompleted("the real exit X in the pocket (x 1-2)", 3f);
+            yield return UntilCompleted("exit 1 (X) on the block over the pocket (x 1-2)", 3f);
         }
 
         // ---------- Chapter 3 ----------

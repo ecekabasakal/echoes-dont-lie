@@ -1,8 +1,19 @@
 // Room 2-3 "Exit, Trust Me" (Chapter 2). Interface lie: the prominent EXIT is fake.
 // Lie: the EXIT E on the upper ledge (x 27-28, y 7-9) is a fake-exit. Whoever enters it vanishes; for the player
 //   the loop ends without completing the room (and becomes an echo if the limit allows).
-// The real exit X is in the walled pocket at the far left (x 1-2), behind the moving platform = (vertical lift)
-//   and wall x 4, which has a door D in its bottom 3 tiles.
+// Two real exits, both visible from the start (Ece, 2026-12-29), plus the fake: exit 1 `X` top left on a solid block
+//   over the pocket (x 1-2, y 8-10, block x 1-3 top 8, level with wall x 4), reached only by solution A (the lift);
+//   exit 2 `O` bottom left in the pocket under that block (x 1-2, y 1-3; roof y 4), behind door D in wall x 4,
+//   reached only by solution B (echo on plate a) or route C. One high, one low; the fake EXIT E is the third, false
+//   exit on the upper ledge (its light is dark).
+// Exclusive (checked against the full budget, 3 echoes, including echoes frozen mid-air): each exit is tied to one
+//   mechanism. Exit 2 is enclosed (block above, wall x 4, door D): the only way in is D, open only while a body is
+//   on plate a (or in the doorway after it opened). Exit 1 is on top of the block (top 8): the only way up is the
+//   lift (lowest top 4, 3 above the floor; from step 1 a jump falls about 1.3 short), so it needs an echo as a step
+//   to the lift (standing, or frozen mid-air low enough to climb), or a tower of echoes against the wall. Neither
+//   mechanism helps with the other exit: the lift never opens D, and plate a, the climb and the upper ledge are 18+
+//   tiles from the lift. A spare echo can only add the other route's own mechanism (a step at the lift, or a body on
+//   a), never a shortcut, so the limit stays 3 (the believer's wasted echo plus a spare).
 // Hazards: ^ spikes in the pit of the climb (x 16-18, y 1), lethal=true (real; the narrator never mentions them).
 // Loop 15 s. maxEchoes 3: each solution needs 1; 1 is usually spent on the fake exit (believer); 1 spare.
 //
@@ -13,19 +24,27 @@
 // So it always covers x 17 and the gap to either step is never more than 1 tile: a small hop always works, a walk
 // works most of the time (a 0.8-wide body walks over gaps under 0.8). Every jump of the climb is 2 up.
 // Plate a lies on the ledge's first tile (x 24), 3 tiles before the fake EXIT. D = a: the plate opens door D
-// (x 4, y 1-3). To the left: lift = (x 5-6, 2 wide) moving between top 8 (start) and top 4 (t = 4 s, 12 s),
+// (x 4, y 1-3) into the pocket with exit 2. To the left: lift = (x 5-6, 2 wide) moving between top 8 (start) and top 4 (t = 4 s, 12 s),
 //   period 8 s. It is 2 wide (right edge x 7) so the step echo has room: see solution A.
-// Wall x 4 (top 8) closes the pocket with the real exit.
-// Decor (purely visual, no collision): r rail by the lift (x 8, y 4-9, shows its path and marks where to stand the step echo), v vent high on the
-//   back wall (x 10-11, y 9), c two cables hanging from the ceiling over step 1 (x 14, y 7-10) and step 2 (x 21, y 7-10), never over
-//   a gap. Decor is neutral about the lie: none of it sits next to either exit, so it never marks which one is real.
+// Wall x 4 (top 8) and the block x 1-3 (y 4-7, top 8) close the pocket with exit 2; exit 1 stands on the block.
+// Shape (2026-12-29, "livelier rooms"; 1 row added at the top, all old coordinates kept): ceiling bottom 12, so
+//   exit 1 on the block has headroom and a jump from the lift at its top (head 11.5) clears the ceiling.
+// Decor (purely visual, no collision; review 2026-12-29: at least 3, where possible 4, tiles above a standable top
+//   under it, or beside it): r guide rail by the lift (x 8, y 5-10; marks where to stand the step echo; 3 above its
+//   head, 4 above the floor), v vent high on the back wall (x 10-11, y 9), q a pipe run along the ceiling
+//   (x 12-23, y 11; 6 above step 2, 4 above the plate echo's head at x 24 beside it), c two cables hanging from it
+//   over step 1 (x 14, y 7-10, 4 above step 1) and step 2 (x 21, y 8-10, 3 above step 2: the room is 13 tall),
+//   n a sign high beside each top exit, the same for both so neither is marked: beside exit 1 (x 3, y 11, 3 above
+//   the block) and beside the fake EXIT (x 29, y 10-11, 3 above the ledge). None in the pocket (its roof is 3 above
+//   its floor). Decor is neutral about the lie: the real top exit and the fake one get the same sign. No crates
+//   (on the floor near the lift or steps one would read as a step).
 // Zone Z (x 26, y 7-8): between plate a and the fake EXIT, for a narrator line when the player walks on toward the
 //   EXIT. It starts 1 tile right of a, so standing anywhere on a (even its right half, x 24.9) never fires it.
 // No zone under the lift: a zone at the head height of a player on an echo there (y 3) is also touched by a rider
 //   landing on the lift at its low point (tried; it fired for riders), and one a row lower (y 2) by anyone standing
 //   on the floor (B and C wait at D). The rail at x 8 marks the stop instead.
 //
-// Solution A (the lift, 1 echo):
+// Solution A (the lift, 1 echo) -> exit 1:
 //   Loop 1: run left to the rail by the lift (x 8, about 0.7 s). Wait until at least 0.5 s, then press R.
 //           Echo 1 ends its recording there. Working range: echo centre x 7.6-9.8, i.e. from 0.6 tiles right of
 //           the lift's edge (x 7) to the rail's right side; standing under the rail (x 8-9) is in the middle.
@@ -34,20 +53,20 @@
 //           later (near the apex) only reaches about 0.7 tiles. Tested at 7.6, 8.1, 8.5, 9.5 and 9.8.
 //   Loop 2: echo 1 stands there from about 0.7 s. Jump onto its head (feet at 2) and wait.
 //           At about 3.7-4.3 s the lift is at its low point (top 4): full-jump left onto it (2 + 2.5 = 4.5 > 4).
-//           Ride it up to the top (top 8, t = 8 s), walk left onto wall x 4, drop into the pocket, enter X.
+//           Ride it up to the top (top 8, t = 8 s), walk left onto wall x 4 and the block, enter exit 1 (x 1-2).
 //           (From lift top >= 6, about t >= 6 s, a full jump also reaches the wall top.) About 9-10 s of the 15 s.
-// Solution B (the plate by the fake EXIT, 1 echo):
+// Solution B (the plate by the fake EXIT, 1 echo) -> exit 2:
 //   Loop 1: hop onto step 1 (2 up, about 0.5 s), onto the shuttle (best when it touches step 1, 2 s), hop onto
 //           step 2 (2 up; best when the shuttle touches it, 4 s), then onto the ledge (2 up), onto plate a (x 24,
 //           about 5 s). Press R. Echo 1 ends on a.
 //   Loop 2: echo 1 repeats the climb and stands on a from about 5 s: door D opens. Run left along the floor to D
-//           (about 1.5 s), wait there, go through it into the pocket, enter X. About 6 s.
-// Route C (the believer's echo opens the door, 1 echo; it was possible before the 2026-12-28 rebuild too, kept
+//           (about 1.5 s), wait there, go through it into the pocket, enter exit 2. About 6 s.
+// Route C (the believer's echo opens the door, 1 echo; Ece Q37: kept) -> exit 2; it was possible before the 2026-12-28 rebuild too, kept
 //   pending Ece, see LEVELS.md):
 //   Loop 1: climb and walk on over plate a into the fake EXIT (about 5.5 s): the loop ends, echo 1 is made.
 //   Loop 2: run left to D and keep pressing left. Echo 1 crosses a on its way to the EXIT (about 5 s): D opens for
 //           about 0.3 s, you step into the doorway, and an open door stays open while a body is in it. Go through,
-//           enter X (about 5.5 s). The room completes before echo 1 reaches the EXIT, so the lie is not caught.
+//           enter exit 2 (about 5.5 s). The room completes before echo 1 reaches the EXIT, so the lie is not caught.
 // Minimum echoes: 1. Solo is impossible: the lift's lowest top is 3 tiles above the floor (full jump 2.5),
 //   the wall x 4 is 7 tiles; step 1's left end (x 13, top 3) is 6 tiles from the lift's right edge (x 7), and a
 //   full jump left from it (even coyote-timed, at either low point) falls about 1.3 tiles short (test
@@ -71,22 +90,24 @@ maxEchoes: 3
 narrator: Narrator_2_3
 ---
 ################################
-#.............c......c.........#
-#.......r.vv..c......c.....EE..#
-#.......r.....c......c....ZEE..#
-#...#==.r.....c......c..a.ZEE..#
-#...#...r...............########
-#...#...r...............########
-#...#...r..........#############
-#XX.D..............#############
-#XX.D........###.~~#############
-#XX.D.......P###^^^#############
+#..n........qqqqqqqqqqqq.....n.#
+#XX.....r.....c......c.......n.#
+#XX.....r.vv..c......c.....EE..#
+#XX.....r.....c......c....ZEE..#
+#####==.r.....c.........a.ZEE..#
+#####...r...............########
+#####...r...............########
+#####..............#############
+#OO.D..............#############
+#OO.D........###.~~#############
+#OO.D.......P###^^^#############
 ################################
 ---
 legend:
 # wall
 P spawn
 X exit
+O exit
 E fake-exit
 = platform move=0,-4 period=8
 ~ platform move=-1,0 period=4
@@ -96,6 +117,8 @@ D door
 r decor look=rail
 v decor look=vent
 c decor look=cable
+q decor look=pipe
+n decor look=sign
 Z zone
 
 links:

@@ -63,9 +63,9 @@
 // Decor (purely visual, neutral about the lie; review 2026-12-29: at least 4 tiles above a standable top under it
 //   where possible, never at a ledge's height, or beside it): q a pipe run along the top of the right bay
 //   (x 22-26, y 9, hugging the ceiling); w a window in the right bay's back wall (x 19-21, y 8-9, 4 above the
-//   pillar); c a cable hanging from the pipe (x 24, y 8, 4 above the pillar); n a sign in the niche over exit 2's
-//   ledge (x 3-4, y 9, 3 above the ledge: the niche is only 4 tall) and one under the hood over exit 1 (x 29-30,
-//   y 6, beside the pillar, 5 above the floor). No vent under the upper-left ledge (it read as a thicker ledge).
+//   pillar); c a cable hanging from the pipe (x 24, y 8, 4 above the pillar); n a sign under the hood over exit 1 (x 29-30,
+//   y 6, beside the pillar, 5 above the floor). No vent under the upper-left ledge (it read as a thicker ledge) and no sign in the niche (only 3 above the
+//   ledge).
 //   Nothing over the stripes or the spikes; no crate (it would look standable).
 //   The ceiling lamp is placed by the game over the middle column.
 // Zone Z (x 11-18, y 2): the row right above the striped floor (a zone can't share a tile with the stripes). It
@@ -83,7 +83,7 @@ maxEchoes: 1
 narrator: Narrator_2_1
 ---
 ################################
-#..nn#############.wwwqqqqq#####
+#....#############.wwwqqqqq#####
 #OO..#############.www..c..#####
 #OO.....^^^^^^^^^^.........#####
 #OO..........................nn#
