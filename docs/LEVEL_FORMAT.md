@@ -48,7 +48,8 @@ How symbols become objects:
 | `wall` | Any shape; each cell is a solid tile. |
 | `spawn` | Each cell is one spawn. The room must have **exactly one**. |
 | `dialog` | Any shape; each cell is solid like a wall (crash dialog parts, room 3-1). Several `dialog` symbols are allowed. |
-| `exit`, `fake-exit`, `cracked-wall` | Each connected block of the symbol (4-neighbour) is one object and must be a filled rectangle. The same symbol may appear in several places (several objects). |
+| `exit` | One filled rectangle per symbol; the symbol is the exit's name (exit id = room id + symbol, e.g. `X` for exit 1 / route A, `O` for exit 2 / route B). Use another symbol for another exit: one symbol in two separate places is an error. |
+| `fake-exit`, `cracked-wall` | Each connected block of the symbol (4-neighbour) is one object and must be a filled rectangle. The same symbol may appear in several places (several objects). |
 | `plate`, `door`, `platform`, `close-button`, `report-button` | The symbol is the object's **name** (used by `links:` for plates and doors), so it must form **one** filled rectangle. Use another symbol for another one. |
 | `hazard` | Any shape; all cells of the symbol share its visual and lethality. Hazards are not solid (trigger tiles). |
 
