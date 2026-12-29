@@ -6,26 +6,33 @@ using UnityEngine;
 namespace Echoes.Style
 {
     // The seven decor looks (level legend 'decor look=...'), Style E: 1-bit white line art drawn at 1 reference px
-    // per texel (40 per tile) over the decor's whole rect, faint like the ceiling pipes and pillars (alpha 0.35-0.45).
-    // Quiet background detail that must never read as something to stand on or touch:
-    //   - no solid horizontal run longer than MaxSolidRun px (walls, floors, doors and platforms have solid
-    //     4 px top edges; exits have a solid frame), so long lines are dashed or 1 px checker-dithered;
-    //   - no fills (walls and platforms are 50% checker blocks), only outlines, slats and sparse dots;
-    //   - no diagonal hatching (the striped-floor hazard).
-    //   pipe   tube with dithered edges, a dotted highlight and a solid flange every tile (horizontal or vertical
-    //          by the rect shape)
-    //   cable  dashed sagging cable between two clamps (a hanging, wiggling cable in a tall or 1-wide rect)
-    //   rail   handrail: dashed top bar, dithered mid bar, a post every tile; in a tall rect a vertical guide
-    //          rail (two tracks, no top bar)
-    //   vent   dithered frame with dashed slats
-    //   sign   dashed panel with "text" dash lines, hung on two wires
-    //   crate  dashed box with end battens and dithered plank seams
-    //   window dashed frame, mullion cross, sparse "outside" dots and a glare stroke
+    // per texel (40 per tile) over the decor's whole rect.
+    // Stronger since 2026-12-29 (Ece: "too subtle, the rooms still look almost the same"): 3 px strokes instead of
+    // 1-2 px, a sparse 2 x 2 dot fill inside a pipe so each shape reads as a mass,
+    // and alpha 0.6-0.7 (was 0.35-0.45). Still clearly background, never something to stand on or touch:
+    //   - every horizontal stroke is dashed (6 on, 3 off) or checkered, and no horizontal solid run is longer
+    //     than MaxSolidRun px (walls, floors, doors and platforms have solid 4 px top edges over a whole tile
+    //     and more; exits have a solid frame); vertical strokes may be solid;
+    //   - no fills like the walls' 50% checker, only outlines, slats and sparse dots (DotFill: 2 x 2 dots, 1 px in 9);
+    //   - no diagonal hatching (the striped-floor hazard), no X (echo death, CLOSE GAME), no triangles (spikes);
+    //   - no bar across the top of a box (vent, crate, window, sign): nothing reads as a step or a shelf;
+    //   - always fainter than the walls (0.9) and the figures (solid white).
+    //   pipe   tube: dashed edges (solid when vertical), dot fill, dashed highlight, a flange every tile (a solid
+    //          collar across a horizontal pipe; staggered side nubs on a vertical one, never a rung or peg pair)
+    //   cable  3 px dashed sagging cable between two clamp blocks (a solid hanging, wiggling cable ending in a stub in a tall
+    //          or 1-wide rect)
+    //   rail   handrail: dashed top bar, dashed mid bar, a solid post with a foot every tile; in a tall rect a
+    //          vertical guide rail (two solid tracks, no top bar, no rungs)
+    //   vent   frame (solid sides, dashed bottom, no top) with dashed 2 px slats
+    //   sign   framed panel with "text" dash rows, hung on two wires
+    //   crate  frame (no top), two solid end battens, dithered plank seams, nail dots
+    //   window frame (top corners only), mullion cross, sparse "outside" dots and one 2 px glare stroke
     // Each (look, size) texture is built once and shared.
     public static class DecorLook
     {
         public const int PixelsPerTile = 40;
-        public const int MaxSolidRun = 24; // px: shorter than any floor or platform top edge (a whole tile and up)
+        public const int MaxSolidRun = 12; // px: well under a floor, platform or door top edge (a tile, 40 px, and up)
+        public const int Stroke = 3;       // px, outline weight
 
         static readonly Dictionary<(DecorKind, int, int), Sprite> cache = new Dictionary<(DecorKind, int, int), Sprite>();
 
@@ -33,10 +40,10 @@ namespace Echoes.Style
         {
             switch (look)
             {
-                case DecorKind.Pipe: return 0.45f; // as the ceiling pipe band
+                case DecorKind.Pipe: return 0.7f;
                 case DecorKind.Crate:
-                case DecorKind.Window: return 0.35f; // as the pillars
-                default: return 0.4f;
+                case DecorKind.Window: return 0.6f; // big boxes: a little quieter
+                default: return 0.65f;
             }
         }
 
@@ -99,132 +106,167 @@ namespace Echoes.Style
         }
 
         static bool Checker(int x, int y) => ((x + y) & 1) == 0;
-        static bool Dash(int t) => t % 8 < 6;     // 6 on, 2 off
+        static bool Dash(int t) => ((t % 9) + 9) % 9 < 6;   // 6 on, 3 off
         static bool In(int v, int lo, int hi) => v >= lo && v < hi;
+        static bool DotFill(int x, int y) => x % 6 < 2 && y % 6 < 2;   // 2 x 2 dots on a 6 px grid
 
-        // Dashed rectangle outline, `t` px thick, inset `inset` px.
-        static bool DashedFrame(int x, int y, int w, int h, int inset, int t)
+        // Rectangle outline `t` px thick, inset `inset` px: solid sides, dashed bottom; the top is a dashed bar
+        // (Top.Bar), only a corner piece on each side (Top.Corners) or left out (Top.None), so a box standing on
+        // a floor never reads as a step.
+        enum Top { Bar, Corners, None }
+
+        const int CornerPx = 12;
+
+        static bool Frame(int x, int y, int w, int h, int inset, int t, Top top = Top.Bar)
         {
             if (!In(x, inset, w - inset) || !In(y, inset, h - inset)) return false;
-            bool horizontal = y < inset + t || y >= h - inset - t;
-            bool vertical = x < inset + t || x >= w - inset - t;
-            return (horizontal && Dash(x - inset)) || (vertical && Dash(y - inset));
+            if (x < inset + t || x >= w - inset - t) return true;
+            if (y < inset + t) return Dash(x - inset);
+            if (y >= h - inset - t)
+            {
+                if (top == Top.None) return false;
+                if (top == Top.Corners && In(x, inset + CornerPx, w - inset - CornerPx)) return false;
+                return Dash(x - inset);
+            }
+            return false;
         }
 
-        // Tube along x (called transposed for a vertical pipe): edges 2 px, 1 px checker; a flange every tile:
-        // solid, 4 px wide and 3 px proud when horizontal; when vertical only a 2 px nub on each side, never a bar
-        // across the tube, so a vertical pipe can't read as a ladder.
+        // Inside a Frame (inset + t + gap from every side).
+        static bool Inside(int x, int y, int w, int h, int margin) => In(x, margin, w - margin) && In(y, margin, h - margin);
+
+        // Tube along x (called transposed for a vertical pipe).
         static bool Pipe(int x, int y, int w, int h, bool vertical)
         {
-            int t = Mathf.Min(h - 8, 16);
-            if (t < 6) t = Mathf.Max(4, h - 2);
+            int t = Mathf.Min(h - 10, 20);
+            if (t < 8) t = Mathf.Max(6, h - 2);
             int y0 = (h - t) / 2, y1 = y0 + t;
+            int m = x % PixelsPerTile;
             if (vertical)
             {
-                if (In(x % PixelsPerTile, 19, 21) && (y == y0 - 1 || y == y1)) return true; // nubs, no rung across
+                // Side nubs, 1 px clear of the tube, staggered (one side at 12-20, the other at 32-40 px of each
+                // tile): never a bar across it and never a pair of pegs at one height (no ladder).
+                if (In(m, 12, 20) && In(y, y0 - 4, y0 - 1)) return true;
+                if (In(m, 32, 40) && In(y, y1 + 1, y1 + 4)) return true;
             }
-            else if (In(x % PixelsPerTile, 18, 22) && In(y, y0 - 3, y1 + 3)) return true;
-            bool edge = In(y, y0, y0 + 2) || In(y, y1 - 2, y1);
-            if (edge) return Checker(x, y);
-            // A dotted highlight along the tube (dots, never diagonal hatching: that is the striped-floor hazard).
-            return y == y0 + 4 && x % 4 == 0;
+            else if (In(m, 17, 23) && In(y, y0 - 4, y1 + 4)) return true; // collar, 6 px wide
+            bool edge = In(y, y0, y0 + Stroke) || In(y, y1 - Stroke, y1);
+            if (edge) return vertical || (Dash(x) && !In(m, 14, 17) && !In(m, 23, 26)); // a gap each side of a collar
+            if (vertical)
+            {
+                // Across a vertical tube every run stays short (no rungs): edge, gap, 1 px highlight, gap, dots.
+                if (y == y0 + Stroke + 2) return Dash(x);
+                return In(y, y0 + Stroke + 4, y1 - Stroke - 1) && DotFill(x, y - y0);
+            }
+            if (!In(y, y0 + Stroke, y1 - Stroke)) return false;
+            if (y == y1 - Stroke - 3) return Dash(x + 4) && x % 3 != 0; // highlight under the top edge
+            return In(y, y0 + Stroke + 1, y1 - Stroke - 4) && DotFill(x, y - y0);
         }
 
-        // Sagging cable between clamps at the top corners; dashed so its flat middle never reads as a ledge.
+        // Sagging cable between clamp blocks at the top corners; dashed so its flat middle never reads as a ledge.
         static bool Cable(int x, int y, int w, int h)
         {
-            if ((x < 4 || x >= w - 4) && In(y, h - 10, h - 2)) return true; // clamps
+            if ((x < 6 || x >= w - 6) && In(y, h - 12, h - 2)) return true; // clamps
             float u = 2f * x / Mathf.Max(1, w - 1) - 1f;
-            float sag = Mathf.Min(h - 10, 6 + w * 0.08f);
-            float yc = h - 6 - sag * (1f - u * u);
-            return Mathf.Abs(y - yc) < 1.1f && x % 10 < 7;
+            float sag = Mathf.Min(h - 14, 8 + w * 0.1f);
+            float yc = h - 8 - sag * (1f - u * u);
+            return Mathf.Abs(y - yc) < 1.6f && x % 10 < 7;
         }
 
-        // Tall rect: a cable hanging from a clamp at the top, wiggling 2 px.
+        // Tall rect: a solid 3 px cable hanging from a clamp at the top, wiggling, ending in a 2 px stub (no plug
+        // or other block at head height: that would read as a pickup or a live wire).
         static bool HangingCable(int x, int y, int w, int h)
         {
             int cx = w / 2;
-            if (In(x, cx - 3, cx + 3) && y >= h - 6) return true; // clamp
-            float xc = cx + 2f * Mathf.Sin(y * 2f * Mathf.PI / PixelsPerTile);
-            return Mathf.Abs(x - xc) < 1.1f && y % 10 < 8;
+            if (In(x, cx - 4, cx + 4) && y >= h - 6) return true; // clamp
+            if (y < 4) return In(x, cx - 1, cx + 1);                       // stub
+            float xc = cx - 0.5f + 1.5f * Mathf.Sin(y * 2f * Mathf.PI / PixelsPerTile);
+            return Mathf.Abs(x - xc) < 1.6f; // solid: it hangs (vertical), so it can't read as a ledge
         }
 
-        // Handrail: posts (2 px) every tile, dashed top bar (3 px), checker mid bar (2 px).
+        // Handrail: solid posts (3 px) every tile with a foot, dashed top bar (3 px), dashed mid bar (2 px).
         static bool Rail(int x, int y, int w, int h)
         {
-            int top = h - 8;
-            if (In(x % PixelsPerTile, 19, 21) && y < top) return true;
-            if (In(y, top, top + 3)) return Dash(x);
+            int top = h - 10;
+            int m = x % PixelsPerTile;
+            if (In(m, 18, 18 + Stroke) && y < top) return true;
+            if (In(m, 15, 24) && y < 3) return true;           // foot, 9 px
+            if (In(y, top, top + Stroke)) return Dash(x);
             int mid = top / 2;
-            return In(y, mid, mid + 2) && Checker(x, y);
+            return In(y, mid, mid + 2) && Dash(x + 4) && !In(m, 15, 24); // clear of the post
         }
 
-        // Tall rect: a vertical guide rail, no top bar (it must not read as a ledge): a solid 2 px track and a
-        // 1 px checker track 8 px apart, joined by a 2 x 2 dot every tile.
+        // Tall rect: a vertical guide rail, no top bar (it must not read as a ledge): two solid 3 px tracks 6 px
+        // apart, and a 2 x 4 bolt on each track every tile, never a rung between them.
         static bool GuideRail(int x, int y, int w, int h)
         {
             int cx = w / 2;
-            if (In(x, cx - 5, cx - 3)) return true;
-            if (x == cx + 3) return Checker(x, y);
-            return In(y % PixelsPerTile, 19, 21) && In(x, cx - 1, cx + 1);
+            if (In(x, cx - 6, cx - 3) || In(x, cx + 3, cx + 6)) return true;
+            int m = y % PixelsPerTile;
+            return In(m, 18, 22) && (In(x, cx - 9, cx - 7) || In(x, cx + 7, cx + 9));
         }
 
-        // Vent grille: 2 px checker frame, dashed 2 px slats every 6 px inside.
+        // Vent grille: frame without a top bar, dashed 2 px slats every 6 px.
         static bool Vent(int x, int y, int w, int h)
         {
-            const int inset = 4, t = 2;
-            if (!In(x, inset, w - inset) || !In(y, inset, h - inset)) return false;
-            bool frame = x < inset + t || x >= w - inset - t || y < inset + t || y >= h - inset - t;
-            if (frame) return Checker(x, y);
-            bool inner = In(x, inset + 6, w - inset - 6) && In(y, inset + 6, h - inset - 6);
-            return inner && (y - inset) % 6 < 2 && x % 12 < 10;
+            const int inset = 3;
+            if (Frame(x, y, w, h, inset, Stroke, Top.None)) return true;
+            int margin = inset + Stroke + 3;
+            if (!Inside(x, y, w, h, margin)) return false;
+            int r = (y - margin) % 6;
+            return r < 2 && x % 12 < 8;
         }
 
         static readonly float[] SignRows = { 0.7f, 0.5f, 0.3f };    // "text" rows, fraction of the panel height
         static readonly float[] SignLengths = { 0.8f, 0.55f, 0.7f }; // their lengths, fraction of the panel width
 
-        // Sign: panel on two wires from the top, dashed frame, three rows of "words".
+        // Sign: panel on two wires from the top, framed, three rows of "words" (3 px tall).
         static bool Sign(int x, int y, int w, int h)
         {
             int top = h - Mathf.Min(10, h / 4);           // panel top; wires above it
-            const int inset = 4;
-            if (y >= top) return x == w / 4 || x == w - 1 - w / 4;
-            if (DashedFrame(x, y, w, top, inset, 2)) return true;
-            int ix0 = inset + 8, ix1 = w - inset - 8, ih = top - 2 * inset;
+            const int inset = 3;
+            if (y >= top) return In(x, w / 4 - 1, w / 4 + 1) || In(x, w - 1 - w / 4 - 1, w - w / 4);
+            if (Frame(x, y, w, top, inset, Stroke)) return true;
+            int ix0 = inset + 9, ix1 = w - inset - 9, ih = top - 2 * inset;
             if (ix1 <= ix0 || ih < 12) return false;
             for (int i = 0; i < SignRows.Length; i++)
             {
                 int ry = inset + Mathf.RoundToInt(SignRows[i] * ih);
-                if (!In(y, ry - 1, ry + 1)) continue;
+                if (!In(y, ry - 1, ry + 2)) continue;
                 int end = ix0 + Mathf.RoundToInt(SignLengths[i] * (ix1 - ix0));
-                return In(x, ix0, end) && (x - ix0) % 14 < 10;
+                return In(x, ix0, end) && (x - ix0) % 13 < 9;
             }
             return false;
         }
 
-        // Crate: dashed box, two dashed end battens, 1 px checker plank seams every 10 px. No X (that mark
-        // belongs to the echo death and the crash dialog's close button).
+        // Crate: frame without a top bar, two solid end battens (wider than a tile), 1 px checker plank seams
+        // every 10 px with a row of nail dots between. No X (that mark belongs to the echo death and the crash
+        // dialog's close button).
         static bool Crate(int x, int y, int w, int h)
         {
             const int inset = 3;
-            if (DashedFrame(x, y, w, h, inset, 2)) return true;
-            if (!In(x, inset + 2, w - inset - 2) || !In(y, inset + 2, h - inset - 2)) return false;
-            if (In(x, inset + 6, inset + 8) || In(x, w - inset - 8, w - inset - 6)) return Dash(y);
-            return (y - inset) % 10 == 0 && Checker(x, y);
+            if (Frame(x, y, w, h, inset, Stroke, Top.None)) return true;
+            int margin = inset + Stroke + 1;
+            if (!Inside(x, y, w, h, margin)) return false;
+            if (w > PixelsPerTile && (In(x, margin + 4, margin + 7) || In(x, w - margin - 7, w - margin - 4))) return true;
+            return (y - inset) % 10 == 0 ? Checker(x, y) : (y - inset) % 10 == 5 && x % 6 < 2;
         }
 
-        // Window: dashed frame, solid vertical mullion, dashed transom, sparse dots and a glare stroke.
+        // Window: frame with only corner pieces on top, solid vertical mullion, dashed transom, sparse dots and
+        // one 2 px glare stroke.
         static bool Window(int x, int y, int w, int h)
         {
             const int inset = 3;
-            if (DashedFrame(x, y, w, h, inset, 2)) return true;
-            if (!In(x, inset + 2, w - inset - 2) || !In(y, inset + 2, h - inset - 2)) return false;
+            if (Frame(x, y, w, h, inset, Stroke, Top.Corners)) return true;
+            int margin = inset + Stroke;
+            if (!Inside(x, y, w, h, margin)) return false;
             int cx = w / 2, cy = h / 2;
-            if (In(x, cx - 1, cx + 1)) return true;
-            if (In(y, cy - 1, cy + 1)) return Dash(x);
-            int gx = x - (inset + 6), gy = (h - inset - 6) - y; // glare in the upper-left pane
-            if (gx >= 0 && gy >= 0 && gx + gy < Mathf.Min(cx, h - cy) - 10 && (gx - gy == 0 || gx - gy == 4)) return gx + gy > 4;
-            return x % 9 == 4 && y % 9 == 4; // the dim outside
+            if (In(x, cx - 1, cx + 2)) return true;
+            if (In(y, cy - 1, cy + 1)) return Dash(x) && !In(x, cx - 4, cx + 5); // clear of the mullion
+            int gx = x - (margin + 5), gy = (h - margin - 5) - y; // glare in the upper-left pane
+            int d = gx - gy;
+            if (gx >= 0 && gy >= 0 && gx + gy < Mathf.Min(cx, h - cy) - 10 && (d == 0 || d == 1))
+                return gx + gy > 4;
+            return x % 8 == 4 && y % 8 == 4; // the dim outside
         }
     }
 }

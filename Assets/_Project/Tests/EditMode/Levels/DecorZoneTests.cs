@@ -202,11 +202,11 @@ namespace Echoes.Tests.Levels
             Assert.Greater(on, 0, $"{look} {w}x{h} draws nothing");
             Assert.Less(on / (float)(pw * ph), 0.3f, $"{look} {w}x{h}: too dense for background detail");
             float alpha = DecorLook.AlphaFor(look);
-            Assert.That(alpha, Is.InRange(0.3f, 0.5f), "faint like the pipes and pillars");
+            Assert.That(alpha, Is.InRange(0.5f, 0.7f), "visible, but fainter than the walls (0.9) and the figures (1)");
         }
 
-        // A tall rail is a vertical guide rail with no top bar, and a vertical pipe's flanges are dithered, not
-        // rungs: neither has any horizontal solid run longer than its 2 px tracks (nothing reads as a ledge/ladder).
+        // A tall rail is a vertical guide rail with no top bar, and a vertical pipe's flanges are side nubs, not
+        // rungs: neither has any horizontal solid run longer than a 3 px track or nub (nothing reads as a ledge/ladder).
         [TestCase(DecorKind.Rail, 1, 6)]
         [TestCase(DecorKind.Rail, 1, 2)]
         [TestCase(DecorKind.Pipe, 1, 3)]
@@ -219,8 +219,49 @@ namespace Echoes.Tests.Levels
                 for (int x = 0; x < pw; x++)
                 {
                     run = DecorLook.Pixel(look, x, y, pw, ph) ? run + 1 : 0;
-                    Assert.LessOrEqual(run, 2, $"{look} {w}x{h}: horizontal run at row {y}");
+                    Assert.LessOrEqual(run, 3, $"{look} {w}x{h}: horizontal run at row {y}");
                 }
+            }
+        }
+
+        // A box standing on a floor must not read as a step or a shelf: in the top 6 rows of a vent, crate, sign or
+        // window no bar (ink with gaps of at most 3 px, so a dashed line counts as one bar) spans more than half the
+        // rect's width.
+        [Test]
+        public void Boxes_HaveNoBarAcrossTheirTop(
+            [Values(DecorKind.Vent, DecorKind.Crate, DecorKind.Sign, DecorKind.Window)] DecorKind look,
+            [Values(1, 2, 4)] int w,
+            [Values(1, 2, 3)] int h)
+        {
+            int pw = w * DecorLook.PixelsPerTile, ph = h * DecorLook.PixelsPerTile;
+            for (int y = ph - 6; y < ph; y++)
+            {
+                int start = -1, last = -100;
+                for (int x = 0; x < pw; x++)
+                {
+                    if (!DecorLook.Pixel(look, x, y, pw, ph)) continue;
+                    if (x - last > 4) start = x; // gap of 4+ px: a new bar
+                    last = x;
+                    Assert.LessOrEqual(last - start + 1, pw / 2, $"{look} {w}x{h}: bar across the top at row {y}");
+                }
+            }
+        }
+
+        // A vertical pipe's side nubs never pair up at one height (a peg ladder).
+        [Test]
+        public void VerticalPipe_NubsAreStaggered()
+        {
+            int pw = DecorLook.PixelsPerTile, ph = 3 * DecorLook.PixelsPerTile;
+            for (int y = 0; y < ph; y++)
+            {
+                bool left = false, right = false;
+                for (int x = 0; x < pw; x++)
+                {
+                    if (!DecorLook.Pixel(DecorKind.Pipe, x, y, pw, ph)) continue;
+                    if (x < pw / 2 - 12) left = true;
+                    if (x >= pw / 2 + 12) right = true;
+                }
+                Assert.IsFalse(left && right, $"nubs on both sides at row {y}");
             }
         }
 
