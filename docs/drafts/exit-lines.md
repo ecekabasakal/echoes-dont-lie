@@ -12,7 +12,7 @@ line, kept for exit X.
 | 1-4 | X — low right, tunnel behind door A | route A (echo holds plate a); also the believer who used both plates | Past the door. Let us not count the plates. I never do. (current) | 55 | Works for skeptic and believer; smug wink, never says how many plates were needed, so it reveals nothing to a believer. |
 | 1-4 | O — high right, tower from the gallery | route B (stack of 2 at the door, no plate) | Over the door, not through it. Doors have feelings too. | 55 | True (they went over). Says nothing about plates, so it neither repeats nor reveals the lie. |
 | 2-1 | X — bottom right, behind the pillar | route A (echo walks the striped floor) | You got past the stripes. I am sure they were deadly once. (current) | 58 | Route A crosses the stripes (the player saw them survive); the line was already worded to stay in character. |
-| 2-1 | O — top left, upper ledge | route B (step echo, platform under the ceiling spikes, jump left) | You kept off the stripes. The ceiling was your own idea. | 56 | B never touches the stripes, so the lie stays uncaught: the line does not say they are safe. True nod to the unmentioned spikes (fits first-death "I did not mention the ceiling"). |
+| 2-1 | O — top left, upper ledge | route B (step echo, platform under the ceiling spikes, jump left); also a player whose echo stood ON the stripes and was used as the step to the platform | You took the high road. Under the ceiling, of all places. | 57 | True on every way to O (all of them ride the platform under the spikes to the high ledge), whether or not the stripes were touched. Says nothing about the stripes, so it neither reveals nor repeats the lie. Nods to the unmentioned spikes (fits first-death "I did not mention the ceiling"). |
 | 2-3 | X — top left, on the new block | route A (step echo + lift) | You took the long way up. The sign was right there. | 51 | Smug about the fake EXIT without saying it is real or fake ("right there" is true). |
 | 2-3 | O — bottom left, pocket behind door D | route B (echo on plate a), also the believer after sending an echo into the fake EXIT | That was a door too. I never said it was the only one. (current) | 54 | O is behind door D; works whether or not the fake EXIT was caught. Its old room-completed line was written for this pocket. |
 | 3-1 | X — upper-left ledge | route A (echo on the crash dialog's title bar) | You climbed out of a crash. I will note that. (current) | 45 | Route A climbs the dialog; slightly threatening "note". |
@@ -29,7 +29,7 @@ line, kept for exit X.
 | 1-4 | X | Through the door. I will not ask how many plates. | 49 | Same wink, shorter. |
 | 1-4 | O | You went over the door. It will remember that. | 46 | |
 | 2-1 | X | Down by the stripes. Still alive. Lucky you. | 44 | "Lucky" keeps the lie standing in character. |
-| 2-1 | O | You never touched the stripes. Good. Some rules are worth keeping. | 66 | Reinforces the lie without a new claim; near the 70 limit. |
+| 2-1 | O | The high road. I never said a word about the ceiling. | 53 | True (the ceiling is never mentioned); no word about the stripes. |
 | 2-3 | X | Up and out. The big sign will be disappointed. | 46 | |
 | 2-3 | O | A quiet exit, behind a door. You do like corners. | 49 | |
 | 3-1 | X | Out over the error. I asked you not to. I will note that. | 57 | True: he did ask. Admits the error is climbable only to someone who already climbed it. |
