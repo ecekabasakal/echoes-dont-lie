@@ -1,5 +1,14 @@
 # Overnight log — 2026-12-27 → 12-28 (polish night)
 
+## 2026-12-29 — Ece's answers, HUD fix, muted Safari check
+- Answers Q33, Q35, Q37, Q38, Q39, Q40 recorded in `docs/DECISIONS.md`. Q34 (new narrator lines) still open: table sent to Ece.
+- Q39: 1-4 end line is now "Past the door. Let us not count the plates. I never do."
+- Q40: ending melodies raised (obey 0.28 -> 0.34, disobey 0.26 -> 0.28); the whole sounds (with drone / hiss) peak at about 0.44, above a jump (0.35), below MaxPeak. A literal 0.40 melody would have peaked at 0.50-0.56. Test `Library_EndingsAreLouderThanAJump`. Ece to listen.
+- Q35: narrator box 76 -> 62 px (top 616 -> 630, bottom unchanged), so the band between HUD and box is 14 tiles and 3-1 fits exactly. Test `RoomTiles_ClearOfHudAndNarratorBox_OnScreen` (every room, 7 screen sizes; failed on 3-1 before). Built by ve-hud, reviewed by rev-hud (no blockers).
+- Power loss during the rebuild: no commits lost (all pushed); stale `Temp/UnityLockfile` removed; scratch tools (Safari harness) rebuilt. Suites after recovery: EditMode 925/925, PlayMode 129/129 (muted).
+- Release and demo WebGL rebuilt: 0 errors, only the accepted toolchain warnings.
+- Muted Safari check (Safari 26.0, safaridriver; `?mute` plus a test-only copy whose AudioContext is kept suspended, both checked 48 times): release and demo pass. Loads, 1-1 played to the exit, pause / resume / restart, all 9 rooms, HUD and box clear of walls at 1280x720, 1366x768, 1440x900, both endings, the new 1-4 line, no stuck key after focus loss. Console: only Unity's persistentDataPath deprecation warning and the plain test server's gzip hint. Cosmetic: at non-integer scales the 1-px dither resamples a little unevenly; the demo-only "DEV: PgUp/PgDn" label stays on the ending screens; numpad Enter does not start the game (Unity's default UI submit binding).
+
 ## Morning report
 **All 4 tasks done.** Everything is on `preview/all` (pushed). Nothing merged into main, Pages not republished.
 
