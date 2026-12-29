@@ -119,6 +119,7 @@ namespace Echoes.Tests
         public IEnumerator Room_1_4_B_StackTwoEchoesAtTheDoor_ClimbOverIt()
         {
             yield return StartRoom("1-4");
+            var exit = new ExitHit(game);
             var door = VerticalDoor();
 
             // Loop 1: run right against door A, press R.
@@ -133,16 +134,47 @@ namespace Echoes.Tests
             yield return EndLoopWithR("loop 2: echo 2 on echo 1's head");
 
             // Loop 3: wait left of the stack, running jump right at it: the door stops you over the stack and you
-            // land on echo 2's head (top 3). Full-jump right over the wall (top 5), drop, exit.
+            // land on echo 2's head (top 3). Full-jump right onto the gallery (top 5), run to the tower, full-jump onto
+            // it (top 7) into exit 2.
             yield return RunTo(17.5f, "a run-up spot left of the stack");
             yield return UntilEchoFrozen(1, "echo 2 to freeze on echo 1's head");
             yield return JumpAt(1, 19f, 1f, 3f, "running jump right onto echo 2's head (top 3)");
             Assert.IsFalse(door.IsOpen, "A is still closed: B uses no plate");
-            yield return Jump(1, "full-jump right over the wall above the door (top 5)", float.NaN);
+            yield return Jump(1, "full-jump right onto the gallery over the tunnel (top 5)", 5f);
+            yield return RunUntil(1, () => X >= 26.5f, "against the tower (x 26)");
+            yield return Jump(1, "full-jump onto the tower (top 7)", float.NaN);
             Hold(1);
-            yield return UntilCompleted("drop and the exit (x 27)", 3f);
+            yield return UntilCompleted("exit 2 on the tower (x 28)", 3f);
 
             AssertCompleted(3, 2);
+            Assert.AreEqual('O', exit.Symbol, "route B ends at exit 2 (O) on the tower");
+        }
+
+        // Route B's plan (a stack of 2 at the door, nothing on a) can't reach exit 1 in the tunnel: from the gallery
+        // the roof and the tower close the tunnel, and back on the floor door A is shut.
+        [UnityTest]
+        public IEnumerator Room_1_4_B_Plan_CannotReachExit1InTheTunnel()
+        {
+            yield return StartRoom("1-4");
+            var door = VerticalDoor();
+            yield return RunUntil(1, () => X >= 21.5f, "against door A (x 21)");
+            yield return EndLoopWithR("loop 1: echo 1 at the door");
+            yield return RunUntil(1, () => X >= 21.5f, "echo 1 at the door");
+            yield return UntilEchoFrozen(0, "echo 1 to freeze at the door");
+            yield return Jump(0, "jump onto echo 1's head", 2f);
+            yield return EndLoopWithR("loop 2: echo 2 on echo 1's head");
+
+            yield return RunUntil(1, () => X >= 21.5f, "inside the stack at the door");
+            yield return UntilEchoFrozen(1, "echo 2 to freeze on echo 1's head");
+            yield return Jump(0, "onto echo 2's head (top 3)", 3f);
+            yield return Jump(1, "full-jump right onto the gallery (top 5)", 5f);
+            yield return RunUntil(1, () => X >= 26.5f, "the gallery's right end at the tower (x 26)");
+            Assert.AreEqual(5f, Feet, 0.1f, "still on the gallery: the tower closes the tunnel");
+            yield return RunUntil(-1, () => Feet < 1.1f, "back left, off the gallery onto the floor");
+            yield return RunUntil(1, () => X >= 21.5f, "against door A again (x 21)");
+            Assert.IsFalse(door.IsOpen, "A is shut: nothing holds a");
+            Assert.Less(X, 22f, "still left of the door");
+            Assert.IsFalse(completed, "exit 1 is out of reach on route B's plan");
         }
 
         // ---------- 2-1: B, the believer's route on the platform (never touches the stripes) ----------

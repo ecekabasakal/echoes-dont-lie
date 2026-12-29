@@ -17,7 +17,7 @@ Coordinates: `x` = column from the left, `y` = row from the bottom (as in the fo
 | 1-1 | Run, hop, jump the spike pit, exit | single (tutorial) | 0 / – (0) |
 | 1-2 | Echo holds plate `a`, walk through `A` | single (tutorial) | 1 / – (3) |
 | 1-3 | Echo at the wall foot as a step onto the ledge, exit 1 | Stack two echoes against the left tower, jump onto it, exit 2 | 1 / 2 (3) |
-| 1-4 | Echo on plate `a` (skeptic) | Stack two echoes at door `A`, climb over the cut wall | 1 / 2 (2) |
+| 1-4 | Echo on plate `a` (skeptic), through the tunnel to exit 1 | Stack two echoes at door `A`, climb onto the gallery and the tower, exit 2 | 1 / 2 (2) |
 | 2-1 | Echo walks onto the stripes as a step to the pillar (tests the lie) | Echo step on the left floor, ride the platform over the stripes, hop to the pillar past the spikes | 1 / 1 (3) |
 | 2-3 | Echo step, ride the lift over wall x 4 | Echo climbs (shuttle over the spike pit) and holds plate `a` next to the fake EXIT, walk left through door `D` (also route C: the believer's echo opens `D`) | 1 / 1 (3) |
 | 3-1 | Echo on the error's title bar, jump to the upper-left exit | Echo on the right ledge, jump to the high shelf's exit | 1 / 1 (3) |
@@ -31,7 +31,7 @@ Coordinates: `x` = column from the left, `y` = row from the bottom (as in the fo
 | 1-1 | Wake | 28 × 11 | 15 s | 0 | 0 | none (one true warning about the spikes) |
 | 1-2 | One Plate | 30 × 9 | 15 s | 3 | 1 | none |
 | 1-3 | Stand On Me | 26 × 13 | 15 s | 3 | 1 | none |
-| 1-4 | Two Plates? | 30 × 9 | 15 s | 2 | 1 | "This door needs two plates." (false) |
+| 1-4 | Two Plates? | 30 × 11 | 15 s | 2 | 1 | "This door needs two plates." (false) |
 
 Hazards: 1-1 pit spikes `^` `lethal=true` (real, and the narrator says so). No other hazards in Chapter 1. Every room is a closed box: nothing to fall out of.
 
@@ -84,30 +84,32 @@ Exclusive: A's echo stands at the wall foot (x 15); from it only the ledge is in
 - Tell: none.
 
 ### 1-4 Two Plates?
-**Tonight (2026-12-28), what changed and why it is more fun:** plate `b`'s ledge became an alcove with a roof, so `b` looks like "the other station" and the lie ("this door needs two plates") is more tempting to believe. A beam, a vent and a pipe break up the ceiling, and a zone at `b` lets the narrator react when the player goes to it. There are no floor bumps, so neither solution got easier. Both are unchanged. Plate `b` now sits against the alcove wall, so a believer holding Left lands on it.
+**2026-12-29 (two visible exits, livelier rooms):** door `A` now opens onto a roofed tunnel with exit 1 (`X`, x 26, y 1-2) at its end; the tunnel's roof continues the wall above the door as a gallery (x 22-26, top 5), and a tower (x 27-28, top 7) at its right end carries exit 2 (`O`, x 28, y 7-8). Route A (echo on `a`) walks through the tunnel to exit 1; route B (stack of 2 at the door) climbs onto the gallery and the tower to exit 2. The ceiling is 2 rows higher (11 rows), so the room has a tall right bay over the door, the gallery and the tower, a big block over `b`'s alcove and a pipe run along the left bay. The lie, the tell, the plates, the believer path and the minimum echoes are unchanged.
 
-First lie. The narrator says the door needs two plates; door `A` is linked to plate `a` only (`A = a`). Plate `b` (on the 2-tile ledge, far left, x 1 against the alcove's back wall) looks the same and is linked to nothing. The parser warns `plate 'b' is not linked to any door`: expected. The wall above `A` (x 22) ends at top 5: a 3-tile gap under the ceiling. Shape (2026-12-28): `b`'s ledge (x 1-4, top 3) is an alcove with a roof hanging from the ceiling (x 1-5, bottom 6), so `b` reads as "the other station"; a short beam hangs at x 16-17 (bottom 7). Nothing new to stand on; a full jump on `b`'s ledge bumps the roof (head 6.5 > 6), harmless; B's stack jump at x 21-23 is clear of the beam. No floor bumps (one within 4 tiles of `A` would let one echo do B). Decor: a vent high on the back wall (x 10-11, y 6), a pipe hanging over the spawn (x 7, y 5-7); nothing runs between a plate and a door, nothing marks `a` or `b`. Zone `Z` (x 3-4, y 3-4) on `b`'s ledge: a narrator line the first time the player climbs up to `b`. No hint in this room.
+First lie. The narrator says the door needs two plates; door `A` is linked to plate `a` only (`A = a`). Plate `b` (on the 2-tile ledge, far left, x 1 against the alcove's back wall) looks the same and is linked to nothing. The parser warns `plate 'b' is not linked to any door`: expected. Layout: spawn x 8, `a` x 13, door `A` x 22 (y 1-3); the wall above it (y 4, top 5) runs right as the tunnel roof / gallery to the tower. Shape: ceiling bottom 10; `b`'s ledge (x 1-4, top 3) is an alcove under a block hanging from the ceiling (x 0-5, bottom 6), so `b` reads as "the other station"; a beam hangs at x 16-17 (bottom 7). Nothing new to stand on; a full jump on `b`'s ledge bumps the alcove block (head 6.5 > 6), harmless; B's jumps (stack x 21-24 head 6.5, gallery to tower x 26-27 head 8.5) are in the open bay. No floor bumps (one within 4 tiles of `A` would let one echo do B). Decor: a pipe down the left bay (x 7, y 5-8) into a pipe run along the ceiling (x 7-15, y 9); a vent (x 10-11, y 6); a window in the tall right bay (x 19-21, y 7-8); a handrail along the gallery (x 23-25, y 5; x 26 stays clear so nothing reads as a step up to the tower); a sign in the tunnel before exit 1 (x 24-25, y 3) and one over exit 2 (x 27-28, y 9), both above every head near them. Nothing runs between a plate and a door, nothing marks `a` or `b`; no crates (a crate by the door would read as B's step). Zone `Z` (x 3-4, y 3-4) on `b`'s ledge: a narrator line the first time the player climbs up to `b`. No hint in this room.
 
-**A (skeptic, 1 echo):**
+Exclusive: the tunnel (x 23-26, y 1-3) is closed by its roof and the tower, so its only way in is door `A`, open only while `a` is held. B spends both echoes on the stack, so nothing holds `a`: from the gallery there is no way down into the tunnel. A's echo holds `a`, 9 tiles from the door; its head is A's best step (2 + 2.5 = 4.5 < 5), so the gallery and the tower are out of reach, and inside the tunnel the roof keeps every jump low.
+
+**A (skeptic, 1 echo) -> exit 1:**
 1. Loop 1: run right 5 tiles onto `a` (under 1 s). `A` opens while you stand on it. Press R.
-2. Loop 2: echo 1 holds `a`; run right 14 tiles through `A` to the exit.
+2. Loop 2: echo 1 holds `a`; run right 13 tiles through `A` along the tunnel to exit 1 (x 26).
 
-**B (climb over the door, a stack of 2 echoes, no plate):**
+**B (climb over the door, a stack of 2 echoes, no plate) -> exit 2:**
 1. Loop 1: run right against door `A` (x 21, about 2 s). Press R.
 2. Loop 2: run to the door; echo 1 freezes there. Jump onto its head (feet 2), press R. Echo 2 stands on echo 1.
-3. Loop 3: get onto echo 2's head (feet 3) once it stands on echo 1 (about 3 s). Either jump works: run right with the echoes into the stack and jump straight up from the floor inside it, or wait a little left of the door and take a running jump right at the stack (the door stops you right above it). Full-jump right over the wall (3 + 2.5 = 5.5 > 5), drop, enter the exit.
+3. Loop 3: get onto echo 2's head (feet 3) once it stands on echo 1 (about 3 s). Either jump works: run right with the echoes into the stack and jump straight up from the floor inside it, or wait a little left of the door and take a running jump right at the stack (the door stops you right above it). Full-jump right onto the gallery (3 + 2.5 = 5.5 > 5), run right to the tower and full-jump onto it (5 + 2.5 = 7.5 > 7) into exit 2.
 
 On the way to the door everyone runs over plate `a`: the door blinks open for a moment (the tell), and echo 1 crossing `a` in loop 2 catches the lie. B never relies on a plate.
 
-Believer (2 echoes, the wasted one shows as 2/2 on the HUD):
+Believer (2 echoes, the wasted one shows as 2/2 on the HUD) -> exit 1:
 1. Loop 1: echo on `a` (or `b`).
 2. Loop 2: echo on the other plate. `b` is against the alcove's back wall (x 1): climbing up and holding Left until the wall stops you puts you on it (QA round 6: at x 2 the wall stop was off the plate and R wasted an echo).
-3. Loop 3: walk through.
+3. Loop 3: walk through to exit 1.
 
-- Minimum echoes: 1 (A). Solo is impossible: `a` is 9 tiles from `A`; the wall over `A` is 4 tiles above the floor. B with one standing echo reaches 4.5 < 5 (a mid-air echo next to the door would do it with 1; that never lowers the minimum).
+- Minimum echoes: 1 (A, exit 1); exit 2 needs 2. Solo is impossible: `a` is 9 tiles from `A`; the wall over `A` is 4 tiles above the floor. B with one standing echo reaches 4.5 < 5 (a mid-air echo next to the door would do it with 1; that never lowers the minimum).
 - Tell: `A` opens the moment **one** body (you in loop 1, or echo 1 in loop 2) stands on `a` while `b` is empty. An echo alone on `b` never opens `A`.
 - Layout: `a` is on the natural path (just right of the spawn, toward the door). `b` is off to the side, so most players test `a` first and see the tell before they spend a second echo. A player who goes to `b` first sees no change, which seems to confirm the lie; they still finish with 2 echoes.
-- Tests: `RoomSolutionTests.Room_1_4_IntendedSolution_CatchesTheLie_AndCompletes` (A), `RoomSecondSolutionTests.Room_1_4_B_StackTwoEchoesAtTheDoor_ClimbOverIt` (B), `RoomSolutionTests.Room_1_4_Believer_HoldingLeftIntoTheAlcoveWall_StandsOnB_AndStillCompletes` (the believer path end to end; holding Left into the wall stands on `b`).
+- Tests: `RoomSolutionTests.Room_1_4_IntendedSolution_CatchesTheLie_AndCompletes` (A, exit `X`), `RoomSecondSolutionTests.Room_1_4_B_StackTwoEchoesAtTheDoor_ClimbOverIt` (B, exit `O`), `StackStraightJumpTests.Room_1_4_B_StraightJumpFromInsideTheStack_LandsOnTheTopHead`, `RoomSolutionTests.Room_1_4_Believer_HoldingLeftIntoTheAlcoveWall_StandsOnB_AndStillCompletes` (the believer path end to end, exit `X`); exclusivity: `RoomSolutionTests.Room_1_4_A_Plan_CannotReachExit2OnTheTower`, `RoomSecondSolutionTests.Room_1_4_B_Plan_CannotReachExit1InTheTunnel`; not too easy: `RoomNotTooEasyTests.Room_1_4_Solo_CannotGetOverTheDoor`, `Room_1_4_OneStandingEcho_CannotGetOverTheDoor`.
 
 ## Chapter 2 — "Interface"
 

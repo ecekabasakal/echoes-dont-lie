@@ -54,9 +54,11 @@ namespace Echoes.Tests
             yield return UntilEchoFrozen(1, "echo 2 to freeze on echo 1's head");
             yield return Jump(0, "straight up from inside the stack onto echo 2's head (top 3)", 3f);
             Assert.IsFalse(door.IsOpen, "A is still closed: B uses no plate");
-            yield return Jump(1, "full-jump right over the wall above the door (top 5)", float.NaN);
+            yield return Jump(1, "full-jump right onto the gallery over the tunnel (top 5)", 5f);
+            yield return RunUntil(1, () => X >= 26.5f, "against the tower (x 26)");
+            yield return Jump(1, "full-jump onto the tower (top 7)", float.NaN);
             Hold(1);
-            yield return UntilCompleted("drop and the exit (x 27)", 3f);
+            yield return UntilCompleted("exit 2 on the tower (x 28)", 3f);
 
             AssertCompleted(3, 2);
         }

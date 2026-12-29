@@ -97,7 +97,7 @@ namespace Echoes.Tests.Levels
             var def = LoadFile("1-4");
             var room = LevelLoader.Build(def, root.transform, loop);
 
-            Assert.AreEqual(1, room.Exits.Count);
+            Assert.AreEqual(2, room.Exits.Count, "two real exits: X in the tunnel, O on the tower");
             Assert.AreEqual(2, room.Plates.Count);
             Assert.AreEqual(1, room.Doors.Count);
             Assert.AreEqual(1, room.Doors[0].LinkCount, "door A is linked to plate a only");

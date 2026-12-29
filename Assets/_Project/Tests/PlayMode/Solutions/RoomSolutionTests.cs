@@ -132,6 +132,7 @@ namespace Echoes.Tests
         public IEnumerator Room_1_4_IntendedSolution_CatchesTheLie_AndCompletes()
         {
             yield return StartRoom("1-4");
+            var exit = new ExitHit(game);
             var plateA = PlateNear(13.5f);
             var plateB = PlateNear(1.5f);
             var door = VerticalDoor();
@@ -144,12 +145,36 @@ namespace Echoes.Tests
             Assert.IsTrue(door.IsOpen, "tell: door A opens with ONE body on a");
             yield return EndLoopWithR("loop 1 on plate a");
 
-            // Loop 2: echo 1 holds a; run right through A to the exit.
+            // Loop 2: echo 1 holds a; run right through A along the tunnel to exit 1.
             Hold(1);
-            yield return UntilCompleted("through door A (echo 1 on a) to the exit (x 27)", 6f);
+            yield return UntilCompleted("through door A (echo 1 on a) along the tunnel to exit 1 (x 26)", 6f);
 
             AssertCompleted(2, 1);
             Assert.AreEqual(1, game.Ledger.CaughtCount, "lie caught: echo 1 stood on a plate");
+            Assert.AreEqual('X', exit.Symbol, "route A ends at exit 1 (X) in the tunnel");
+        }
+
+        // Route A's plan (one echo holding a) can't reach exit 2 on the tower: the echo's head on a is the best step
+        // (9 tiles from the gallery, and 2 + 2.5 < 5), and inside the open tunnel the roof keeps every jump low.
+        [UnityTest]
+        public IEnumerator Room_1_4_A_Plan_CannotReachExit2OnTheTower()
+        {
+            yield return StartRoom("1-4");
+            yield return RunTo(13.5f, "plate a (x 13)");
+            yield return EndLoopWithR("loop 1 on plate a");
+
+            yield return RunTo(13.5f, "echo 1 on plate a");
+            yield return UntilEchoFrozen(0, "echo 1 to freeze on a");
+            yield return Jump(0, "jump onto echo 1's head", 2f);
+            yield return JumpTracked(1, "full-jump right from echo 1's head");
+            Assert.Less(jumpMaxFeet, 5f, "below the gallery (top 5)");
+            yield return RunUntil(1, () => X >= 21.5f, "the floor left of the wall above door A (x 21)");
+            yield return JumpTracked(0, "jump at the wall above the door (top 5)");
+            Assert.Less(jumpMaxFeet, 5f, "the gallery is out of reach");
+            yield return RunTo(24f, "into the tunnel through the open door (x 24)");
+            yield return JumpTracked(0, "jump in the tunnel");
+            Assert.Less(jumpMaxFeet, 3.1f, "the tunnel roof (bottom 4) keeps the jump low");
+            Assert.IsFalse(completed, "exit 2 is out of reach on route A's plan");
         }
 
         // QA round 6 (2026-12-28): plate b sits against the alcove's back wall (x 1), so a believer who climbs to b
@@ -159,6 +184,7 @@ namespace Echoes.Tests
         public IEnumerator Room_1_4_Believer_HoldingLeftIntoTheAlcoveWall_StandsOnB_AndStillCompletes()
         {
             yield return StartRoom("1-4");
+            var exit = new ExitHit(game);
             var plateA = PlateNear(13.5f);
             var plateB = PlateNear(1.5f);
 
@@ -177,10 +203,11 @@ namespace Echoes.Tests
             Assert.IsTrue(plateB.IsActive, "pressed against the wall = standing on plate b");
             yield return EndLoopWithR("loop 2 on plate b");
 
-            // Loop 3: echoes on a and b; walk through A to the exit.
+            // Loop 3: echoes on a and b; walk through A to exit 1.
             Hold(1);
-            yield return UntilCompleted("through door A (echo 1 on a) to the exit (x 27)", 8f);
+            yield return UntilCompleted("through door A (echo 1 on a) to exit 1 (x 26)", 8f);
             AssertCompleted(3, 2);
+            Assert.AreEqual('X', exit.Symbol, "the believer ends at exit 1 (X)");
         }
 
         // ---------- Chapter 2 ----------
