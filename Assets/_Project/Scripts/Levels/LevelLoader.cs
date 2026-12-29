@@ -30,7 +30,7 @@ namespace Echoes.Levels
             foreach (var e in def.Exits)
             {
                 var exit = Create<Exit>(room, (e.IsFake ? "FakeExit " : "Exit ") + e.Symbol, e.Rect);
-                exit.Build(e.Rect.size, e.IsFake);
+                exit.Build(e.Rect.size, e.IsFake, e.Symbol);
                 room.Exits.Add(exit);
             }
 

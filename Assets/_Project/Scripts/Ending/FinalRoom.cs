@@ -31,7 +31,8 @@ namespace Echoes.Ending
     // Previous room's line (Q29.5 b): the room-completed line of the room before (3-2) plays on into 3-4; the
     // countdown (and the instruction, queued behind that line) waits until it has finished typing and its hold,
     // at most PreviousLineHold.MaxSeconds. Input stays off meanwhile (FinalChoice is not armed yet).
-    // Summary: "You caught X of Y lies." (3-4 counts nothing: `lies: not-counted`), BACK TO TITLE. When the summary
+    // Summary: "You caught X of Y lies.   EXITS FOUND x/y" (3-4 counts nothing: `lies: not-counted`; exits found
+    // survive the cleared save, GameManager.EndSummary), BACK TO TITLE. When the summary
     // shows, the save is cleared (GameManager.FinishGame), so the title offers NEW TEST and no CONTINUE.
     [DefaultExecutionOrder(-50)] // after LoopManager (-100), before PlayerController (0): gates this step's input
     public sealed class FinalRoom : MonoBehaviour
@@ -340,7 +341,7 @@ namespace Echoes.Ending
                     break;
                 case EndingPhase.Summary:
                     game.FinishGame();
-                    view.ShowSummary(GameManager.LiesSummary(game.Ledger));
+                    view.ShowSummary(game.EndSummary);
                     break;
             }
         }

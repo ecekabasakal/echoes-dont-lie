@@ -221,6 +221,17 @@ namespace Echoes.Tests.Levels
             Assert.AreEqual(2, d.Exits.Count);
         }
 
+        // Decision 2026-12-29 (two visible exits): each real exit can have its own symbol (X exit 1, O exit 2).
+        [Test]
+        public void TwoExitSymbols_GiveTwoExits_WithTheirSymbols()
+        {
+            var d = ExpectSuccess(Minimal(row4: "O....", row5: "P...X", extraLegend: "O exit"));
+            Assert.AreEqual(2, d.Exits.Count);
+            Assert.IsTrue(d.Exits.All(e => !e.IsFake));
+            CollectionAssert.AreEquivalent(new[] { 'X', 'O' }, d.Exits.Select(e => e.Symbol));
+            Assert.AreEqual(0, d.Exits.Single(e => e.Symbol == 'O').Rect.x, "O is the one in the first column");
+        }
+
         // ---------- lethality is independent of visual type ----------
 
         [TestCase("red-floor", "false", HazardVisual.RedFloor, false)]

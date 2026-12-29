@@ -48,6 +48,7 @@ namespace Echoes.Tests
             var eventSystem = GameObject.Find("EventSystem");
             if (eventSystem != null) Object.Destroy(eventSystem);
             save?.Clear();
+            save?.Exits.ClearAll(); // exits found survive Clear by design
         }
 
         IEnumerator WaitUntil(System.Func<bool> condition, string what)
@@ -121,6 +122,7 @@ namespace Echoes.Tests
             if (game.CurrentDefinition.IsFinalRoom)
             {
                 Assert.IsNotNull(game.Final, "3-4 runs as the final room");
+                Assert.IsFalse(game.Player.IsFrozen, "3-4 releases the player (it must be able to move)");
                 yield break;
             }
             Assert.IsTrue(game.Loop.IsRunning, "the next room's timer starts now");

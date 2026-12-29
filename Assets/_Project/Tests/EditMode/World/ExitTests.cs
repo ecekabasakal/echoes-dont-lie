@@ -74,6 +74,68 @@ namespace Echoes.Tests
             Assert.AreEqual(r.transform.localScale, f.transform.localScale);
         }
 
+        // Decision 2026-12-29 "same frame, subtle tell": every exit has the same lamp housing under its lintel;
+        // the lamp is lit (filled) on real exits and dark (empty) on the fake one.
+        [Test]
+        public void TellLight_OnForRealExits_OffForTheFake_SameFrame()
+        {
+            var real = MakeExit(false);
+            var fake = MakeExit(true);
+            Assert.IsTrue(real.TellLit);
+            Assert.IsFalse(fake.TellLit);
+
+            var realTell = real.transform.Find("Tell");
+            var fakeTell = fake.transform.Find("Tell");
+            Assert.IsNotNull(realTell);
+            Assert.IsNotNull(fakeTell);
+            Assert.AreEqual(realTell.localPosition, fakeTell.localPosition, "same place");
+            Assert.IsTrue(realTell.Find("Light").gameObject.activeSelf, "real: lit");
+            Assert.IsFalse(fakeTell.Find("Light").gameObject.activeSelf, "fake: dark");
+            foreach (var strip in new[] { "Left", "Right", "Top", "Bottom" })
+            {
+                var r = realTell.Find(strip);
+                var f = fakeTell.Find(strip);
+                Assert.IsTrue(r.gameObject.activeSelf && f.gameObject.activeSelf, strip);
+                Assert.AreEqual(r.localPosition, f.localPosition, strip);
+                Assert.AreEqual(r.localScale, f.localScale, strip);
+            }
+
+            // Inside the doorway, under the lintel, on whole reference pixels.
+            float ppu = WorldSprites.ReferencePixelsPerTile, top = 1f - WorldSprites.ExitFrameUnits; // door 1x2
+            float lampTop = realTell.localPosition.y + Exit.TellSizePx.y * 0.5f / ppu;
+            Assert.LessOrEqual(lampTop, top - Exit.TellGapPx / ppu + 1e-4f);
+            Assert.AreEqual(Mathf.Round(lampTop * ppu), lampTop * ppu, 1e-3f);
+        }
+
+        [Test]
+        public void RealExit_ReportsItselfWhenThePlayerLeaves()
+        {
+            var exit = new GameObject("Exit").AddComponent<Exit>();
+            exit.transform.SetParent(root.transform);
+            exit.Build(new Vector2(1f, 2f), false, 'O');
+            Assert.AreEqual('O', exit.Symbol);
+            Exit reported = null;
+            int order = 0, exitedAt = 0, completedAt = 0;
+            exit.PlayerExited += e => { reported = e; exitedAt = ++order; };
+            exit.RoomCompleted += () => completedAt = ++order;
+
+            exit.Enter(WorldTestUtil.BodyCollider(WorldTestUtil.MakeEcho(root.transform)));
+            Assert.IsNull(reported, "echoes never count");
+            exit.Enter(WorldTestUtil.BodyCollider(WorldTestUtil.MakePlayer(root.transform)));
+            Assert.AreSame(exit, reported);
+            Assert.Less(exitedAt, completedAt, "PlayerExited comes before RoomCompleted");
+        }
+
+        [Test]
+        public void FakeExit_NeverReportsAnExitUsed()
+        {
+            var exit = MakeExit(true);
+            int exited = 0;
+            exit.PlayerExited += e => exited++;
+            exit.Enter(WorldTestUtil.BodyCollider(WorldTestUtil.MakePlayer(root.transform)));
+            Assert.AreEqual(0, exited);
+        }
+
         [Test]
         public void DeadEcho_DoesNotEnter()
         {

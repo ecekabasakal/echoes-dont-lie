@@ -15,7 +15,8 @@ namespace Echoes.Narrator
     //   Exit.EchoVanished / PlayerVanished -> fake-exit lie caught + fake-exit-echo / fake-exit-player
     //   CloseButton.EchoTouched           -> close-button lie caught;  PlayerTouched -> close-button event
     //   ForgedEchoModifier.SteppedOff     -> forged-stepped-off; LeftPlateCovered -> forged-plate lie caught
-    //   RoomCompleted() (GameManager)     -> room-completed, replacing whatever is on screen
+    //   RoomCompleted(exit symbol) (GameManager) -> exit-<symbol> if the room has it, else room-completed,
+    //                                       replacing whatever is on screen
     //   Zone.PlayerEntered                -> zone-<symbol> (echoes never enter a zone, for the narrator)
     //   PlayerController.IsOnEcho (polled) -> player-on-echo
     //   Trigger(e) (Ending.FinalRoom)     -> the final room's countdown-10 / countdown-5 / disobey / obey
@@ -161,12 +162,15 @@ namespace Echoes.Narrator
             player = null;
         }
 
-        // The player reached the real exit: the room-completed line replaces whatever is on screen (or the
-        // box clears if the room has none), so it can play on while the next room loads.
-        public void RoomCompleted()
+        // The player reached a real exit: the room-completed line replaces whatever is on screen (or the box
+        // clears if the room has none), so it can play on while the next room loads. With the exit's legend
+        // symbol, that exit's `on exit-<symbol>` lines are spoken instead, if the room has any
+        // (RoomNarration.TriggerExit).
+        public void RoomCompleted(char exitSymbol = '\0')
         {
-            if (room != null) room.Trigger(NarratorEvent.RoomCompleted, true);
-            else queue.ClearAll();
+            if (room == null) queue.ClearAll();
+            else if (exitSymbol == '\0') room.Trigger(NarratorEvent.RoomCompleted, true);
+            else room.TriggerExit(exitSymbol);
         }
 
         // Speaks a room event's lines (once per visit), e.g. the final room's events. False if the room has no

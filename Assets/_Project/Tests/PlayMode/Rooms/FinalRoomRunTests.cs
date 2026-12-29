@@ -96,6 +96,7 @@ X exit
             var eventSystem = GameObject.Find("EventSystem");
             if (eventSystem != null) Object.Destroy(eventSystem);
             save?.Clear();
+            save?.Exits.ClearAll(); // exits found survive Clear by design
         }
 
         IEnumerator WaitUntil(System.Func<bool> condition, string what)
@@ -208,7 +209,7 @@ X exit
             yield return WaitUntil(() => game.Final.View.Summary.IsShown, "the summary");
             Assert.IsFalse(game.Final.View.Credits.IsShown);
             Assert.AreEqual(toldBefore, game.Ledger.ToldCount, "3-4 adds nothing to the lie totals");
-            Assert.AreEqual("You caught 1 of 2 lies.", game.Final.View.Summary.NoteText);
+            Assert.AreEqual("You caught 1 of 2 lies.   EXITS FOUND 0/0", game.Final.View.Summary.NoteText, "only 3-4 here: no exit to find");
             Assert.IsFalse(save.HasSave, "the finished game clears the save");
             Assert.IsFalse(game.IsEndOfDemo);
         }
@@ -259,7 +260,7 @@ X exit
             Assert.IsFalse(game.Player.InputEnabled);
 
             yield return WaitUntil(() => final.View.Summary.IsShown, "credits, then the summary");
-            Assert.AreEqual("You caught 1 of 2 lies.", final.View.Summary.NoteText);
+            Assert.AreEqual("You caught 1 of 2 lies.   EXITS FOUND 0/0", final.View.Summary.NoteText, "only 3-4 here: no exit to find");
             Assert.IsFalse(save.HasSave);
         }
 

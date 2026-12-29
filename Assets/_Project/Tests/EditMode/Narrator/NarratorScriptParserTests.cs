@@ -148,6 +148,37 @@ claim false door: Never counted.
             Assert.AreEqual(1, r.Scripts.Get("A").Lines.Count);
         }
 
+        // ---------- exit-<symbol> ----------
+
+        [Test]
+        public void ExitLines_AreKeptPerSymbol_InFileOrder_ApartFromZones()
+        {
+            var r = NarratorScriptParser.Parse("[A]\non exit-X: Left.\non exit-O: Right.\non exit-O: Right again.\non zone-X: Zone.\non room-completed: Done.");
+            Assert.IsTrue(r.Success, r.ToString());
+            var a = r.Scripts.Get("A");
+            Assert.AreEqual(1, a.ExitReactive('X').Count);
+            Assert.AreEqual("Left.", a.ExitReactive('X')[0].Text);
+            Assert.AreEqual(2, a.ExitReactive('O').Count);
+            Assert.AreEqual("Right again.", a.ExitReactive('O')[1].Text);
+            Assert.AreEqual(0, a.ExitReactive('Q').Count);
+            CollectionAssert.AreEquivalent(new[] { 'X', 'O' }, a.ExitSymbols);
+            CollectionAssert.AreEquivalent(new[] { 'X' }, a.ZoneSymbols, "zone-X is a zone line, not an exit line");
+            Assert.AreEqual("Zone.", a.ZoneReactive('X')[0].Text);
+            Assert.AreEqual(1, a.Reactive(NarratorEvent.RoomCompleted).Count);
+        }
+
+        [TestCase("on exit-: Empty.")]
+        [TestCase("on exit-XO: Two characters.")]
+        [TestCase("on exit-.: Dot.")]
+        public void BadExitName_IsAnError(string line)
+        {
+            var r = NarratorScriptParser.Parse("[A]\n" + line + "\nsay: Still loads.");
+            Assert.AreEqual(1, r.Errors.Count, r.ToString());
+            StringAssert.Contains("(2)", r.Errors[0]);
+            StringAssert.Contains("exit-<symbol>", r.Errors[0]);
+            Assert.AreEqual(1, r.Scripts.Get("A").Lines.Count);
+        }
+
         [Test]
         public void ZoneLine_WithoutText_IsAnError()
         {
@@ -172,6 +203,29 @@ claim false door: Never counted.
             Assert.AreEqual(1, r.Errors.Count);
             StringAssert.Contains("player-on-echo", r.Errors[0]);
             StringAssert.Contains("zone-<symbol>", r.Errors[0]);
+            StringAssert.Contains("exit-<symbol>", r.Errors[0]);
+        }
+
+        // Every `on exit-<symbol>` in the game data names a real exit of a room that uses that script.
+        [Test]
+        public void GameData_ExitLinesNameARealExit()
+        {
+            var scripts = NarratorScriptParser.Parse(File.ReadAllText(DataPath)).Scripts;
+            var exitsByScript = new System.Collections.Generic.Dictionary<string, System.Collections.Generic.HashSet<char>>();
+            string folder = Path.Combine(Application.dataPath, "_Project/Data/Levels");
+            foreach (var file in Directory.GetFiles(folder, "*.txt"))
+            {
+                var parsed = LevelParser.Parse(File.ReadAllText(file), Path.GetFileName(file));
+                if (!parsed.Success || string.IsNullOrEmpty(parsed.Definition.NarratorId)) continue;
+                if (!exitsByScript.TryGetValue(parsed.Definition.NarratorId, out var set))
+                    exitsByScript[parsed.Definition.NarratorId] = set = new System.Collections.Generic.HashSet<char>();
+                foreach (var e in parsed.Definition.Exits)
+                    if (!e.IsFake) set.Add(e.Symbol);
+            }
+            foreach (var room in scripts.Rooms)
+                foreach (char exit in room.ExitSymbols)
+                    Assert.IsTrue(exitsByScript.TryGetValue(room.Id, out var set) && set.Contains(exit),
+                        $"[{room.Id}] has 'on exit-{exit}' but no room using it has a real exit '{exit}'");
         }
 
         // Every `on zone-<symbol>` in the game data names a zone of a room that uses that script.
@@ -275,6 +329,9 @@ claim false door: Never counted.
                         Assert.LessOrEqual(line.Text.Length, 70, $"{room.Id} line {line.SourceLine}");
                 foreach (char zone in room.ZoneSymbols)
                     foreach (var line in room.ZoneReactive(zone))
+                        Assert.LessOrEqual(line.Text.Length, 70, $"{room.Id} line {line.SourceLine}");
+                foreach (char exit in room.ExitSymbols)
+                    foreach (var line in room.ExitReactive(exit))
                         Assert.LessOrEqual(line.Text.Length, 70, $"{room.Id} line {line.SourceLine}");
             }
         }

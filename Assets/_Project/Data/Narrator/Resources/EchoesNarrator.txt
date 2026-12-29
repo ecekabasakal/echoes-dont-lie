@@ -14,6 +14,13 @@
 //   on zone-<symbol>: <text>
 //                          a reactive line for the room's zone <symbol> (level legend kind 'zone'): spoken once
 //                          per room visit, the first time the PLAYER (never an echo) enters that zone.
+//   on exit-<symbol>: <text>
+//                          the room-completed line for one exit: spoken when the PLAYER (never an echo) leaves
+//                          through the room's real exit <symbol> (level legend kind 'exit', e.g. X = exit 1,
+//                          O = exit 2). It is spoken INSTEAD of `on room-completed`; a room without an
+//                          exit-<symbol> line for the exit used speaks its room-completed line. Like
+//                          room-completed it replaces whatever is on screen, and the next room waits until it
+//                          has finished typing. Several lines for one exit are spoken in order.
 //   lies: not-counted      this room's false claims never count toward "You caught X of Y lies."
 // say and claim lines are spoken in file order when the room starts. Keep lines under ~70 characters.
 // Lines starting with // are comments; blank lines are ignored.
@@ -25,7 +32,7 @@
 // Events:   first-death first-echo echo-died-on-safe echo-survived-deadly loop-limit room-completed
 //           fake-exit-player fake-exit-echo close-button forged-stepped-off lie-caught
 //           countdown-10 countdown-5 disobey obey (final room 3-4)
-//           player-on-echo (the player stands on an echo's head)  zone-<symbol> (see above)
+//           player-on-echo (the player stands on an echo's head)  zone-<symbol>  exit-<symbol> (see above)
 
 // Title screen (not wired yet). Never counted: no echo exists there (draft Q-c).
 [Narrator_Title]

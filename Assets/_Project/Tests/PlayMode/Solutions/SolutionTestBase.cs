@@ -82,6 +82,7 @@ namespace Echoes.Tests
                 Object.Destroy(eventSystem);
             }
             save?.Clear();
+            save?.Exits.ClearAll();
             base.TearDown();
         }
 

@@ -27,6 +27,7 @@ namespace Echoes.Tests
             var eventSystem = GameObject.Find("EventSystem");
             if (eventSystem != null) Object.Destroy(eventSystem);
             save?.Clear();
+            save?.Exits.ClearAll(); // exits found survive Clear by design
         }
 
         IEnumerator Start(string id)

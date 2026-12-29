@@ -7,6 +7,7 @@ using Echoes.Player;
 using Echoes.Recording;
 using Echoes.Style;
 using Echoes.UI;
+using Echoes.World;
 using UnityEngine;
 
 namespace Echoes.Core
@@ -14,7 +15,9 @@ namespace Echoes.Core
     // Runs the Game scene: builds the loop, player, HUD and menus in code, plays the rooms in catalog order,
     // saves progress, and shows "end of demo" after the last available room.
     //
-    // Room flow: LoadRoom(i) builds the room and starts loop 1. When the player reaches a real exit the loop
+    // Room flow: LoadRoom(i) builds the room and starts loop 1. When the player reaches a real exit (a room may
+    // have several, one legend symbol each: the exit is saved as found, ExitsFound, and its `on exit-<symbol>`
+    // line is spoken instead of room-completed if the room has one) the loop
     // stops, the room-completed line starts, and the next room loads (or the end-of-demo screen shows) once
     // that line has finished typing plus a short beat (LineReadWait, decision 2026-12-29): the next room's
     // loop timer never runs while the previous line is still typing.
@@ -47,6 +50,7 @@ namespace Echoes.Core
         NarratorScriptSet narratorScripts;
         LieLedger ledger;
         bool keepNarratorLine;
+        List<string> realExitIds = new List<string>();
         readonly LineReadWait completedLineWait = new LineReadWait();
 
         Transform roomParent;
@@ -153,6 +157,7 @@ namespace Echoes.Core
                 ids.Add(result.Definition.Id);
             }
             sequence = new RoomSequence(ids);
+            realExitIds = ExitsFound.RealExitIds(rooms);
         }
 
         void BuildRig()
@@ -248,7 +253,7 @@ namespace Echoes.Core
             foreach (var exit in room.Exits)
             {
                 if (exit.IsFake) exit.Bind(Loop);
-                else if (!def.IsFinalRoom) exit.RoomCompleted += OnRoomCompleted;
+                else if (!def.IsFinalRoom) exit.PlayerExited += OnRoomCompleted;
             }
 
             var state = room.CreateRoomState();
@@ -290,7 +295,7 @@ namespace Echoes.Core
             foreach (var exit in room.Exits)
             {
                 if (exit == null) continue;
-                exit.RoomCompleted -= OnRoomCompleted;
+                exit.PlayerExited -= OnRoomCompleted;
                 exit.Bind(null);
             }
             if (Loop != null) Loop.StopRoom();
@@ -298,9 +303,11 @@ namespace Echoes.Core
             room = null;
         }
 
-        void OnRoomCompleted()
+        // The player left through a real exit (several per room, one legend symbol each).
+        void OnRoomCompleted(Exit exit)
         {
             if (advancePending || !Loop.IsRunning) return;
+            save?.Exits.MarkFound(ExitsFound.IdFor(room.Definition.Id, exit.Symbol)); // EXITS FOUND, across runs
             Loop.StopRoom();
             Player.InputEnabled = false;
             Bridge.InputBlocked = true;
@@ -310,7 +317,7 @@ namespace Echoes.Core
             // CONTINUE after closing the game during the wait resumes the next room, not the finished one.
             int next = sequence.Next(RoomIndex);
             if (next != RoomSequence.EndOfDemo) save?.SaveRoom(rooms[next].Id);
-            Narrator.RoomCompleted();
+            Narrator.RoomCompleted(exit.Symbol); // its `on exit-<symbol>` line, else room-completed
             keepNarratorLine = true; // the room-completed line's hold plays on into the next room
             completedLineWait.Begin(Narrator.Queue.Current);
             advancePending = true; // switch rooms in Update, outside the physics callback, once the line is read
@@ -341,6 +348,12 @@ namespace Echoes.Core
             EndScreen.SetNote(LiesSummary(ledger));
             EndScreen.Show();
         }
+
+        // The end summary (decision 2026-12-29): the lie count next to "EXITS FOUND x/y", where y counts the real
+        // exits of every room in the play order but the final one and x those the player has ever used.
+        public string EndSummary => ExitsFound.WithLies(LiesSummary(ledger), ExitsSummary);
+
+        public string ExitsSummary => ExitsFound.SummaryText(save != null ? save.Exits.CountFound(realExitIds) : 0, realExitIds.Count);
 
         // "You caught X of Y lies." once the narrator has told at least one lie; otherwise nothing.
         public static string LiesSummary(LieLedger lies) =>

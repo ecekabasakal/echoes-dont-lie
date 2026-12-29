@@ -24,8 +24,8 @@ namespace Echoes.Narrator
         PlayerOnEcho,        // the player stood on an echo's head
     }
 
-    // Zone events ("on zone-<symbol>") are per legend symbol, not in this enum: RoomScript.ZoneReactive,
-    // RoomNarration.TriggerZone.
+    // Zone events ("on zone-<symbol>") and exit events ("on exit-<symbol>") are per legend symbol, not in this
+    // enum: RoomScript.ZoneReactive / ExitReactive, RoomNarration.TriggerZone / TriggerExit.
     public static class NarratorEvents
     {
         public static readonly int Count = Enum.GetValues(typeof(NarratorEvent)).Length;
@@ -53,6 +53,10 @@ namespace Echoes.Narrator
 
         // "on zone-<symbol>: <text>": the player entered the room's zone <symbol> (legend kind 'zone').
         public const string ZonePrefix = "zone-";
+
+        // "on exit-<symbol>: <text>": the PLAYER left through the room's real exit <symbol> (legend kind 'exit').
+        // Spoken instead of room-completed; a room without lines for the exit used speaks room-completed.
+        public const string ExitPrefix = "exit-";
 
         public static string NameOf(NarratorEvent e) => names[(int)e];
 

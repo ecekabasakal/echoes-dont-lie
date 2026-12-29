@@ -58,6 +58,7 @@ namespace Echoes.Tests
             var eventSystem = GameObject.Find("EventSystem"); // created by the UI (UIFactory.EnsureEventSystem)
             if (eventSystem != null) Object.Destroy(eventSystem);
             save?.Clear();
+            save?.Exits.ClearAll(); // exits found survive Clear by design
         }
 
         IEnumerator WaitUntil(System.Func<bool> condition, string what)

@@ -12,6 +12,7 @@ namespace Echoes.Narrator
         readonly List<string> lieKeys = new List<string>();
         readonly List<NarratorLine>[] reactive = new List<NarratorLine>[NarratorEvents.Count];
         readonly Dictionary<char, List<NarratorLine>> zoneReactive = new Dictionary<char, List<NarratorLine>>();
+        readonly Dictionary<char, List<NarratorLine>> exitReactive = new Dictionary<char, List<NarratorLine>>();
 
         public RoomScript(string id)
         {
@@ -42,6 +43,14 @@ namespace Echoes.Narrator
         // Zone symbols this script has lines for.
         public IEnumerable<char> ZoneSymbols => zoneReactive.Keys;
 
+        // Lines for "on exit-<symbol>", in file order (empty if none): spoken instead of room-completed when the
+        // player leaves through that exit.
+        public IReadOnlyList<NarratorLine> ExitReactive(char symbol) =>
+            exitReactive.TryGetValue(symbol, out var list) ? (IReadOnlyList<NarratorLine>)list : none;
+
+        // Exit symbols this script has lines for.
+        public IEnumerable<char> ExitSymbols => exitReactive.Keys;
+
         // Save key of lie `index` (0-based among this room's lies): "<script id>#<index>". Built once.
         public string LieKey(int index) => lieKeys[index];
 
@@ -67,9 +76,13 @@ namespace Echoes.Narrator
             list.Add(line);
         }
 
-        internal void AddZoneReactive(char symbol, NarratorLine line)
+        internal void AddZoneReactive(char symbol, NarratorLine line) => AddBySymbol(zoneReactive, symbol, line);
+
+        internal void AddExitReactive(char symbol, NarratorLine line) => AddBySymbol(exitReactive, symbol, line);
+
+        static void AddBySymbol(Dictionary<char, List<NarratorLine>> bySymbol, char symbol, NarratorLine line)
         {
-            if (!zoneReactive.TryGetValue(symbol, out var list)) zoneReactive[symbol] = list = new List<NarratorLine>(1);
+            if (!bySymbol.TryGetValue(symbol, out var list)) bySymbol[symbol] = list = new List<NarratorLine>(1);
             list.Add(line);
         }
     }
@@ -177,20 +190,24 @@ namespace Echoes.Narrator
 
                     case "on":
                         if (!ExpectArgs(result, sourceName, lineNo, head, 1) || !ExpectText(result, sourceName, lineNo, body)) break;
-                        if (head[1].StartsWith(NarratorEvents.ZonePrefix, StringComparison.Ordinal))
+                        bool zoneEvent = head[1].StartsWith(NarratorEvents.ZonePrefix, StringComparison.Ordinal);
+                        if (zoneEvent || head[1].StartsWith(NarratorEvents.ExitPrefix, StringComparison.Ordinal))
                         {
-                            string zone = head[1].Substring(NarratorEvents.ZonePrefix.Length);
-                            if (zone.Length != 1 || zone[0] == '.')
+                            string prefix = zoneEvent ? NarratorEvents.ZonePrefix : NarratorEvents.ExitPrefix;
+                            string symbol = head[1].Substring(prefix.Length);
+                            if (symbol.Length != 1 || symbol[0] == '.')
                             {
-                                Error(result, sourceName, lineNo, $"'{head[1]}': expected '{NarratorEvents.ZonePrefix}<symbol>' with the zone's one-character legend symbol");
+                                Error(result, sourceName, lineNo, $"'{head[1]}': expected '{prefix}<symbol>' with the {(zoneEvent ? "zone" : "exit")}'s one-character legend symbol");
                                 break;
                             }
-                            current.AddZoneReactive(zone[0], new NarratorLine(body, sourceLine: lineNo));
+                            var line = new NarratorLine(body, sourceLine: lineNo);
+                            if (zoneEvent) current.AddZoneReactive(symbol[0], line);
+                            else current.AddExitReactive(symbol[0], line);
                             break;
                         }
                         if (!NarratorEvents.TryParse(head[1], out var e))
                         {
-                            Error(result, sourceName, lineNo, $"unknown event '{head[1]}'. Events: {NarratorEvents.AllNames}, {NarratorEvents.ZonePrefix}<symbol>");
+                            Error(result, sourceName, lineNo, $"unknown event '{head[1]}'. Events: {NarratorEvents.AllNames}, {NarratorEvents.ZonePrefix}<symbol>, {NarratorEvents.ExitPrefix}<symbol>");
                             break;
                         }
                         current.AddReactive(e, new NarratorLine(body, sourceLine: lineNo));

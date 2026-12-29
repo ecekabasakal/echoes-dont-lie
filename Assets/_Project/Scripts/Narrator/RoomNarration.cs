@@ -65,6 +65,21 @@ namespace Echoes.Narrator
             return true;
         }
 
+        // The player left through real exit `symbol`: the room's `on exit-<symbol>` lines replace whatever is on
+        // screen INSTEAD of room-completed; a room without lines for that exit speaks room-completed. Either way
+        // the room counts as completed (HasFired(RoomCompleted)) and nothing more is spoken for it. Returns true
+        // if this call was the first time.
+        public bool TriggerExit(char symbol)
+        {
+            var lines = Script.ExitReactive(symbol);
+            if (lines.Count == 0) return Trigger(NarratorEvent.RoomCompleted, true);
+            if (fired[(int)NarratorEvent.RoomCompleted]) return false;
+            fired[(int)NarratorEvent.RoomCompleted] = true;
+            queue.Interrupt(lines[0]);
+            for (int i = 1; i < lines.Count; i++) queue.Enqueue(lines[i]);
+            return true;
+        }
+
         // True while the room has a counted lie about `subject` that is not caught yet (so callers can skip
         // physics queries once everything is caught).
         public bool HasUncaughtLie(string subject)

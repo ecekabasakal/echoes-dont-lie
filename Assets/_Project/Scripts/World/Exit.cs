@@ -8,8 +8,10 @@ using UnityEngine;
 
 namespace Echoes.World
 {
-    // Real exit: RoomCompleted when the live PLAYER enters (echoes do nothing).
-    // Fake exit (room 2-3, decision 2026-12-14): looks identical. Whoever enters it vanishes:
+    // Real exit: PlayerExited(this), then RoomCompleted, when the live PLAYER enters (echoes do nothing). A room
+    // may have several real exits, one legend symbol each (Symbol; its id is room id + symbol, ExitsFound).
+    // Fake exit (room 2-3, decision 2026-12-14): the same doorway, but its tell light is off (decision
+    // 2026-12-29: "same frame, subtle tell"; real exits have it on). Whoever enters it vanishes:
     //  - an echo is removed for the rest of the loop with the same effect as dying (Echo.Kill: it stops
     //    counting as a body at once, dissolves and leaves the "X"); EchoVanished(echo).
     //  - the player: PlayerVanished, then the loop ends (LoopEndReason.Manual, not a death) without completing
@@ -17,7 +19,7 @@ namespace Echoes.World
     //    if the limit allows, and that echo replays the entry and vanishes too.
     // FakeExitEntered(body) is raised first for either.
     //
-    // Built in code by the room loader: Build(size, isFake) with the transform at the rect center; the game
+    // Built in code by the room loader: Build(size, isFake, symbol) with the transform at the rect center; the game
     // binds fake exits to the loop (Bind) so the player's entry can end it.
     public sealed class Exit : MonoBehaviour
     {
@@ -25,24 +27,30 @@ namespace Echoes.World
         LoopManager loop;
 
         public bool IsFake { get; private set; }
+        public char Symbol { get; private set; }
+        public bool TellLit { get; private set; }
         public bool IsBuilt => trigger != null;
         public LoopManager Loop => loop;
 
+        public event Action<Exit> PlayerExited; // the real exit the player left through, before RoomCompleted
         public event Action RoomCompleted;
         public event Action<Rigidbody2D> FakeExitEntered;
         public event Action<Echo> EchoVanished;
         public event Action PlayerVanished;
 
-        public void Build(Vector2 size, bool isFake)
+        public void Build(Vector2 size, bool isFake, char symbol = '\0')
         {
             if (IsBuilt) return;
             IsFake = isFake;
+            Symbol = symbol;
             gameObject.layer = Layers.Trigger;
             trigger = gameObject.AddComponent<BoxCollider2D>();
             trigger.isTrigger = true;
             trigger.size = size;
 
             BuildVisual(transform, size);
+            TellLit = !isFake;
+            BuildTell(transform, size, TellLit);
         }
 
         public const string SignText = "EXIT";
@@ -50,10 +58,30 @@ namespace Echoes.World
         public const int SignMinFontSize = 8;    // Silkscreen's native size: the smallest crisp one
         public const float SignMarginPx = 3f;    // clear gap between the word and the frame's inner edges
 
+        // The honest tell: a small lamp centred under the doorway's lintel, above the sign. Its housing (a 2 px
+        // outline, TellSizePx) is the same on every exit; the inside is filled white (on) on real exits and left
+        // empty (off, the room shows through) on the fake one. Sizes in reference px (40 per tile), whole pixels.
+        public static readonly Vector2 TellSizePx = new Vector2(12f, 8f);
+        public const float TellOutlinePx = 2f;
+        public const float TellGapPx = 4f; // between the lintel and the lamp
+
+        static void BuildTell(Transform parent, Vector2 size, bool lit)
+        {
+            const float px = 1f / WorldSprites.ReferencePixelsPerTile;
+            var go = new GameObject("Tell") { layer = Layers.Trigger };
+            go.transform.SetParent(parent, false);
+            go.transform.localPosition = new Vector2(0f,
+                size.y * 0.5f - WorldSprites.ExitFrameUnits - (TellGapPx + TellSizePx.y * 0.5f) * px);
+            Vector2 housing = TellSizePx * px;
+            WorldSprites.AddFrame(go.transform, housing, TellOutlinePx * px, false, Layers.Trigger);
+            var light = WorldSprites.AddStrip(go.transform, "Light", Vector2.zero, housing - 2f * TellOutlinePx * px * Vector2.one, Layers.Trigger);
+            light.gameObject.SetActive(lit);
+        }
+
         // Concept doorway: 4 px white frame on the left, top and right, "EXIT" centered inside. The word uses the
         // largest crisp Silkscreen size (a multiple of 8, at most SignFontSize) that fits inside the frame with
         // SignMarginPx to spare: 16 px in a 2-tile doorway, 8 px in a 1-tile one. Real and fake exits are built by
-        // this one method from the size only, so they can never look different.
+        // this one method from the size only; only the tell light (BuildTell) tells them apart.
         static void BuildVisual(Transform parent, Vector2 size)
         {
             var go = new GameObject("Visual") { layer = Layers.Trigger };
@@ -121,7 +149,9 @@ namespace Echoes.World
             if (!WorldBodies.TryGetLive(other, out var body, out var echo, out var player)) return;
             if (!IsFake)
             {
-                if (player != null) RoomCompleted?.Invoke();
+                if (player == null) return;
+                PlayerExited?.Invoke(this);
+                RoomCompleted?.Invoke();
                 return;
             }
 

@@ -74,6 +74,7 @@ on player-on-echo: On you.
             var eventSystem = GameObject.Find("EventSystem");
             if (eventSystem != null) Object.Destroy(eventSystem);
             save?.Clear();
+            save?.Exits.ClearAll(); // exits found survive Clear by design
         }
 
         IEnumerator WaitUntil(System.Func<bool> condition, string what)

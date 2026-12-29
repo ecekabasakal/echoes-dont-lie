@@ -5,11 +5,13 @@ namespace Echoes.Core
     // Progress save: the id of the room to continue at, plus the narrator's lie bookkeeping (told / caught,
     // Narrator.LieLedger serialized), so CONTINUE keeps "You caught X of Y lies." PlayerPrefs works in WebGL
     // (IndexedDB) and desktop. The room is saved when a room starts, so CONTINUE resumes the room the player
-    // was in. After the last available room it keeps pointing at that room. Clear() (NEW TEST) clears both.
+    // was in. After the last available room it keeps pointing at that room. Clear() (NEW TEST, finishing the
+    // game) clears both, but not Exits: the exits found across all runs (ExitsFound, its own keys).
     public sealed class SaveData
     {
         public const string DefaultKey = "echoes.currentRoom";
         public const string LiesSuffix = ".lies";
+        public const string ExitsSuffix = ".exitFound.";
 
         public static readonly SaveData Default = new SaveData(DefaultKey);
 
@@ -20,7 +22,10 @@ namespace Echoes.Core
         {
             key = prefsKey;
             liesKey = prefsKey + LiesSuffix;
+            Exits = new ExitsFound(prefsKey + ExitsSuffix);
         }
+
+        public ExitsFound Exits { get; }
 
         public bool HasSave => !string.IsNullOrEmpty(CurrentRoomId);
 

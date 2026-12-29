@@ -19,6 +19,12 @@ on zone-Z: Zone one.
 on zone-Z: Zone two.
 on player-on-echo: On you.
 
+[Exits]
+say: Two doors.
+on exit-O: You took the other one.
+on exit-O: Bold.
+on room-completed: Done.
+
 [Uncounted]
 lies: not-counted
 claim false plate: Never counted.
@@ -155,6 +161,40 @@ claim false plate: Never counted.
             Assert.IsFalse(n.HasUncaughtLie(LieSubjects.Plate));
             Assert.AreEqual(0, n.EchoTouched(LieSubjects.Plate));
             Assert.AreEqual(0, ledger.CaughtCount);
+        }
+
+        // ---------- exit-<symbol> (decision 2026-12-29: the narrator reacts per exit) ----------
+
+        [Test]
+        public void TriggerExit_WithLinesForThatExit_SpeaksThemInsteadOfRoomCompleted()
+        {
+            var n = Visit("Exits");
+            Assert.IsTrue(n.TriggerExit('O'));
+            Assert.AreEqual("You took the other one.", queue.Current.Text, "replaces what is on screen");
+            Assert.IsTrue(n.HasFired(NarratorEvent.RoomCompleted), "the room counts as completed");
+            Assert.IsFalse(n.Trigger(NarratorEvent.RoomCompleted, true), "room-completed is not spoken as well");
+            Assert.IsFalse(n.TriggerExit('X'));
+            CollectionAssert.AreEqual(new[] { "Bold." }, Drain());
+        }
+
+        [Test]
+        public void TriggerExit_WithoutLinesForThatExit_SpeaksRoomCompleted()
+        {
+            var n = Visit("Exits");
+            Assert.IsTrue(n.TriggerExit('X'));
+            Assert.AreEqual("Done.", queue.Current.Text);
+            Assert.IsTrue(n.HasFired(NarratorEvent.RoomCompleted));
+            Assert.IsFalse(n.TriggerExit('O'), "only one completion line per visit");
+            Assert.AreEqual("Done.", queue.Current.Text);
+        }
+
+        [Test]
+        public void TriggerExit_NoLinesAtAll_ClearsTheBox()
+        {
+            var n = Visit("Uncounted");
+            Assert.IsFalse(queue.IsIdle, "its intro is queued");
+            Assert.IsTrue(n.TriggerExit('X'));
+            Assert.IsTrue(queue.IsIdle, "nothing to say: the box clears, as with room-completed");
         }
     }
 

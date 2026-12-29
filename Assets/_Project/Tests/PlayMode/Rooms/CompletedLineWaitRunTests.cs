@@ -86,6 +86,7 @@ X exit
                 Object.Destroy(es.gameObject);
             }
             save?.Clear();
+            save?.Exits.ClearAll(); // exits found survive Clear by design
             base.TearDown();
         }
 

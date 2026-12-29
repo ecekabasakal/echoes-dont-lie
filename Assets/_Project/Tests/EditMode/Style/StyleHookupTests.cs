@@ -99,8 +99,10 @@ namespace Echoes.Tests.Style
             var real = Make(false);
             var fake = Make(true);
 
-            var rr = real.GetComponentsInChildren<SpriteRenderer>();
-            var fr = fake.GetComponentsInChildren<SpriteRenderer>();
+            // The doorway (frame and sign) is identical; only the tell lamp's light differs (decision 2026-12-29,
+            // ExitTests.TellLight_OnForRealExits_OffForTheFake_SameFrame).
+            var rr = real.transform.Find("Visual").GetComponentsInChildren<SpriteRenderer>();
+            var fr = fake.transform.Find("Visual").GetComponentsInChildren<SpriteRenderer>();
             Assert.AreEqual(3, rr.Length, "left, right, top: no bottom bar");
             Assert.AreEqual(rr.Length, fr.Length);
             for (int i = 0; i < rr.Length; i++)

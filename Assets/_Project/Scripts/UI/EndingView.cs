@@ -13,7 +13,7 @@ namespace Echoes.UI
     //   Credits:   one screen (OverlayScreen, no menu). CONTENT PENDING Ece's credits decision: title and
     //              "A game by ..." only; the font line ("Fonts: Silkscreen, VT323 (SIL Open Font License)")
     //              is added once the fonts are in.
-    //   Summary:   "You caught X of Y lies." (Narrator.LieLedger, via GameManager.LiesSummary) and BACK TO TITLE.
+    //   Summary:   "You caught X of Y lies.   EXITS FOUND x/y" (GameManager.EndSummary) and BACK TO TITLE.
     public sealed class EndingView : MonoBehaviour
     {
         public const int CountdownFontSize = 56;
@@ -97,7 +97,7 @@ namespace Echoes.UI
             Credits.Show();
         }
 
-        // note: the lie summary, or null for none.
+        // note: the end summary line (GameManager.EndSummary), or null for none.
         public void ShowSummary(string note)
         {
             HideCountdown();

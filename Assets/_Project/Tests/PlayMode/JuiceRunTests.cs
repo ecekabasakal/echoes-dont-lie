@@ -54,6 +54,7 @@ namespace Echoes.Tests
             var eventSystem = GameObject.Find("EventSystem");
             if (eventSystem != null) Object.Destroy(eventSystem);
             save?.Clear();
+            save?.Exits.ClearAll();
         }
 
         [UnityTest]
