@@ -80,7 +80,7 @@ claim false door-one-plate: This door needs two plates. One will not do.
 on first-echo: One plate. Now the other one.
 on lie-caught: Hm. It opened. I must have counted twice.
 on loop-limit: You used them all. Was the second one worth it?
-on room-completed: One plate, then. A small mistake. Let us not dwell on it.
+on room-completed: Past the door. Let us not count the plates. I never do.
 // draft (Q34): zone Z is on plate b's ledge.
 on zone-Z: The other plate. Out of the way, as usual.
 
