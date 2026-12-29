@@ -12,3 +12,6 @@
 
 ## 2026-12-28 — Don't hand-edit level grids
 - The lead removed a decor pipe from 1-1 by string replacement and made two grid rows one tile too wide; the room failed to load until the level designer fixed it. Rule: level-grid edits go to the level-designer (or, if trivial, check every row's width and run the validator/tests before handing off). Never edit a file another agent may be working in.
+
+## Helper says "waiting for a run" (2026-12-29)
+- A helper's "waiting for run X to finish" is not a report. The lead checks the run's output files and timestamps itself (a full suite takes about 10 minutes) and takes over the fix if the helper has gone quiet. The 3-1 run finished at 17:41; nobody looked until Ece asked at 20:12.
