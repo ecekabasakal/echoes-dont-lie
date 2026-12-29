@@ -92,11 +92,14 @@ namespace Echoes.Tests
             foreach (var e in game.CurrentRoom.Exits)
                 if (!e.IsFake) exit = e;
             Assert.IsNotNull(exit, "a real exit");
+            // That exit's own `on exit-<symbol>` lines replace room-completed when the room has them.
+            var exitLines = game.Narrator.Room.Script.ExitReactive(exit.Symbol);
+            var expectedLine = exitLines.Count > 0 ? exitLines[0] : completedLines[0];
             game.Player.ResetTo(exit.transform.position);
             yield return WaitUntil(() => !game.Loop.IsRunning, "the room to be completed");
 
             var line = game.Narrator.Queue.Current;
-            Assert.AreSame(completedLines[0], line, "the room-completed line is on screen");
+            Assert.AreSame(expectedLine, line, "the exit's line (or the room-completed line) is on screen");
             Assert.IsTrue(game.IsWaitingForCompletedLine);
 
             float typedAt = -1f;
