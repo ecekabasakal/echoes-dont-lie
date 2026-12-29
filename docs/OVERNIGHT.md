@@ -1,5 +1,20 @@
 # Overnight log — 2026-12-27 → 12-28 (polish night)
 
+## 2026-12-29 (afternoon/evening) — Ece's playtest feedback: two visible exits, dust, decor, RESET PROGRESS
+- Next room and its timer wait until the room-completed (or exit) line has been read, on every transition (`fb4a5f5`). Numpad Enter submits in menus; DEV label hidden in the final room, ending and credits.
+- Dither (cosmetic a): left as is. No low-risk fix: point filtering is crisp but bands the gradients; snapping the canvas to an integer scale halves the picture at 1366x768.
+- Dust bigger, more, a bit longer, 1-bit, behind every figure (`745670d`). Decor bolder (3 px strokes) but never a ledge/step/ladder (`ceaf6e7`).
+- Exit system (`a44a2cf`, `483097a`): exits per legend symbol (X, O); lit lamp over real exits, dark over the fake; `on exit-<symbol>` narrator lines; EXITS FOUND x/14 across all runs, own save; one symbol in two places is a parser error.
+- RESET PROGRESS on the title screen, confirmation with NO as default, Esc cancels (`318ac31`).
+- Two real exits in 1-3, 1-4, 2-1, 2-3, 3-1, 3-2 (one commit per room, each reviewed by rev-rooms against the FULL echo budget incl. echoes frozen mid-air). Echo limits changed to close mid-air bridges to the other exit: 2-1 3 -> 1, 3-2 3 -> 2. Accepted same-exit variants: 1-4 one mid-air echo to O; 2-1 one mid-air echo to O; 3-1 a 3-echo mid-air tower to X (skips the error); 2-1 O also reachable after an echo stood on the stripes.
+- Reviewer's correction: a full jump peaks at about 2.64 tiles (no gravity on the jump step), not 2.5; all room notes and margins rechecked.
+- Per-exit narrator lines in the game as drafts (`c6b2f9a`), awaiting Ece's approval (`docs/drafts/exit-lines.md`).
+- Strict test on: exactly X and O in every two-exit room, 14 real exits (`bc429e7`).
+- Mac lost power during the exit work (second time today): nothing committed was lost; stale Unity lock removed; the half-done rooms were finished and committed one by one.
+- Lead lapse: ld-rooms' 3-1 run finished at 17:41 without a report and the lead waited until Ece asked at 20:12. Rule added (`tasks/lessons.md`): check a helper's run output yourself.
+- Suites (muted): EditMode 1017/1017, PlayMode 197/197. Release and demo WebGL rebuilt: 0 errors, only the accepted warnings.
+- Muted browser QA (qa-exits, headless Chrome --mute-audio + ?mute, port 8765/8766, not 8000): pass on all items. Both exits visible and lit in every two-exit room, fake EXIT in 2-3 dark; dust visible; RESET PROGRESS with real mouse clicks (NO default, Esc cancels, survives reload); 1-3 route B played for real to exit O with its line; both endings with "EXITS FOUND 1/14", DEV label hidden; Numpad Enter; 0 console errors. Contact sheets `docs/preview/rooms-after.png` and `rooms-before-after.png` (before = Dec 28 sheet).
+
 ## 2026-12-29 — Ece's answers, HUD fix, muted Safari check
 - Answers Q33, Q35, Q37, Q38, Q39, Q40 recorded in `docs/DECISIONS.md`. Q34 (new narrator lines) still open: table sent to Ece.
 - Q39: 1-4 end line is now "Past the door. Let us not count the plates. I never do."
