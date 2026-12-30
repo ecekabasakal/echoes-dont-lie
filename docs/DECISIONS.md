@@ -259,3 +259,5 @@ Q34 (approve the new narrator lines) is still open.
 |---|---|---|---|
 | — | 3-2 "echo steps off the plate" | Not a bug: it is the room's forged echo (the lie). Explained to Ece; open: make the tell easier to read if it still feels like a bug. | Lead |
 | — | Fast-forward | **Hold F** speeds time up **3x**, only while the player stands still (any move or jump input ends it at once). Look: two blinking arrows `>>` at the top centre and a light VHS fast-forward look (tracking lines rolling down, small sideways jitter), 1-bit. Sounds play faster and higher. | Ece |
+| — | Fast-forward resume | **Mix:** after a move/jump stop, standing still with F held brings 3x back; after a loop restart (R, C, timeout, death), pause/resume, room load or focus loss, F must be released and pressed again. | Ece |
+| — | Fast-forward on gamepad | Hold the **right shoulder** (RB / R1). | Ece |
