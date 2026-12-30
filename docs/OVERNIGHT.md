@@ -1,5 +1,11 @@
 # Overnight log — 2026-12-27 → 12-28 (polish night)
 
+## 2026-12-30 — Fast-forward
+- 3-2 report ("my echo steps off the plate"): not a bug, it is the room's forged echo (the lie). Explained to Ece.
+- Fast-forward (`8354b9c`): hold F / right shoulder = 3x while standing still; move/jump ends it the same frame; re-press after loop restart, pause or room load; narrator lines keep normal speed; off in the final room. Look: blinking `>>`, tape tracking lines, 1-2 px sideways jitter (through CameraShake, returns to rest). Built by ge-ff (mechanics) and ve-ff (look) in parallel; reviewed by rev-ff (no blockers, minors fixed incl. a no-flicker test on the 2-1 platform and the 2-3 lift).
+- Suites (muted): EditMode 1043/1043, PlayMode 218/218 (one earlier failure was a 9.5-minute stall when the display slept; Unity runs now use caffeinate). Demo and release WebGL rebuilt: 0 errors, 0 warnings.
+- Muted browser QA (qa-ff, headless Chrome --mute-audio + ?mute): the look renders and the timer runs about 3x in 1-1 and 3-2, nothing lingers on release. The helper hit its usage limit before finishing the R / pause / narrator / final-room checks in the browser; those rules are covered by PlayMode tests. Its leftover Chrome and servers (8765/8766) were stopped by the lead.
+
 ## 2026-12-29 (afternoon/evening) — Ece's playtest feedback: two visible exits, dust, decor, RESET PROGRESS
 - Next room and its timer wait until the room-completed (or exit) line has been read, on every transition (`fb4a5f5`). Numpad Enter submits in menus; DEV label hidden in the final room, ending and credits.
 - Dither (cosmetic a): left as is. No low-risk fix: point filtering is crisp but bands the gradients; snapping the canvas to an integer scale halves the picture at 1366x768.
