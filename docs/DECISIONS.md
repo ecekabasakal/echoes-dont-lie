@@ -252,3 +252,10 @@ Q34 (approve the new narrator lines) is still open.
 | — | Exits found | The end summary shows "EXITS FOUND x/y" next to the lie count, counted **across all runs**: every different real exit ever used, in its own small save that survives finishing the game. | Ece |
 | — | Livelier rooms | The difference must be visible at a glance: more shape and height in the rooms, stronger details, no clutter, readability first. | Ece |
 | — | Reset progress | The title screen gets a **RESET PROGRESS** option with a confirmation, so the game can be shown fresh (e.g. to the instructor): it clears the saved run and the exits found. | Ece |
+
+## 2026-12-30 — Fast-forward (Ece)
+
+| # | Topic | Decision | By |
+|---|---|---|---|
+| — | 3-2 "echo steps off the plate" | Not a bug: it is the room's forged echo (the lie). Explained to Ece; open: make the tell easier to read if it still feels like a bug. | Lead |
+| — | Fast-forward | **Hold F** speeds time up **3x**, only while the player stands still (any move or jump input ends it at once). Look: two blinking arrows `>>` at the top centre and a light VHS fast-forward look (tracking lines rolling down, small sideways jitter), 1-bit. Sounds play faster and higher. | Ece |
