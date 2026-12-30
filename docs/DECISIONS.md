@@ -262,3 +262,14 @@ Q34 (approve the new narrator lines) is still open.
 | — | Fast-forward resume | **Mix:** after a move/jump stop, standing still with F held brings 3x back; after a loop restart (R, C, timeout, death), pause/resume, room load or focus loss, F must be released and pressed again. | Ece |
 | — | Fast-forward on gamepad | Hold the **right shoulder** (RB / R1). | Ece |
 | — | Fast-forward and the narrator | Narrator lines always type and hold at normal speed, even while time runs 3x. | Ece |
+| — | Exit lines | **Approved**, all 12; 2-3 X uses the alternative "Up and out on the left. The big letters will be disappointed." Draft marks removed. | Ece |
+| — | Echo limits | 2-1 at 1 and 3-2 at 2 **approved**; the accepted same-exit shortcuts stay. | Ece |
+| — | Look | 2-3 lamps OK. 3-2's short pipe before door A removed (read like a ledge). Dust keeps its fade. Dither stays. | Ece |
+| — | Fast-forward | Tested by Ece: OK. | Ece |
+| — | Backup branch | Delete `backup/wip-exits` on GitHub. | Ece |
+| — | PLAY AGAIN | After either ending and the summary: PLAY AGAIN (new run from 1-1) or TITLE. Keyboard, mouse and gamepad. The exits-found record stays. | Ece |
+| — | Challenge mode | Time trial, unlocked by finishing the game once ("CHALLENGE UNLOCKED" on the end screen, CHALLENGE on the title); RESET PROGRESS locks it again and clears best times. Same rooms, rules, limits and exits (either exit counts); F allowed. Run timer from the start of 1-1 to the moment an ending starts in 3-4; room restarts and C don't stop it. HUD shows the run time, never over walls. Narrator lines can be skipped with a key; in challenge mode rooms don't wait for lines. End summary: total, per-room times, best, NEW RECORD, lie count and exits; bests in the exits save. One or two narrator lines for challenge / new record (max 70 chars, to Ece before merging). Pause: Resume / Restart run / Quit to title. | Ece |
+| Q41 | Challenge run clock | Real time minus pauses, so fast-forward makes a run faster. | Ece |
+| Q42 | Skipping lines | Enter / gamepad East (B, Circle) skips the current narrator line in challenge AND normal mode; in normal mode a skipped room-completed line lets the next room start at once. | Ece |
+| Q43 | Challenge pause menu | Resume / Restart room / Restart run / Quit to title (the run timer keeps going on Restart room). | Ece |
+| Q44 | Best times | One best total time; the summary shows this run's per-room times next to it. | Ece |
