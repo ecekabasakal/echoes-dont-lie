@@ -73,7 +73,7 @@
 The first rooms teach Move/Jump, R and hold C on screen, and a HUD line is always visible: "R END LOOP · HOLD C CLEAR ECHOES · HOLD F FAST · ESC PAUSE" (wording placeholder, Q22). The HUD also shows the timer and "MEMORIES used/max" (hidden when a room allows no echoes).
 
 ### 2.8 Structure and screens
-Title (NEW TEST / CONTINUE [NO MEMORY FOUND] / QUIT; QUIT hidden in WebGL, Q26) → 1-1 … 3-2 → 3-4 → ending text → credits → lie summary → BACK TO TITLE. Pause: Resume / Restart room / Quit. No settings menu.
+Title (NEW TEST / CONTINUE [NO MEMORY FOUND] / QUIT; QUIT hidden in WebGL, Q26) → 1-1 … 3-2 → 3-4 → ending text → credits → lie summary (with EXITS FOUND) → PLAY AGAIN (new run from 1-1) / TITLE. The title also offers RESET PROGRESS (with a confirmation) when there is progress to reset. Pause: Resume / Restart room / Quit. No settings menu.
 
 ### 2.9 Audio
 Short retro 1-bit sound effects for every event, all synthesized in code (`Assets/_Project/Scripts/Audio/`, list in `docs/CREDITS.md`): jump, land, "whoops" when the player falls off a ledge without jumping, a sad "wah-wah" on death (also CLOSE GAME), a rewind at the end of a loop with a chime when it becomes an echo, a quieter crunch when an echo dies, a glitch when an echo vanishes in a closed door, plate on/off clicks, door open/close, room complete, narrator line cue and typing blips, "a-ha" when a lie is caught, the fake crash, the fake-exit vanish, the two endings (obey: slow falling notes over a fading drone; disobey: rising and opening) and menu move/confirm. Mix: rare important sounds loudest, frequent small ones (plates, landing, blips) quietest, an echo's sounds quieter than the player's; at most 6 at once, with a repeat guard per sound (details in DECISIONS 2026-12-26). No music.

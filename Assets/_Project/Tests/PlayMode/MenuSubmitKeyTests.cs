@@ -10,7 +10,7 @@ using UnityEngine.TestTools;
 namespace Echoes.Tests
 {
     // Enter and Numpad Enter both choose the selected menu entry (decision 2026-12-29). Every menu (title, pause,
-    // end of demo, the ending's BACK TO TITLE) is a MenuView/OverlayScreen driven by the UI module that
+    // end of demo, the ending summary's PLAY AGAIN / TITLE) is a MenuView/OverlayScreen driven by the UI module that
     // UIFactory.EnsureEventSystem sets up, so one menu here covers them all. Real key presses on a test keyboard.
     public class MenuSubmitKeyTests : InputTestFixture
     {

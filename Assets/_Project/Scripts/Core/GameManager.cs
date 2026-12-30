@@ -27,13 +27,14 @@ namespace Echoes.Core
     // the next room. The lie bookkeeping (LieLedger) is saved with the progress and shown on the end screen.
     //
     // Final room (3-4, a room with a cracked wall): no lamp, no HUD, its exit does not complete the room;
-    // Ending.FinalRoom runs it and the ending (credits, summary, back to title). The previous room's completed
+    // Ending.FinalRoom runs it and the ending (credits, summary, PLAY AGAIN / TITLE). The previous room's completed
     // line plays on; FinalRoom holds the countdown until it has finished (Q29.5 b). The end-of-demo screen
     // shows only if the room list ends without a final room.
     public sealed class GameManager : MonoBehaviour
     {
         public const string EndOfDemoHeading = "END OF DEMO";
-        public const string BackToTitleLabel = "BACK TO TITLE";
+        public const string PlayAgainLabel = "PLAY AGAIN";
+        public const string TitleLabel = "TITLE";
         public const string PausedHeading = "PAUSED";
         public const string ResumeLabel = "RESUME";
         public const string RestartRoomLabel = "RESTART ROOM";
@@ -203,7 +204,7 @@ namespace Echoes.Core
 
             // Clear: the last room's fixed camera background shows through (the room and player are gone by then).
             EndScreen = OverlayScreen.Create(transform, "EndOfDemo", EndOfDemoHeading, Color.clear, 30);
-            EndScreen.Add(BackToTitleLabel, QuitToTitle);
+            AddEndChoices(EndScreen);
 
             Narrator = NarratorDirector.Create(transform);
 
@@ -420,11 +421,42 @@ namespace Echoes.Core
             if (RoomIndex >= 0) LoadRoom(RoomIndex);
         }
 
-        void QuitToTitle() => SceneFlow.LoadTitle();
+        // A scene load takes effect at the end of the frame: the first of two choices made in one frame (a click
+        // and Enter, TITLE and PLAY AGAIN) wins, the rest do nothing. The new scene brings a new GameManager.
+        bool leaving;
+
+        bool Leave()
+        {
+            if (leaving) return false;
+            leaving = true;
+            return true;
+        }
+
+        void QuitToTitle()
+        {
+            if (Leave()) SceneFlow.LoadTitle();
+        }
 
         // ---------- final room and ending (Ending.FinalRoom) ----------
 
         public void BackToTitle() => QuitToTitle();
+
+        // PLAY AGAIN (decision 2026-12-30): a fresh run from the first room, as the title's NEW TEST (the saved run
+        // and its lie record are cleared; the exits found stay).
+        public void PlayAgain()
+        {
+            if (!Leave()) return;
+            save?.Clear();
+            SceneFlow.StartNewGame();
+        }
+
+        // The choices after a finished run: the ending's summary and the end-of-demo screen. PLAY AGAIN selected.
+        // Either one ends the scene (Leave).
+        public void AddEndChoices(OverlayScreen screen)
+        {
+            screen.Menu.SetDefault(screen.Add(PlayAgainLabel, PlayAgain));
+            screen.Add(TitleLabel, BackToTitle);
+        }
 
         // The credits start: the room, the player, the HUD and the narrator go away; FinalRoom keeps showing the
         // ending screens.

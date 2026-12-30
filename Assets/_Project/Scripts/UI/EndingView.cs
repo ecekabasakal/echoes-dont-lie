@@ -1,4 +1,3 @@
-using System;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -13,7 +12,8 @@ namespace Echoes.UI
     //   Credits:   one screen (OverlayScreen, no menu). CONTENT PENDING Ece's credits decision: title and
     //              "A game by ..." only; the font line ("Fonts: Silkscreen, VT323 (SIL Open Font License)")
     //              is added once the fonts are in.
-    //   Summary:   "You caught X of Y lies.   EXITS FOUND x/y" (GameManager.EndSummary) and BACK TO TITLE.
+    //   Summary:   "You caught X of Y lies.   EXITS FOUND x/y" (GameManager.EndSummary) and the menu
+    //              GameManager.AddEndChoices fills in (PLAY AGAIN / TITLE).
     public sealed class EndingView : MonoBehaviour
     {
         public const int CountdownFontSize = 56;
@@ -41,15 +41,15 @@ namespace Echoes.UI
         public bool EndingTextVisible => endingBand.gameObject.activeSelf;
         public string EndingText => endingText.text;
 
-        public static EndingView Create(Transform parent, string backToTitleLabel, Action backToTitle)
+        public static EndingView Create(Transform parent)
         {
             var canvas = UIFactory.CreateCanvas("Ending", 25, parent);
             var view = canvas.gameObject.AddComponent<EndingView>();
-            view.Build(UIFactory.CreateFrame(canvas.transform), parent, backToTitleLabel, backToTitle);
+            view.Build(UIFactory.CreateFrame(canvas.transform), parent);
             return view;
         }
 
-        void Build(Transform root, Transform parent, string backToTitleLabel, Action backToTitle)
+        void Build(Transform root, Transform parent)
         {
             countdown = UIFactory.CreateText("Countdown", root, "", CountdownFontSize, TextAnchor.UpperCenter, UIFactory.HeadingFont);
             UIFactory.Place(countdown.rectTransform, new Vector2(0.5f, 1f), new Vector2(0f, -CountdownTop), new Vector2(300f, 80f)); // room for the 64 px pop
@@ -67,8 +67,7 @@ namespace Echoes.UI
             // Clear: the final room's fixed camera background shows through (the room and player are gone by then).
             Credits = OverlayScreen.Create(parent, "Credits", CreditsTitle, Color.clear, 30);
             Credits.SetNote(CreditsLine + "\n" + FontsCreditLine); // VT323 25: two 25 px rows, centered on the note box
-            Summary = OverlayScreen.Create(parent, "Summary", "", Color.clear, 30);
-            Summary.Add(backToTitleLabel, backToTitle);
+            Summary = OverlayScreen.Create(parent, "Summary", "", Color.clear, 30); // menu: GameManager.AddEndChoices
         }
 
         public void ShowCountdown(int wholeSeconds)

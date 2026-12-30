@@ -1,3 +1,6 @@
+#if UNITY_EDITOR || UNITY_INCLUDE_TESTS
+using System;
+#endif
 using UnityEngine;
 using UnityEngine.SceneManagement;
 
@@ -15,22 +18,40 @@ namespace Echoes.Core
         // is played directly in the editor.
         public static StartMode PendingStart { get; private set; } = StartMode.Continue;
 
+#if UNITY_EDITOR || UNITY_INCLUDE_TESTS
+        // Tests: called with the scene's name instead of loading it, so a menu choice can be checked without
+        // leaving the test scene (and without touching the player's save). null = load the scene. Not in builds.
+        public static Action<string> LoadSceneOverride { get; set; }
+#endif
+
         public static void StartNewGame()
         {
             PendingStart = StartMode.NewGame;
-            SceneManager.LoadScene(GameScene);
+            Load(GameScene);
         }
 
         public static void Continue()
         {
             PendingStart = StartMode.Continue;
-            SceneManager.LoadScene(GameScene);
+            Load(GameScene);
         }
 
         public static void LoadTitle()
         {
             Time.timeScale = 1f;
-            SceneManager.LoadScene(BootScene);
+            Load(BootScene);
+        }
+
+        static void Load(string scene)
+        {
+#if UNITY_EDITOR || UNITY_INCLUDE_TESTS
+            if (LoadSceneOverride != null)
+            {
+                LoadSceneOverride(scene);
+                return;
+            }
+#endif
+            SceneManager.LoadScene(scene);
         }
 
         // Settings that apply to every scene (Section 6.1: 60 fps target).

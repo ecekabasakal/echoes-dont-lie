@@ -32,7 +32,7 @@ namespace Echoes.Ending
     // countdown (and the instruction, queued behind that line) waits until it has finished typing and its hold,
     // at most PreviousLineHold.MaxSeconds. Input stays off meanwhile (FinalChoice is not armed yet).
     // Summary: "You caught X of Y lies.   EXITS FOUND x/y" (3-4 counts nothing: `lies: not-counted`; exits found
-    // survive the cleared save, GameManager.EndSummary), BACK TO TITLE. When the summary
+    // survive the cleared save, GameManager.EndSummary), PLAY AGAIN / TITLE (GameManager.AddEndChoices). When the summary
     // shows, the save is cleared (GameManager.FinishGame), so the title offers NEW TEST and no CONTINUE.
     [DefaultExecutionOrder(-50)] // after LoopManager (-100), before PlayerController (0): gates this step's input
     public sealed class FinalRoom : MonoBehaviour
@@ -131,7 +131,8 @@ namespace Echoes.Ending
 
             BuildDressing(def);
 
-            view = EndingView.Create(transform, GameManager.BackToTitleLabel, game.BackToTitle);
+            view = EndingView.Create(transform);
+            game.AddEndChoices(view.Summary);
             view.ShowCountdown(choice.WholeSecondsLeft);
 
             playerRenderer = player.GetComponent<SpriteRenderer>();
