@@ -74,8 +74,8 @@
 //   right with the shelf. The old block under the trapdoor (x 10-11) is gone (it was the old B's step).
 // Decor (purely visual, at least 3 tiles above a standable top under it, or beside it): c a short cable from the
 //   corridor ceiling right over plate a (x 1, y 4, 3 above the floor), so the eye goes to the plate where the
-//   forged echo steps off (the tell happens in view); q a short pipe under the corridor ceiling right before door A (x 24-25,
-//   y 4, 3 above the floor, out of the bump hop's arc). Nothing on the upper floor (its ceiling is only 3 above it) or in
+//   forged echo steps off (the tell happens in view). The short pipe before door A was removed (Ece, 2026-12-30: it
+//   read like a ledge). Nothing on the upper floor (its ceiling is only 3 above it) or in
 //   the shaft (B's jump to the shelf goes through it). The game's ceiling lamp is fixed (middle column).
 // Zone Z (x 24-25, y 1-2): the corridor floor right in front of door A. Fires the first time the player reaches
 //   door A. Almost always A is closed then (loop 1 without a holder, or the naive holder's loop 2: the forgery shut
@@ -94,7 +94,7 @@ narrator: Narrator_3_2
 #.XX...........................#
 ########.......................#
 ########TTTTTTTTTT##########...#
-#c......................qqA..###
+#c........................A..###
 #.........................A..###
 #.......................ZZA.####
 #a..P.............##....ZZA.####
@@ -109,7 +109,6 @@ a plate
 A door
 T door
 c decor look=cable
-q decor look=pipe
 Z zone
 
 links:

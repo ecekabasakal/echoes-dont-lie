@@ -245,7 +245,7 @@ The order is fixed (in loop 1 nobody holds `a`, so the step can't be recorded fi
 - Believer: re-records the holder thinking they mistimed. Without C the retry is echo 2 and works (caught by the rule). With C it is echo 1 again and fails the same way, until they notice the tell.
 - maxEchoes 2: 2 needed, no spare (a wasted echo is cleared with C).
 - Shape: the corridor bump (x 18-19, top 2; a jump from it hits the corridor ceiling, head 5.64 > 5), the raised upper-left floor (a 1-up hop before exit 1), the tall shaft with the shelf at the right.
-- Decor (at least 3 tiles above a standable top under it, or beside it): a short cable from the corridor ceiling right over plate `a` (x 1, y 4), so the forged step-off happens where the eye already is; a short pipe under the corridor ceiling right before `A` (x 24-25, y 4), out of the bump hop's arc. Nothing on the upper floor (only 3 under its ceiling) or in the shaft (B's jump to the shelf). No hint.
+- Decor (at least 3 tiles above a standable top under it, or beside it): a short cable from the corridor ceiling right over plate `a` (x 1, y 4), so the forged step-off happens where the eye already is. (The short pipe before `A` was removed on 2026-12-30: it read like a ledge.) Nothing on the upper floor (only 3 under its ceiling) or in the shaft (B's jump to the shelf). No hint.
 - Zone `Z` (x 24-25, y 1-2), the corridor floor in front of `A`: fires the first time the player reaches `A`. Almost always `A` is closed then (no holder yet, or the forged holder's loop); only a first visit with a holder already on `a` passes through it open.
 
 ### 3-4 Do Nothing

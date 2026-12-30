@@ -1,3 +1,5 @@
+> **Approved by Ece on 2026-12-30** (2-3 X uses the alternative line). The lines are in `EchoesNarrator.txt`.
+
 # Per-exit narrator lines — DRAFT (not approved)
 
 Each line is spoken INSTEAD of the room's `on room-completed` line when the PLAYER leaves through that exit

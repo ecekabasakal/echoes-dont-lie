@@ -75,9 +75,7 @@ say: Your echo is solid on top. Only on top.
 on first-echo: Now wait under the ledge. Then use yourself as a step.
 on loop-limit: All your echoes are used. Hold C to start fresh.
 on room-completed: You stood on your own head. Not everyone can say that.
-// draft (exit lines, awaiting Ece's approval)
 on exit-X: You stood on your own head. Not everyone can say that.
-// draft (exit lines, awaiting Ece's approval)
 on exit-O: Two of you, stacked. I hope nobody looked down.
 // draft (Q34)
 on player-on-echo: Mind your feet. That one is you.
@@ -92,9 +90,7 @@ on first-echo: One plate. Now the other one.
 on lie-caught: Hm. It opened. I must have counted twice.
 on loop-limit: You used them all. Was the second one worth it?
 on room-completed: Past the door. Let us not count the plates. I never do.
-// draft (exit lines, awaiting Ece's approval)
 on exit-X: Past the door. Let us not count the plates. I never do.
-// draft (exit lines, awaiting Ece's approval)
 on exit-O: Over the door, not through it. Doors have feelings too.
 // draft (Q34): zone Z is on plate b's ledge.
 on zone-Z: The other plate. Out of the way, as usual.
@@ -111,9 +107,7 @@ on echo-survived-deadly: The striped floor kills on contact. Your memory is wron
 on loop-limit: No echoes left. Now you have to believe something.
 // draft (Q34): reworded so it fits route B too
 on room-completed: You got past the stripes. I am sure they were deadly once.
-// draft (exit lines, awaiting Ece's approval)
 on exit-X: You got past the stripes. I am sure they were deadly once.
-// draft (exit lines, awaiting Ece's approval)
 on exit-O: You took the high road. Under the ceiling, of all places.
 // draft (Q34): zone Z is the row right above the striped floor (fires when the player steps on the stripes).
 on zone-Z: Step off. Slowly. I will pretend I did not see.
@@ -130,9 +124,7 @@ on fake-exit-echo: Your echo left. It went somewhere better, I am sure.
 on first-death: Careful. The exit will still be there.
 on loop-limit: No echoes left. The sign is still very clear.
 on room-completed: That was a door too. I never said it was the only one.
-// draft (exit lines, awaiting Ece's approval)
-on exit-X: You took the lift. The ledge on the right is still waiting.
-// draft (exit lines, awaiting Ece's approval)
+on exit-X: Up and out on the left. The big letters will be disappointed.
 on exit-O: That was a door too. I never said it was the only one.
 // draft (Q34): zone Z lies between plate a and the fake EXIT.
 on zone-Z: Right in front of you. Do not keep it waiting.
@@ -152,9 +144,7 @@ on close-button: You are still here. How strange. Try again.
 on first-echo: Please do not stand on the error message.
 on loop-limit: No echoes left. Closing the game is still an option.
 on room-completed: You climbed out of a crash. I will note that.
-// draft (exit lines, awaiting Ece's approval)
 on exit-X: You climbed out of a crash. I will note that.
-// draft (exit lines, awaiting Ece's approval)
 on exit-O: You stayed away from the error. Thank you. That was tidy.
 // draft (Q34): zone Z is the row right above the crash dialog's title bar.
 on zone-Z: This is embarrassing. Please do not read it.
@@ -169,9 +159,7 @@ on forged-stepped-off: It stepped off. You did that. Do you not remember?
 on first-death: You fell. Your echo did not push you. Why would it?
 on loop-limit: No echoes left. At least they are all yours.
 on room-completed: So now you watch yourself. Good. Keep watching.
-// draft (exit lines, awaiting Ece's approval)
 on exit-X: So now you watch yourself. Good. Keep watching.
-// draft (exit lines, awaiting Ece's approval)
 on exit-O: You held the door and climbed out. You and you, together.
 // draft (Q34): zone Z is right in front of door A (first visit: usually closed, sometimes open).
 on zone-Z: Everything here depends on you. All of you.
