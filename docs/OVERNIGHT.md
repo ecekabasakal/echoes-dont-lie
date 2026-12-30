@@ -1,5 +1,12 @@
 # Overnight log — 2026-12-27 → 12-28 (polish night)
 
+## 2026-12-30/31 — Ece's answers, PLAY AGAIN, challenge mode
+- Ece's answers applied (`1b7adc6`, `214ad8d`): 12 exit lines final (2-3 X = the alternative), 3-2 corridor pipe removed, echo limits and shortcuts kept, dust fade and dither kept. `backup/wip-exits` deleted on GitHub.
+- PLAY AGAIN / TITLE after both endings and on the end-of-demo screen (`066d5f8`): keyboard, real mouse clicks, gamepad; exits record kept; first choice in a frame wins. Built by ge-again, reviewed by rev-again (no blockers; minors fixed).
+- Challenge mode (`3a963db`): unlock by finishing the game; separate from the normal save; run clock (real time minus pauses, double precision, exact to the centisecond) in the HUD (ve-timer); skip key Enter / East in both modes; no waiting for lines in challenge; pause menu RESUME / RESTART ROOM / RESTART RUN / QUIT TO TITLE; focus loss pauses a challenge run; summary with total, room times, BEST, NEW RECORD; two draft narrator lines awaiting Ece. Decisions Q41-Q45 and the follow-ups in DECISIONS.md. Reviewed by rev-challenge (no blockers; clock drift, rounding and dead code fixed).
+- Suites (muted): EditMode 1109/1109, PlayMode 273/273 (incl. a full challenge playthrough). Demo and release WebGL rebuilt: 0 errors, 0 warnings.
+- Muted browser QA (qa-challenge, headless Chrome --mute-audio + ?mute, ports 8765/8766): all 10 items pass (unlock, PLAY AGAIN by mouse, TITLE by Enter, title order, HUD run time, F, skip in both modes, challenge pause menu, focus pause incl. a real tab switch, PgDn ignored, RESET locks it, release build). The full challenge summary was not reached in the browser (covered by PlayMode tests and layout tests).
+
 ## 2026-12-30 — Fast-forward
 - 3-2 report ("my echo steps off the plate"): not a bug, it is the room's forged echo (the lie). Explained to Ece.
 - Fast-forward (`8354b9c`): hold F / right shoulder = 3x while standing still; move/jump ends it the same frame; re-press after loop restart, pause or room load; narrator lines keep normal speed; off in the final room. Look: blinking `>>`, tape tracking lines, 1-2 px sideways jitter (through CameraShake, returns to rest). Built by ge-ff (mechanics) and ve-ff (look) in parallel; reviewed by rev-ff (no blockers, minors fixed incl. a no-flicker test on the 2-1 platform and the 2-3 lift).
