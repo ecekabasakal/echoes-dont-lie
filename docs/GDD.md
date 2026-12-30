@@ -67,9 +67,10 @@
 | Jump | Space / W / ↑ | South button |
 | End loop (record echo) | R | West button |
 | Clear echoes | C (hold 1 s) | North button (hold) |
+| Fast-forward 3x (only while standing still) | F (hold) | Right shoulder (hold) |
 | Pause | Esc | Start |
 
-The first rooms teach Move/Jump, R and hold C on screen, and a HUD line is always visible: "R END LOOP · HOLD C CLEAR ECHOES · ESC PAUSE" (wording placeholder, Q22). The HUD also shows the timer and "MEMORIES used/max" (hidden when a room allows no echoes).
+The first rooms teach Move/Jump, R and hold C on screen, and a HUD line is always visible: "R END LOOP · HOLD C CLEAR ECHOES · HOLD F FAST · ESC PAUSE" (wording placeholder, Q22). The HUD also shows the timer and "MEMORIES used/max" (hidden when a room allows no echoes).
 
 ### 2.8 Structure and screens
 Title (NEW TEST / CONTINUE [NO MEMORY FOUND] / QUIT; QUIT hidden in WebGL, Q26) → 1-1 … 3-2 → 3-4 → ending text → credits → lie summary → BACK TO TITLE. Pause: Resume / Restart room / Quit. No settings menu.

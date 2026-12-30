@@ -535,5 +535,36 @@ namespace Echoes.Tests.Audio
             Assert.AreEqual(2, sfx.PlayCount(SfxSound.Jump));
             Assert.AreSame(voice, sfx.VoiceOf(SfxSound.Jump), "never stacks copies of itself");
         }
+
+        // ---------- fast-forward ----------
+
+        [Test]
+        public void Pitch_PlaysNewSoundsFasterAndHigher_AndTheirVoicesFreeUpSooner()
+        {
+            sfx.Pitch = Echoes.Core.FastForward.SfxPitch;
+            Assert.IsTrue(sfx.Play(SfxSound.LoopEnd));
+            Assert.AreEqual(Echoes.Core.FastForward.SfxPitch, sfx.VoiceOf(SfxSound.LoopEnd).pitch, 1e-6f);
+
+            // The voice is free once the sped-up clip has finished (at pitch 1 it would still play): the next sound
+            // takes it (free voices are taken in order) instead of another one.
+            var voice = sfx.VoiceOf(SfxSound.LoopEnd);
+            now += sfx.ClipFor(SfxSound.LoopEnd).length / Echoes.Core.FastForward.SfxPitch + 0.01f;
+            Assert.IsTrue(sfx.Play(SfxSound.Jump));
+            Assert.AreSame(voice, sfx.VoiceOf(SfxSound.Jump));
+
+            sfx.Pitch = 1f;
+            now += 5f;
+            Assert.IsTrue(sfx.Play(SfxSound.Jump));
+            Assert.AreEqual(1f, sfx.VoiceOf(SfxSound.Jump).pitch, "back to normal");
+        }
+
+        [Test]
+        public void Unbind_ResetsThePitch()
+        {
+            sfx.Pitch = Echoes.Core.FastForward.SfxPitch;
+            sfx.Unbind();
+            Assert.AreEqual(1f, sfx.Pitch);
+            sfx.Bind(null, loop, null);
+        }
     }
 }

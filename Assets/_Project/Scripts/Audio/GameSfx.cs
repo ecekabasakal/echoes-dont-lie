@@ -38,7 +38,7 @@ namespace Echoes.Audio
     // VoiceCount sounds play at once: a sound restarts its own voice if it is still playing, else takes a free
     // voice, else the voice of the least important playing sound (SfxCue.Priority), else it is skipped. Each
     // sound has a repeat guard (SfxCue.MinInterval), so many plates or doors switching together never stack.
-    // Nothing allocates per frame.
+    // Nothing allocates per frame. Pitch (fast-forward) plays every new sound faster and higher.
     // WebGL: the browser keeps audio locked until the first click / key; sounds before that are lost silently.
     // Editor and development builds log "[Sfx] <name>" for every sound played (browser console check).
     [DefaultExecutionOrder(200)] // FixedUpdate after the player and the platform carry: reads the step's result
@@ -75,6 +75,15 @@ namespace Echoes.Audio
         FinalChoice choice;
         bool roomCompletePlayed;
         bool playerVanishedThisLoop;
+
+        // Playback speed and pitch of every sound started from now on (fast-forward: faster and higher; the clips'
+        // peaks, and so the MaxPeak mix, are unchanged). Unbind sets it back to 1.
+        public float Pitch
+        {
+            get => pitch;
+            set => pitch = Mathf.Max(0.1f, value);
+        }
+        float pitch = 1f;
 
         // Tests: a fixed clock instead of Time.unscaledTime.
         public Func<float> Clock { get; set; }
@@ -204,6 +213,7 @@ namespace Echoes.Audio
             queue = null;
             cadence.Reset();
             fall.Reset();
+            pitch = 1f;
         }
 
         // A freshly built room (after its narration began). narration may be null (no script).
@@ -390,7 +400,7 @@ namespace Echoes.Audio
         void LateUpdate()
         {
             var line = queue != null ? queue.Current : null;
-            if (cadence.Update(line != null ? line.Text : null, queue != null ? queue.VisibleChars : 0, Time.deltaTime, out int variant))
+            if (cadence.Update(line != null ? line.Text : null, queue != null ? queue.VisibleChars : 0, narrator != null ? narrator.DeltaTime : Time.deltaTime, out int variant))
                 Play(SfxSound.Blip, 1f, variant);
         }
 
@@ -415,9 +425,10 @@ namespace Echoes.Audio
             var source = voices[v];
             source.clip = clip;
             source.volume = volume;
+            source.pitch = pitch;
             source.Play();
             voiceSound[v] = i;
-            voiceEnd[v] = now + clip.length;
+            voiceEnd[v] = now + clip.length / pitch;
             lastVoice[i] = v;
             playCounts[i]++;
             TotalPlays++;

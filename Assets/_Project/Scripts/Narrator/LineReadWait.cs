@@ -26,7 +26,7 @@ namespace Echoes.Narrator
 
         public void Cancel() => line = null;
 
-        // Once per frame with the narrator's queue (scaled time, like the queue's own Tick). True while the
+        // Once per frame with the narrator's queue (narrator time, like the queue's own Tick). True while the
         // room switch must still wait.
         public bool Waiting(NarratorQueue queue, float dt)
         {

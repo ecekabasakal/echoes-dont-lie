@@ -15,6 +15,9 @@ namespace Echoes.Style
     // snap keeps it). Whole reference pixels; a new kick replaces a weaker one and
     // never adds to it. Screen-space overlay canvases are not moved. Scaled time: frozen while paused, and the
     // owner's Blocked check (pause, ending) cancels it outright.
+    // JitterPx is a second, independent offset (fast-forward's tape jitter, UI/FastForwardView), added to the
+    // shake in the same Apply/Restore pair so the two never fight over the transform. Its owner sets it and
+    // zeroes it; Stop() leaves it alone.
     [RequireComponent(typeof(Camera))]
     public sealed class CameraShake : MonoBehaviour
     {
@@ -39,6 +42,7 @@ namespace Echoes.Style
 
         public bool IsShaking => amplitudePx > 0 && elapsed < duration;
         public Vector2Int OffsetPx { get; private set; }
+        public Vector2Int JitterPx { get; set; }
 
         public static CameraShake For(Camera camera)
         {
@@ -110,9 +114,10 @@ namespace Echoes.Style
         // Public for EditMode tests (no rendering there): Apply before drawing, Restore after.
         public void Apply()
         {
-            if (applied || OffsetPx == Vector2Int.zero) return;
+            var total = OffsetPx + JitterPx;
+            if (applied || total == Vector2Int.zero) return;
             restPosition = transform.position;
-            transform.position = restPosition + new Vector3(OffsetPx.x / PixelsPerUnit, OffsetPx.y / PixelsPerUnit, 0f);
+            transform.position = restPosition + new Vector3(total.x / PixelsPerUnit, total.y / PixelsPerUnit, 0f);
             applied = true;
         }
 

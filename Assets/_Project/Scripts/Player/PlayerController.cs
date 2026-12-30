@@ -45,6 +45,8 @@ namespace Echoes.Player
         public bool IsFrozen { get; private set; }
         // Standing on an echo's head this step (grounded, with a head under the feet).
         public bool IsOnEcho { get; private set; }
+        // A jump press waiting for the next FixedUpdate (a tap can be released before any step has run).
+        public bool JumpQueued => _jumpQueued;
 
         public bool InputEnabled
         {

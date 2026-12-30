@@ -183,6 +183,60 @@ namespace Echoes.Tests.Style
             Assert.IsEmpty(failures, id + " (" + def.Width + "x" + def.Height + " tiles):\n" + string.Join("\n", failures));
         }
 
+        // Fast-forward's ">>" (UI/FastForwardView) sits clear of every HUD element and of the room's tiles, on
+        // screen at every size above, and its text fits its rect (so the rect check covers the glyphs).
+        [TestCaseSource(nameof(RoomIds))]
+        public void FastForwardArrows_ClearOfHudAndRoomTiles_OnScreen(string id)
+        {
+            var def = Load(id);
+            if (def.IsFinalRoom) return;
+            var hud = CreateHud(def);
+            hud.SetRoom(def);
+            Assert.IsEmpty(ArrowsOverlaps(hud, RoomOnScreen, def), id);
+        }
+
+        // The widest MEMORIES row (8 slots) still leaves the arrows clear.
+        [Test]
+        public void FastForwardArrows_ClearOfHud_WithAllSlots()
+        {
+            var hud = CreateHud(null);
+            Assert.AreEqual(HudView.MaxSlots, hud.VisibleSlotCount);
+            Assert.IsEmpty(ArrowsOverlaps(hud, null, null));
+        }
+
+        List<string> ArrowsOverlaps(HudView hud, System.Func<LevelDefinition, Vector2Int, Rect> roomOnScreen, LevelDefinition def)
+        {
+            var host = new GameObject("FastForward");
+            host.transform.SetParent(root.transform, false);
+            var ff = FastForwardView.Attach(host, () => true);
+            ff.Tick(0f);
+            Assert.IsTrue(ff.ArrowsLit);
+            var label = ff.ArrowsLabel;
+            Assert.AreSame(UIFactory.HeadingFont, label.font);
+            Assert.LessOrEqual(label.preferredWidth, ff.ArrowsRect.rect.width + Eps, "arrows text fits its rect");
+            Assert.LessOrEqual(label.preferredHeight, ff.ArrowsRect.rect.height + Eps);
+            var arrowsFrame = FrameRect(ff.Frame, ff.ArrowsRect);
+            Assert.GreaterOrEqual(UIFactory.ReferenceHeight - arrowsFrame.yMin, 0f);
+            Assert.LessOrEqual(UIFactory.ReferenceHeight - arrowsFrame.yMin, RoomFraming.BandTop, "inside the HUD band");
+
+            var scaler = hud.GetComponent<CanvasScaler>();
+            var ffScaler = ff.Frame.GetComponentInParent<CanvasScaler>();
+            var failures = new List<string>();
+            foreach (var size in ScreenSizes)
+            {
+                var arrows = UiOnScreen(ffScaler, ff.Frame, ff.ArrowsRect, size);
+                var others = new List<(string, Rect)>();
+                foreach (var rt in hud.FixedRects)
+                    others.Add(("HUD " + rt.name, UiOnScreen(scaler, hud.Frame, rt, size)));
+                if (roomOnScreen != null) others.Add(("room tiles", roomOnScreen(def, size)));
+                var tolerance = Eps * Mathf.Min(size.x / UIFactory.ReferenceWidth, size.y / UIFactory.ReferenceHeight);
+                foreach (var (what, r) in others)
+                    if (arrows.xMin < r.xMax - tolerance && r.xMin < arrows.xMax - tolerance && arrows.yMin < r.yMax - tolerance && r.yMin < arrows.yMax - tolerance)
+                        failures.Add($"{size.x}x{size.y}: arrows {arrows} over {what} {r}");
+            }
+            return failures;
+        }
+
         // The room's tile bounds in screen pixels: Pixel Perfect Camera, stretch-fill crop (the 1280x720 view
         // scaled to fit, centred), camera at RoomFraming.CameraCenter.
         static Rect RoomOnScreen(LevelDefinition def, Vector2Int screen)

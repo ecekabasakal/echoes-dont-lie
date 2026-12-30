@@ -19,7 +19,7 @@ namespace Echoes.UI
     // Texts are rebuilt only when a shown value changes (no per-frame allocations).
     public sealed class HudView : MonoBehaviour
     {
-        public const string ControlsLine = "R END LOOP · HOLD C CLEAR ECHOES · ESC PAUSE";
+        public const string ControlsLine = "R END LOOP · HOLD C CLEAR ECHOES · HOLD F FAST · ESC PAUSE";
         public const int ControlsFontSize = 25;
         public const float ControlsBottom = 4f;
         public const float ControlsHeight = 22f;

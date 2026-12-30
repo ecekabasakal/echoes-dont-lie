@@ -83,6 +83,7 @@ namespace Echoes.Core
         public Echoes.Audio.GameSfx Sfx { get; private set; }
         public Camera GameCamera => gameCamera != null ? gameCamera : Camera.main;
         public DevRoomJump DevJump { get; private set; } // null in release builds
+        public FastForward FastForward { get; private set; }
 
         public void SetCatalog(RoomCatalog roomCatalog, Camera cam)
         {
@@ -209,6 +210,9 @@ namespace Echoes.Core
             Sfx = Echoes.Audio.GameSfx.Ensure(); // sound effects (persistent: menu sounds survive scene loads)
             Sfx.Bind(Player, Loop, Narrator);
             DevJump = DevRoomJump.Attach(this); // editor and development builds only
+            FastForward = gameObject.AddComponent<FastForward>(); // hold F while standing still: 3x
+            FastForward.Bind(this);
+            FastForwardView.Attach(gameObject, () => FastForward != null && FastForward.IsActive, GameCamera); // >> and tape jitter
         }
 
         // Narrator data and the saved lie bookkeeping, once (before the first room).
@@ -286,6 +290,7 @@ namespace Echoes.Core
 
         void UnloadRoom()
         {
+            if (FastForward != null) FastForward.Interrupt();
             if (room == null) return;
             if (Final != null) Final.RoomUnloaded();
             if (Narrator != null) Narrator.EndRoom(keepNarratorLine);
@@ -307,6 +312,7 @@ namespace Echoes.Core
         void OnRoomCompleted(Exit exit)
         {
             if (advancePending || !Loop.IsRunning) return;
+            FastForward.Interrupt(); // the completed line is read at 1x
             save?.Exits.MarkFound(ExitsFound.IdFor(room.Definition.Id, exit.Symbol)); // EXITS FOUND, across runs
             Loop.StopRoom();
             Player.InputEnabled = false;
@@ -331,7 +337,7 @@ namespace Echoes.Core
                 Bridge.InputBlocked = false;
             }
 
-            if (!advancePending || completedLineWait.Waiting(Narrator.Queue, Time.deltaTime)) return;
+            if (!advancePending || completedLineWait.Waiting(Narrator.Queue, Narrator.DeltaTime)) return;
             advancePending = false;
             int next = sequence.Next(RoomIndex);
             if (next == RoomSequence.EndOfDemo) ShowEndOfDemo();
@@ -382,7 +388,8 @@ namespace Echoes.Core
         {
             if (paused == value) return;
             paused = value;
-            Time.timeScale = value ? 0f : 1f;
+            if (value) FastForward.Interrupt();
+            ApplyTimeScale();
             Hud.HintSuppressed = value; // the PAUSED heading would cover it
             if (value)
             {
@@ -396,6 +403,16 @@ namespace Echoes.Core
                 // One frame later, so the button press that resumed doesn't also jump or end the loop.
                 enableInputInFrames = 2;
             }
+        }
+
+        // The one place the game sets Time.timeScale (SceneFlow.LoadTitle and OnDestroy reset it to 1 on the way
+        // out): pause wins, else fast-forward's speed while it is active, else 1. Sounds follow fast-forward.
+        internal void ApplyTimeScale()
+        {
+            bool fast = FastForward != null && FastForward.IsActive;
+            Time.timeScale = FastForward.TimeScaleFor(paused, fast);
+            if (Sfx != null) Sfx.Pitch = fast ? FastForward.SfxPitch : 1f;
+            if (Narrator != null) Narrator.Pace = fast ? 1f / FastForward.Speed : 1f; // lines at normal speed
         }
 
         public void RestartRoom()

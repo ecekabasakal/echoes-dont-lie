@@ -18,6 +18,9 @@ namespace Echoes.Player
 
         public float MoveX => _move != null ? _move.ReadValue<float>() : 0f;
         public bool JumpHeld => _jump != null && _jump.IsPressed();
+        public bool JumpPressedThisFrame => _jump != null && _jump.WasPressedThisFrame();
+        // Hold F / right shoulder: fast-forward (Core.FastForward decides when it applies).
+        public bool FastForwardHeld => _fastForward != null && _fastForward.IsPressed();
 
         /// <summary>
         /// Progress of the "hold C / north button for 1 s" confirmation, for the UI's fill bar:
@@ -32,6 +35,7 @@ namespace Echoes.Player
         InputAction _endLoop;
         InputAction _clearEchoes;
         InputAction _pause;
+        InputAction _fastForward;
 
         void Awake()
         {
@@ -65,6 +69,10 @@ namespace Echoes.Player
             _pause = _map.AddAction("Pause", InputActionType.Button);
             _pause.AddBinding("<Keyboard>/escape");
             _pause.AddBinding("<Gamepad>/start");
+
+            _fastForward = _map.AddAction("FastForward", InputActionType.Button);
+            _fastForward.AddBinding("<Keyboard>/f");
+            _fastForward.AddBinding("<Gamepad>/rightShoulder");
 
             _jump.performed += OnJump;
             _endLoop.performed += OnEndLoop;

@@ -179,9 +179,15 @@ namespace Echoes.Narrator
 
         void OnDestroy() => EndRoom(false);
 
+        // Narrator time: the game's scaled time (it stops while paused) without fast-forward's speed-up: lines
+        // always type and hold at normal speed (decision 2026-12-30). GameManager sets Pace to 1 / FastForward.Speed
+        // while fast-forward is on. The typewriter blips (GameSfx) follow the same time.
+        public float Pace { get; set; } = 1f;
+        public float DeltaTime => Time.deltaTime * Pace;
+
         void Update()
         {
-            queue.Tick(Time.deltaTime);
+            queue.Tick(DeltaTime);
             if (box != null) box.Show(queue);
         }
 
