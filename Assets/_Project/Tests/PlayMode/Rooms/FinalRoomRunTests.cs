@@ -97,6 +97,7 @@ X exit
             if (eventSystem != null) Object.Destroy(eventSystem);
             save?.Clear();
             save?.Exits.ClearAll(); // exits found survive Clear by design
+            save?.Challenge.ClearAll(); // finishing a normal run unlocks challenge mode
         }
 
         IEnumerator WaitUntil(System.Func<bool> condition, string what)

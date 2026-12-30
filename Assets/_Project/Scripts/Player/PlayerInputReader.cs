@@ -15,6 +15,9 @@ namespace Echoes.Player
         public event Action EndLoopPressed;
         public event Action ClearEchoesHeld;
         public event Action PausePressed;
+        // Enter / Numpad Enter / gamepad East: skip the narrator's line (GameManager ignores it while a menu is
+        // open, where the same keys submit / cancel).
+        public event Action SkipLinePressed;
 
         public float MoveX => _move != null ? _move.ReadValue<float>() : 0f;
         public bool JumpHeld => _jump != null && _jump.IsPressed();
@@ -36,6 +39,7 @@ namespace Echoes.Player
         InputAction _clearEchoes;
         InputAction _pause;
         InputAction _fastForward;
+        InputAction _skipLine;
 
         void Awake()
         {
@@ -74,10 +78,16 @@ namespace Echoes.Player
             _fastForward.AddBinding("<Keyboard>/f");
             _fastForward.AddBinding("<Gamepad>/rightShoulder");
 
+            _skipLine = _map.AddAction("SkipLine", InputActionType.Button);
+            _skipLine.AddBinding("<Keyboard>/enter");
+            _skipLine.AddBinding("<Keyboard>/numpadEnter");
+            _skipLine.AddBinding("<Gamepad>/buttonEast");
+
             _jump.performed += OnJump;
             _endLoop.performed += OnEndLoop;
             _clearEchoes.performed += OnClearEchoes;
             _pause.performed += OnPause;
+            _skipLine.performed += OnSkipLine;
         }
 
         void OnEnable() => _map?.Enable();
@@ -90,6 +100,7 @@ namespace Echoes.Player
             _endLoop.performed -= OnEndLoop;
             _clearEchoes.performed -= OnClearEchoes;
             _pause.performed -= OnPause;
+            _skipLine.performed -= OnSkipLine;
             _map.Dispose();
             _map = null;
         }
@@ -98,5 +109,6 @@ namespace Echoes.Player
         void OnEndLoop(InputAction.CallbackContext _) => EndLoopPressed?.Invoke();
         void OnClearEchoes(InputAction.CallbackContext _) => ClearEchoesHeld?.Invoke();
         void OnPause(InputAction.CallbackContext _) => PausePressed?.Invoke();
+        void OnSkipLine(InputAction.CallbackContext _) => SkipLinePressed?.Invoke();
     }
 }

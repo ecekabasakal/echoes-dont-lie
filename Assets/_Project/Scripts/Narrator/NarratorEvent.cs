@@ -22,6 +22,8 @@ namespace Echoes.Narrator
         Disobey,             // final room (3-4): the player moved (lines play glitched, then the narrator is gone)
         Obey,                // final room (3-4): the countdown reached 0 without a move
         PlayerOnEcho,        // the player stood on an echo's head
+        ChallengeStart,      // a challenge run starts in this room: spoken INSTEAD of the room's first line
+        NewRecord,           // final room's script: the challenge summary shows NEW RECORD
     }
 
     // Zone events ("on zone-<symbol>") and exit events ("on exit-<symbol>") are per legend symbol, not in this
@@ -49,6 +51,8 @@ namespace Echoes.Narrator
             "disobey",
             "obey",
             "player-on-echo",
+            "challenge-start",
+            "new-record",
         };
 
         // "on zone-<symbol>: <text>": the player entered the room's zone <symbol> (legend kind 'zone').

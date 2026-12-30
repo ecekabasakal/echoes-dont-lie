@@ -237,6 +237,82 @@ namespace Echoes.Tests.Style
             return failures;
         }
 
+        // Challenge mode's run time (UI/RunTimerView) sits in the HUD band clear of every HUD element, the ">>",
+        // the narrator box and the room's tiles, on screen at every size above, with its widest text inside its rects.
+        [TestCaseSource(nameof(RoomIds))]
+        public void RunTimer_ClearOfHudArrowsAndRoomTiles_OnScreen(string id)
+        {
+            var def = Load(id);
+            if (def.IsFinalRoom) return; // the HUD (and the run timer with it) is hidden there
+            var hud = CreateHud(def);
+            hud.SetRoom(def);
+            Assert.IsEmpty(RunTimerOverlaps(hud, def), id);
+        }
+
+        // The widest MEMORIES row (8 slots) and the arrows showing still leave the run timer clear.
+        [Test]
+        public void RunTimer_ClearOfHudAndArrows_WithAllSlots()
+        {
+            var hud = CreateHud(null);
+            Assert.AreEqual(HudView.MaxSlots, hud.VisibleSlotCount);
+            Assert.IsEmpty(RunTimerOverlaps(hud, null));
+        }
+
+        List<string> RunTimerOverlaps(HudView hud, LevelDefinition def)
+        {
+            var ffHost = new GameObject("FastForward");
+            ffHost.transform.SetParent(root.transform, false);
+            var ff = FastForwardView.Attach(ffHost, () => true);
+            ff.Tick(0f);
+            Assert.IsTrue(ff.ArrowsLit);
+
+            var timer = RunTimerView.Attach(root, () => 5999.99f);
+            timer.Tick();
+            Assert.IsTrue(timer.Visible);
+            Assert.AreEqual(RunTimerView.WidestTime, timer.TimeText);
+            foreach (var label in new[] { timer.TimeLabel, timer.Label })
+            {
+                var rt = label.rectTransform;
+                Assert.LessOrEqual(label.preferredWidth, rt.rect.width + Eps, label.name + " text fits its rect");
+                Assert.LessOrEqual(label.preferredHeight, rt.rect.height + Eps, label.name);
+                var f = FrameRect(timer.Frame, rt);
+                Assert.GreaterOrEqual(UIFactory.ReferenceHeight - f.yMax, 0f, label.name + " inside the frame");
+                Assert.LessOrEqual(UIFactory.ReferenceHeight - f.yMin, RoomFraming.BandTop, label.name + " inside the HUD band");
+            }
+            // The loop label's text fits its (narrowed) rect even at three-digit loops.
+            var loopText = hud.Frame.Find("Loop").GetComponent<Text>();
+            loopText.text = "SECONDS / LOOP 999";
+            Assert.LessOrEqual(loopText.preferredWidth, loopText.rectTransform.rect.width + Eps, "loop label fits");
+
+            var narrator = NarratorBox.Create(root.transform);
+            var scaler = hud.GetComponent<CanvasScaler>();
+            var ffScaler = ff.Frame.GetComponentInParent<CanvasScaler>();
+            var timerScaler = timer.Frame.GetComponentInParent<CanvasScaler>();
+            var narratorScaler = narrator.Box.GetComponentInParent<CanvasScaler>();
+            var failures = new List<string>();
+            foreach (var size in ScreenSizes)
+            {
+                var others = new List<(string, Rect)>();
+                foreach (var rt in hud.FixedRects)
+                    others.Add(("HUD " + rt.name, UiOnScreen(scaler, hud.Frame, rt, size)));
+                others.Add(("arrows", UiOnScreen(ffScaler, ff.Frame, ff.ArrowsRect, size)));
+                others.Add(("narrator box", UiOnScreen(narratorScaler, (RectTransform)narrator.Box.parent, narrator.Box, size)));
+                if (def != null) others.Add(("room tiles", RoomOnScreen(def, size)));
+                var tolerance = Eps * Mathf.Min(size.x / UIFactory.ReferenceWidth, size.y / UIFactory.ReferenceHeight);
+                foreach (var mine in new[] { timer.TimeRectTransform, timer.LabelRectTransform })
+                {
+                    var t = UiOnScreen(timerScaler, timer.Frame, mine, size);
+                    foreach (var (what, r) in others)
+                        if (t.xMin < r.xMax - tolerance && r.xMin < t.xMax - tolerance && t.yMin < r.yMax - tolerance && r.yMin < t.yMax - tolerance)
+                            failures.Add($"{size.x}x{size.y}: {mine.name} {t} over {what} {r}");
+                }
+                var a = UiOnScreen(timerScaler, timer.Frame, timer.TimeRectTransform, size);
+                var b = UiOnScreen(timerScaler, timer.Frame, timer.LabelRectTransform, size);
+                if (a.xMax > b.xMin + tolerance) failures.Add($"{size.x}x{size.y}: run time {a} runs into its label {b}");
+            }
+            return failures;
+        }
+
         // The room's tile bounds in screen pixels: Pixel Perfect Camera, stretch-fill crop (the 1280x720 view
         // scaled to fit, centred), camera at RoomFraming.CameraCenter.
         static Rect RoomOnScreen(LevelDefinition def, Vector2Int screen)

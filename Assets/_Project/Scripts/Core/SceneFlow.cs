@@ -12,7 +12,8 @@ namespace Echoes.Core
         public const string BootScene = "Boot";
         public const string GameScene = "Game";
 
-        public enum StartMode { NewGame, Continue }
+        // Challenge: a time-trial run from the first room (challenge mode), apart from the saved normal run.
+        public enum StartMode { NewGame, Continue, Challenge }
 
         // Read by GameManager when the Game scene starts. Continue is also the default when the Game scene
         // is played directly in the editor.
@@ -27,6 +28,12 @@ namespace Echoes.Core
         public static void StartNewGame()
         {
             PendingStart = StartMode.NewGame;
+            Load(GameScene);
+        }
+
+        public static void StartChallenge()
+        {
+            PendingStart = StartMode.Challenge;
             Load(GameScene);
         }
 

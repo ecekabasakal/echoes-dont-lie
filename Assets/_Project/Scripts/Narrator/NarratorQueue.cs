@@ -66,6 +66,17 @@ namespace Echoes.Narrator
         // Drops the queued lines; the line on screen finishes normally.
         public void ClearPending() => pending.Clear();
 
+        // The skip key (decision 2026-12-30, Q42): the line on screen goes away at once, typing or holding, and the
+        // next queued line starts. False if no line was on screen.
+        public bool Skip()
+        {
+            if (Current == null) return false;
+            Current = null;
+            VisibleChars = 0;
+            if (pending.Count > 0) Start(pending.Dequeue());
+            return true;
+        }
+
         public void ClearAll()
         {
             pending.Clear();

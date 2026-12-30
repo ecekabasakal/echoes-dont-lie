@@ -10,6 +10,7 @@ namespace Echoes.UI
 {
     // In-game HUD, laid out like docs/concept/concept-gameplay-2-1.html (1280x720 reference):
     //   top left:  "<seconds left>" (heading font, 46 px) then "SECONDS / LOOP 04" (26 px), from left 32 top 20
+    //              (challenge mode: the run time follows it, UI/RunTimerView)
     //   top right: "MEMORIES 2/4" (26 px) then one 26x26 slot per allowed echo (2 px white border, 8 px apart,
     //              right 32 top 16): a slot holding an echo shows that echo's age pattern (EchoLook, oldest
     //              first), the rest are empty. Hidden when the room allows no echoes. Never shows forgery.
@@ -103,7 +104,7 @@ namespace Echoes.UI
             seconds = UIFactory.CreateText("Seconds", root, "", 48, TextAnchor.LowerLeft, UIFactory.HeadingFont);
             UIFactory.PlaceTopLeft(seconds.rectTransform, 32f, 14f, 80f, 52f);
             loopLabel = UIFactory.CreateText("Loop", root, "", 25, TextAnchor.LowerLeft);
-            UIFactory.PlaceTopLeft(loopLabel.rectTransform, 112f, 34f, 360f, 32f);
+            UIFactory.PlaceTopLeft(loopLabel.rectTransform, 112f, 34f, 188f, 32f); // "SECONDS / LOOP 999" fits; the run timer follows
 
             slotRoot = UIFactory.CreateRect("MemorySlots", root);
             UIFactory.Place(slotRoot, new Vector2(1f, 1f), new Vector2(-SlotsRight, -SlotsTop), new Vector2(0f, SlotSize));

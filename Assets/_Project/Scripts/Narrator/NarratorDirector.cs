@@ -20,6 +20,8 @@ namespace Echoes.Narrator
     //   Zone.PlayerEntered                -> zone-<symbol> (echoes never enter a zone, for the narrator)
     //   PlayerController.IsOnEcho (polled) -> player-on-echo
     //   Trigger(e) (Ending.FinalRoom)     -> the final room's countdown-10 / countdown-5 / disobey / obey
+    //   BeginRoom(.., RoomIntro)          -> challenge-start instead of the first line (challenge run, GameManager)
+    //   Speak(script, NewRecord)          -> new-record on the challenge summary (GameManager)
     // The final room (3-4) shows its lines at the top of the screen (NarratorBox.Layout.FinalInstruction).
     // A room without a script (no `narrator:` header, or no section for it) has no narrator at all.
     public sealed class NarratorDirector : MonoBehaviour
@@ -79,7 +81,8 @@ namespace Echoes.Narrator
 
         // Starts the narration for a freshly built room. Lines still on screen (e.g. the previous room's
         // completed line) finish first.
-        public void BeginRoom(LoadedRoom loadedRoom, LoopManager loop, PlayerController playerController)
+        public void BeginRoom(LoadedRoom loadedRoom, LoopManager loop, PlayerController playerController,
+            RoomIntro intro = RoomIntro.Normal)
         {
             EndRoom(true);
             if (box != null)
@@ -120,7 +123,27 @@ namespace Echoes.Narrator
             if (probe == null) probe = gameObject.AddComponent<LieProbe>();
             probe.Bind(room, loaded, controller, loop != null ? loop.EchoSpawner : null);
 
-            room.Begin();
+            room.Begin(intro);
+        }
+
+        // The skip key (Enter / Numpad Enter / gamepad East, decision 2026-12-30 Q42): the line on screen goes
+        // away and the next queued one starts. False if nothing was on screen.
+        public bool SkipLine() => queue.Skip();
+
+        // Outside a room (the challenge summary): speaks script `scriptId`'s lines for `e` in the bottom box.
+        // False if the script has none.
+        public bool Speak(string scriptId, NarratorEvent e)
+        {
+            var script = scripts.Get(scriptId);
+            var lines = script != null ? script.Reactive(e) : null;
+            if (lines == null || lines.Count == 0) return false;
+            if (box != null)
+            {
+                box.SetLayout(NarratorBox.Layout.Box);
+                box.Glitch = false;
+            }
+            for (int i = 0; i < lines.Count; i++) queue.Enqueue(lines[i]);
+            return true;
         }
 
         // Stops listening to the room. keepCurrentLine: the line on screen finishes (room switch after the

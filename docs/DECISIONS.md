@@ -273,3 +273,8 @@ Q34 (approve the new narrator lines) is still open.
 | Q42 | Skipping lines | Enter / gamepad East (B, Circle) skips the current narrator line in challenge AND normal mode; in normal mode a skipped room-completed line lets the next room start at once. | Ece |
 | Q43 | Challenge pause menu | Resume / Restart room / Restart run / Quit to title (the run timer keeps going on Restart room). | Ece |
 | Q44 | Best times | One best total time; the summary shows this run's per-room times next to it. | Ece |
+| — | Skip key | One press removes the current line at once (even mid-typing); the next queued line starts. | Ece |
+| — | First challenge run | Sets BEST only: no NEW RECORD and no record line (an equal time is not a record either). | Ece |
+| — | Record line | "A new record..." plays once on the summary after either ending (the summary is outside the story). | Ece |
+| — | Tab away in challenge | Losing focus pauses the game (pause menu), so the run clock stops. | Ece |
+| — | Challenge details | On a 1-1 replay in a challenge run the intro plays without its first line; title order NEW TEST / CONTINUE / CHALLENGE / RESET PROGRESS / QUIT; Q45 defaults (challenge never writes the normal save; challenge exits count toward EXITS FOUND; best time and unlock in the exits save). | Lead |

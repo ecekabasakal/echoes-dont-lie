@@ -6,6 +6,9 @@ namespace Echoes.Narrator
     // One visit to one room (pure C#): queues the room's lines, speaks each reactive event at most once, and
     // catches the room's lies when an echo touches their subject. Created on room load, dropped on unload
     // (restarting the room is a new visit). The Unity side (NarratorDirector, LieProbe) feeds it events.
+    // How a room's spoken lines start (RoomNarration.Begin).
+    public enum RoomIntro { Normal, ChallengeStart, ChallengeRepeat }
+
     public sealed class RoomNarration
     {
         readonly NarratorQueue queue;
@@ -30,11 +33,19 @@ namespace Echoes.Narrator
 
         public bool HasFiredZone(char symbol) => firedZones.Contains(symbol);
 
-        // Queues the room's lines (after whatever is still on screen) and marks its lies as told.
-        public void Begin()
+        // Queues the room's lines (after whatever is still on screen) and marks its lies as told. In a challenge
+        // run, a room with `on challenge-start` lines speaks them instead of its first line when the run starts
+        // there (RoomIntro.ChallengeStart), and leaves out its first line on later visits (ChallengeRepeat).
+        public void Begin(RoomIntro intro = RoomIntro.Normal)
         {
             var lines = Script.Lines;
-            for (int i = 0; i < lines.Count; i++) queue.Enqueue(lines[i]);
+            int first = 0;
+            if (intro != RoomIntro.Normal && Script.Reactive(NarratorEvent.ChallengeStart).Count > 0)
+            {
+                first = 1;
+                if (intro == RoomIntro.ChallengeStart) Trigger(NarratorEvent.ChallengeStart);
+            }
+            for (int i = first; i < lines.Count; i++) queue.Enqueue(lines[i]);
             if (!Script.CountsLies) return;
             for (int i = 0; i < Script.Lies.Count; i++) ledger.MarkTold(Script.LieKey(i));
         }

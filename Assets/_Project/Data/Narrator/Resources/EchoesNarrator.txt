@@ -33,6 +33,9 @@
 //           fake-exit-player fake-exit-echo close-button forged-stepped-off lie-caught
 //           countdown-10 countdown-5 disobey obey (final room 3-4)
 //           player-on-echo (the player stands on an echo's head)  zone-<symbol>  exit-<symbol> (see above)
+//           challenge-start (a challenge run starts in this room: spoken INSTEAD of the room's first line, which
+//           must be a say line; left out of later visits in the same run)
+//           new-record (a final room's script: spoken on the challenge summary when NEW RECORD shows)
 
 // Title screen (not wired yet). Never counted: no echo exists there (draft Q-c).
 [Narrator_Title]
@@ -51,6 +54,8 @@ say: Move left and right. Jump when you need to.
 claim true exit: Reach the exit. That is the whole room.
 on first-death: Told you. I do not lie about everything.
 on room-completed: Well done. You follow instructions. I like that.
+// draft (challenge, awaiting Ece's approval)
+on challenge-start: Again? Fine. This time I am counting the seconds.
 // draft (Q34): zone Z is the pit's edge (x 15, y 4-6).
 on zone-Z: The spikes are not going anywhere. Neither am I.
 
@@ -178,3 +183,5 @@ on countdown-5: Almost. You are doing very well.
 on disobey: Do n... do not...
 on disobey: Sta... stay. Stay. St...
 on obey: Thank you. You will be very useful.
+// draft (challenge, awaiting Ece's approval)
+on new-record: A new record. Your past self is slower than you now.

@@ -7,7 +7,8 @@ namespace Echoes.UI
 {
     // Title screen, laid out like docs/concept/concept-title.html (1280x720 reference, positions from its CSS):
     //   tagline, "ECHOES / DON'T LIE", subtitle at left 96 top 130; menu at left 96 top 400 (440 wide):
-    //   NEW TEST, CONTINUE (disabled with "[NO MEMORY FOUND]" when there is no save), RESET PROGRESS (only when
+    //   NEW TEST, CONTINUE (disabled with "[NO MEMORY FOUND]" when there is no save), CHALLENGE (only once challenge
+    //   mode is unlocked: SaveData.Challenge, decision 2026-12-30), RESET PROGRESS (only when
     //   there is something to reset: SaveData.HasProgress), QUIT (hidden in WebGL, where Application.Quit does
     //   nothing). No OPTIONS (decision 2026-12-14). RESET PROGRESS (decision 2026-12-29) swaps the menu for a
     //   second step in its place: "RESET PROGRESS?" over YES / NO, NO selected; NO or Esc goes back, YES clears
@@ -25,6 +26,7 @@ namespace Echoes.UI
         public const string ContinueLabel = "CONTINUE";
         public const string NoSaveNote = "[NO MEMORY FOUND]";
         public const string QuitLabel = "QUIT";
+        public const string ChallengeLabel = "CHALLENGE";
         public const string ResetLabel = "RESET PROGRESS";
         public const string ResetPrompt = "RESET PROGRESS?";
         public const string YesLabel = "YES";
@@ -42,6 +44,7 @@ namespace Echoes.UI
 
         public MenuView Menu { get; private set; }
         public MenuEntry ResetEntry { get; private set; } // null when there is nothing to reset
+        public MenuEntry ChallengeEntry { get; private set; } // null until challenge mode is unlocked
         public MenuView ConfirmMenu { get; private set; }
         public bool IsConfirmingReset => confirm.activeSelf;
 
@@ -87,6 +90,7 @@ namespace Echoes.UI
             Menu.Add(NewTestLabel, OnNewTest);
             bool hasSave = save.HasSave;
             Menu.Add(ContinueLabel, OnContinue, hasSave ? null : NoSaveNote, hasSave);
+            ChallengeEntry = save.Challenge.Unlocked ? Menu.Add(ChallengeLabel, OnChallenge) : null;
             ResetEntry = save.HasProgress ? Menu.Add(ResetLabel, AskReset) : null;
             if (ShowQuit) Menu.Add(QuitLabel, OnQuit);
             Menu.SelectFirst();
@@ -168,6 +172,9 @@ namespace Echoes.UI
         }
 
         void OnContinue() => SceneFlow.Continue();
+
+        // A challenge run: its own start mode; the saved normal run stays for CONTINUE.
+        void OnChallenge() => SceneFlow.StartChallenge();
 
         void OnQuit() => Application.Quit();
     }

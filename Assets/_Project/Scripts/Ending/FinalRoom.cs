@@ -313,6 +313,7 @@ namespace Echoes.Ending
         void StartEnding(EndingKind kind)
         {
             player.InputEnabled = false;
+            game.EndingStarted(); // a challenge run's clock stops here
             sequence.Start(kind);
         }
 
@@ -343,6 +344,7 @@ namespace Echoes.Ending
                 case EndingPhase.Summary:
                     game.FinishGame();
                     view.ShowSummary(game.EndSummary);
+                    game.ShowRunResult(view); // CHALLENGE UNLOCKED, or the challenge run's times
                     break;
             }
         }

@@ -44,12 +44,14 @@ namespace Echoes.Tests
         protected GameObject go;
         protected GameManager game;
         protected LevelDefinition def;
-        SaveData save;
+        protected SaveData save;
         Keyboard keyboard;
         int held;
         bool jumpDown;
 
         protected bool completed;
+        int completedRoomIndex;
+        bool freezeOnComplete; // challenge run: time stops when a room is completed, until the next one is ready
         protected int completedLoop;
         protected int completedStep;
         protected int completedEchoes;
@@ -81,28 +83,14 @@ namespace Echoes.Tests
                 eventSystem.SetActive(false);
                 Object.Destroy(eventSystem);
             }
-            save?.Clear();
-            save?.Exits.ClearAll();
+            save?.ResetAll(); // also the exits found and the challenge record
             base.TearDown();
         }
 
         // Loads one room (the game's narrator data) and waits until the player's input is on.
         protected IEnumerator StartRoom(string id)
         {
-            keyboard = InputSystem.AddDevice<Keyboard>();
-            held = 0;
-            jumpDown = false;
-            completed = false;
-
-            save = new SaveData(SaveKey);
-            save.Clear();
-            string path = Path.Combine(Application.dataPath, "_Project/Data/Levels", id + ".txt");
-            go = new GameObject("Game");
-            go.SetActive(false);
-            game = go.AddComponent<GameManager>();
-            game.Configure(new[] { new RoomSource("Levels/" + id + ".txt", File.ReadAllText(path)) }, save, false);
-            go.SetActive(true);
-            yield return null; // Start
+            yield return CreateGame(new[] { id });
             Assert.AreEqual(1, game.RoomCount, $"room {id} parsed");
             // No physics steps until the player's input is on: GameManager enables input a fixed number of frames
             // after the load, and a slow (cold) first frame could run many fixed steps before that (up to the
@@ -110,6 +98,59 @@ namespace Echoes.Tests
             // (frames still run), so control always comes back at loop step 0.
             Time.timeScale = 0f;
             game.LoadRoom(0);
+            yield return EnterLoadedRoom();
+        }
+
+        // A challenge run (GameManager.StartChallengeRun) through these rooms, in this order; waits in the first
+        // room like StartRoom. NextRoom moves on after each completed room.
+        protected IEnumerator StartChallengeRun(string[] ids)
+        {
+            yield return CreateGame(ids);
+            Assert.AreEqual(ids.Length, game.RoomCount, "every room parsed");
+            Time.timeScale = 0f;
+            freezeOnComplete = true;
+            game.StartChallengeRun();
+            Assert.IsTrue(game.IsChallenge);
+            yield return EnterLoadedRoom();
+        }
+
+        // After a completed room in a challenge run (no wait for lines): time stands still until the next room has
+        // loaded and the player's input is on, then plays on as after StartRoom.
+        protected IEnumerator NextRoom()
+        {
+            Assert.IsTrue(completed, $"room {def.Id} completed");
+            ReleaseAll();
+            int next = completedRoomIndex + 1;
+            for (int frames = 0; game.RoomIndex != next && frames < 30; frames++) yield return null;
+            Assert.AreEqual(next, game.RoomIndex, $"the room after {def.Id} loads at once (challenge: no wait for lines)");
+            yield return EnterLoadedRoom();
+        }
+
+        IEnumerator CreateGame(string[] ids)
+        {
+            keyboard = InputSystem.AddDevice<Keyboard>();
+            save = new SaveData(SaveKey);
+            save.Clear();
+            var sources = new RoomSource[ids.Length];
+            for (int i = 0; i < ids.Length; i++)
+            {
+                string path = Path.Combine(Application.dataPath, "_Project/Data/Levels", ids[i] + ".txt");
+                sources[i] = new RoomSource("Levels/" + ids[i] + ".txt", File.ReadAllText(path));
+            }
+            go = new GameObject("Game");
+            go.SetActive(false);
+            game = go.AddComponent<GameManager>();
+            game.Configure(sources, save, false);
+            go.SetActive(true);
+            yield return null; // Start
+        }
+
+        // The room just loaded (time stopped): hook its exits, wait for input, then play at TimeScale.
+        IEnumerator EnterLoadedRoom()
+        {
+            held = 0;
+            jumpDown = false;
+            completed = false;
             def = game.CurrentDefinition;
             foreach (var exit in game.CurrentRoom.Exits)
                 if (!exit.IsFake) exit.RoomCompleted += OnRoomCompleted;
@@ -125,6 +166,10 @@ namespace Echoes.Tests
         {
             if (completed) return;
             completed = true;
+            completedRoomIndex = game.RoomIndex;
+            // Stopped in the physics step that completed the room: the next room (loaded in the next frame) must not
+            // run steps before the test hands control back at its loop start (EnterLoadedRoom).
+            if (freezeOnComplete && !def.IsFinalRoom) Time.timeScale = 0f;
             completedLoop = game.Loop.LoopNumber;
             completedStep = Ctrl.Step;
             completedEchoes = game.Loop.EchoesUsed;
@@ -302,6 +347,192 @@ namespace Echoes.Tests
             Assert.AreEqual(echoes, completedEchoes, "echoes used");
             Assert.LessOrEqual(completedEchoes, def.MaxEchoes, "within the room's echo limit");
             Assert.LessOrEqual(completedStep, Ctrl.StepsPerLoop, "within the loop length");
+        }
+
+        // ---------- the intended solutions (route A), shared by RoomSolutionTests and the challenge playthrough ----------
+        // Inputs and the checks that hold in any run; the per-room tests add their own (lie counts, narrator).
+
+        protected IEnumerator Solve1_1()
+        {
+            yield return JumpAt(1, 6.6f, 1f, 2f, "hop the 1-tile step (x 8)");
+            yield return JumpAt(1, 10.4f, 2f, 4f, "full-jump the 2-tile step (x 13)");
+            yield return JumpAt(1, 15.3f, 4f, 4f, "jump the 3-wide pit (x 16-18)");
+            Assert.IsTrue(game.Narrator.Room.HasFiredZone('Z'), "the pit edge (zone Z, x 15) fires on the way over");
+            yield return UntilCompleted("the exit (x 25)", 3f);
+        }
+
+        protected IEnumerator Solve1_2()
+        {
+            var plate = PlateNear(1.5f);
+            var door = VerticalDoor();
+
+            // Loop 1: run left, hop the bump (x 8-9, top 2), onto plate a (x 1, against the wall), press R.
+            yield return JumpAt(-1, 10.6f, 1f, float.NaN, "hop the 1-high bump (x 8-9)");
+            yield return RunTo(1.6f, "plate a (x 1)");
+            Assert.IsTrue(plate.IsActive, "standing on plate a");
+            Assert.IsTrue(door.IsOpen, "door A opens while a is held");
+            yield return EndLoopWithR("loop 1 on plate a");
+
+            // Loop 2: echo 1 replays the hop and holds a; run right to the closed door A (zone Z in front of it),
+            // then through A to the exit.
+            Assert.IsFalse(game.Narrator.Room.HasFiredZone('Z'), "loop 1 never went right of the spawn");
+            yield return RunTo(20.4f, "the closed door A (x 21)", 2f);
+            Assert.IsFalse(door.IsOpen, "A is still closed: echo 1 is not on a yet");
+            Assert.IsTrue(game.Narrator.Room.HasFiredZone('Z'), "standing at the closed door fires zone Z");
+            Hold(1);
+            yield return UntilCompleted("door A to open (echo 1 on a) and the exit (x 27)", 8f);
+        }
+
+        protected IEnumerator Solve1_3()
+        {
+            // Loop 1: run right to the foot of the 3-tile wall (x 15), press R.
+            yield return RunUntil(1, () => X >= 15.5f, "the foot of the 3-tile wall (x 15)");
+            yield return EndLoopWithR("loop 1 at the wall");
+
+            // Loop 2: follow echo 1, jump onto its head, full-jump onto the ledge, run to the exit.
+            yield return RunUntil(1, () => X >= 15.5f, "follow echo 1 to the wall");
+            yield return UntilEchoFrozen(0, "echo 1 to freeze at the wall");
+            Assert.AreEqual(15.6f, EchoAt(0).Body.position.x, 0.1f, "echo 1 stands at the foot of the wall");
+            yield return Jump(0, "jump onto echo 1's head", 2f);
+            yield return Jump(1, "full-jump from the head onto the ledge (3 tiles)", 4f);
+            Hold(1);
+            yield return UntilCompleted("exit 1 (x 23)", 3f);
+        }
+
+        protected IEnumerator Solve1_4()
+        {
+            var plateA = PlateNear(13.5f);
+            var plateB = PlateNear(1.5f);
+            var door = VerticalDoor();
+
+            // Loop 1: run right onto plate a (x 13); A opens with one body on a (the tell). Press R.
+            yield return RunTo(13.5f, "plate a (x 13)");
+            Assert.IsTrue(plateA.IsActive, "standing on plate a");
+            Assert.IsFalse(plateB.IsActive, "plate b is empty");
+            Assert.IsTrue(door.IsOpen, "tell: door A opens with ONE body on a");
+            yield return EndLoopWithR("loop 1 on plate a");
+
+            // Loop 2: echo 1 holds a; run right through A along the tunnel to exit 1.
+            Hold(1);
+            yield return UntilCompleted("through door A (echo 1 on a) along the tunnel to exit 1 (x 26)", 6f);
+        }
+
+        protected IEnumerator Solve2_1()
+        {
+            // Loop 1: run right across the striped floor to the foot of the pillar (x 18), press R.
+            yield return RunUntil(1, () => X >= 18.5f, "the foot of the pillar across the stripes (x 18)");
+            yield return EndLoopWithR("loop 1 on the stripes");
+
+            // Loop 2: follow echo 1 (it survives the stripes), jump on its head, full-jump onto the pillar,
+            // run right, drop, enter the exit.
+            yield return RunUntil(1, () => X >= 18.5f, "follow echo 1 to the pillar");
+            yield return UntilEchoFrozen(0, "echo 1 to freeze at the pillar, on the stripes");
+            Assert.AreEqual(18.6f, EchoAt(0).Body.position.x, 0.1f, "echo 1 stands at the foot of the pillar");
+            yield return Jump(0, "jump onto echo 1's head", 2f);
+            yield return Jump(1, "full-jump from the head onto the pillar (3 tiles)", 4f);
+            Hold(1);
+            yield return UntilCompleted("run right, drop, exit 1 (x 28)", 3f);
+        }
+
+        protected IEnumerator Solve2_3() => Route2_3(echoIndex: 0, loop: 1);
+
+        protected IEnumerator Solve3_1()
+        {
+            // Loop 1: the route to the title bar's left end (x 9), press R.
+            yield return Route3_1();
+            yield return EndLoopWithR("loop 1 on the title bar");
+
+            // Loop 2: same route; echo 1 freezes at the left end. Jump on its head (feet 9), full-jump left onto
+            // the exit ledge (top 11), enter X.
+            yield return Route3_1();
+            yield return UntilEchoFrozen(0, "echo 1 to freeze at the title bar's left end");
+            yield return Jump(0, "jump onto echo 1's head (feet 9)", 9f);
+            yield return Jump(-1, "full-jump left onto the exit ledge (top 11)", 11f);
+            Hold(-1);
+            yield return UntilCompleted("the exit (x 2-3)", 3f);
+        }
+
+        protected IEnumerator Solve3_2()
+        {
+            var plate = PlateNear(1.5f);
+
+            // Loop 1: the naive holder (becomes the forged echo 1).
+            yield return Route3_2Holder(plate, "loop 1 (naive holder, forged echo 1)");
+            // Loop 2: the same holder again: echo 2 is honest. Echo 1 steps off a at 2.5 s (the player holds a).
+            yield return Route3_2Holder(plate, "loop 2 (honest holder, echo 2)");
+
+            // Loop 3: run to A (open: echo 2 on a), climb step and pillar, run left on the upper floor; echo 2 left
+            // a at about 5 s, so T is closed. Echo 1 left a at 2.5 s while echo 2 was on it: lie caught.
+            yield return Route3_2Up("loop 3");
+            yield return JumpAt(-1, 9f, 6f, 7f, "across the closed trapdoor T, hop up onto the raised floor (top 7)");
+            Hold(-1);
+            yield return UntilCompleted("the exit (x 2-3)", 3f);
+        }
+
+        // Loop `loop`: record the step echo just right of the lift (centre stopX); next loop: echo head, lift at its
+        // low point, ride, over wall x 4.
+        protected IEnumerator Route2_3(int echoIndex, int loop, float stopX = 8.5f)
+        {
+            var lift = PlatformMoving(vertical: true);
+            int lowStep = Mathf.RoundToInt(4f * Hz);
+
+            // Loop 1: run left to x 8 (just right of the lift), press R (after 0.5 s).
+            Assert.AreEqual(loop, LoopNumber);
+            yield return RunTo(stopX, $"x {stopX}, just right of the lift");
+            Assert.AreEqual(stopX, X, 0.15f, "stopped where intended");
+            yield return EndLoopWithR($"loop with the step echo at x {stopX}");
+
+            // Loop 2: onto the echo's head, wait for the lift's low point (top 4 at 4 s), full-jump left onto it.
+            yield return RunTo(stopX, $"the step echo at x {stopX}");
+            yield return UntilEchoFrozen(echoIndex, $"the step echo to freeze at x {stopX}");
+            yield return Jump(0, "jump onto the step echo's head", 2f);
+            yield return Until(() => LiftTop(lift) <= 4.2f, "the lift's low point (top 4)", 5f);
+            Assert.Less(Ctrl.Step, lowStep, "jumping on the way down to the low point (about 3.8 s)");
+            yield return Jump(-1, "full-jump left onto the lift at its low point", float.NaN);
+            Hold(0);
+            Assert.AreEqual(LiftTop(lift), Feet, 0.1f, $"landed on the lift (lift top {LiftTop(lift):F2}, x {X:F2})");
+            Assert.That(X, Is.InRange(4.6f, 7.4f), "on the lift (x 5-6)");
+
+            // Ride it up; from lift top >= 6 a full jump left clears wall x 4 (top 8) onto the block, exit 1.
+            yield return Until(() => Ctrl.Step > lowStep && LiftTop(lift) >= 6.5f, "the lift to rise to top 6.5", 4f);
+            Assert.AreEqual(LiftTop(lift), Feet, 0.1f, "rode the lift up");
+            yield return Jump(-1, "full-jump left from the rising lift over wall x 4", float.NaN);
+            Hold(-1);
+            yield return UntilCompleted("exit 1 (X) on the block over the pocket (x 1-2)", 3f);
+        }
+
+        IEnumerator Route3_1()
+        {
+            // Under the dialog without jumping (2 tiles of headroom), then the step, pillar, ledge, title bar.
+            yield return JumpAt(1, 24.6f, 1f, 3f, "hop onto the step (x 26-27, top 3)");
+            yield return JumpAt(1, 26.4f, 3f, 5f, "up onto the pillar (x 28-30, top 5)");
+            yield return JumpAt(-1, 29.2f, 5f, 7f, "jump left onto the ledge (x 24-26, top 7)");
+            yield return JumpAt(-1, 26f, 7f, 8f, "step left onto the title bar (top 8)");
+            yield return RunTo(9.6f, "the title bar's left end (x 9)", 4f);
+            Assert.AreEqual(8f, Feet, 0.1f, "standing on the title bar");
+            Assert.That(X, Is.InRange(9.3f, 10f), "at the title bar's left end");
+        }
+
+        // From the lower corridor: hop the bump, through door A onto the step (x 28), the pillar (x 29-30), then left
+        // onto the upper floor's right end (x 27, top 6). The step is clear of the ceiling over x 27 (bottom 5) only
+        // from centre x 28.4 on, so the pillar jump starts there; the pillar jump leaves the shelf (bottom 8) at once.
+        IEnumerator Route3_2Up(string who)
+        {
+            yield return JumpAt(1, 15.6f, 1f, float.NaN, who + ": hop the corridor bump (x 18-19, top 2)");
+            yield return JumpAt(1, 26.4f, 1f, 3f, who + ": through door A onto the step (x 28, top 3)");
+            yield return JumpAt(1, 28.45f, 3f, 5f, who + ": up onto the pillar (x 29-30, top 5)");
+            yield return JumpAt(-1, 29.6f, 5f, 6f, who + ": left onto the upper floor's right end (x 27, top 6)");
+        }
+
+        // Stand on plate a (x 1) from about 0.5 s to 5 s, step right off it, press R.
+        IEnumerator Route3_2Holder(PressurePlate plate, string what)
+        {
+            yield return RunTo(1.5f, what + ": plate a (x 1)");
+            Assert.IsTrue(plate.IsActive, what + ": standing on plate a");
+            yield return Until(() => Ctrl.Step >= Mathf.RoundToInt(5f * Hz), what + ": hold a until 5 s", 5f);
+            yield return RunTo(3f, what + ": step right off a");
+            Assert.IsFalse(plate.IsActive, what + ": nobody on plate a after the holder left");
+            yield return EndLoopWithR(what);
         }
 
         protected float LiftTop(MovingPlatform lift) =>

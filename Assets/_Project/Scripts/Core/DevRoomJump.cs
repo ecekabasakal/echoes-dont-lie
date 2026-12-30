@@ -10,7 +10,8 @@ namespace Echoes.Core
     // Works from any state of the Game scene (paused, end of demo, the final room and its ending screens).
     // F-keys are avoided on purpose: browsers use F5/F11/F12. Read from Keyboard.current (dev-only, so not in
     // PlayerInputReader's actions). Shows "DEV: PgUp/PgDn room" in the bottom-left corner, but not in the final
-    // room, its ending screens or the credits (decision 2026-12-29); the keys still work there.
+    // room, its ending screens or the credits (decision 2026-12-29); the keys still work there. Off in challenge
+    // runs (no label, keys ignored; Q45).
     //
     // Release guard: IsAvailable is a compile-time false unless UNITY_EDITOR, DEBUG (Unity defines DEBUG only in development player builds; DEVELOPMENT_BUILD is deprecated) or ECHOES_DEMO (BuildScript -echoesDemo: a release build for demos), so GameManager
     // never adds this component to a release build and nothing here runs.
@@ -58,7 +59,9 @@ namespace Echoes.Core
         {
             // Hidden in the final room (3-4) and everything after it (ending screens, credits, summary).
             bool show = game.Final == null && (game.CurrentDefinition == null || !game.CurrentDefinition.IsFinalRoom);
+            if (game.IsChallenge) show = false; // off in challenge runs (Q45): no label, no keys
             if (label.activeSelf != show) label.SetActive(show);
+            if (game.IsChallenge) return;
 
             var keyboard = Keyboard.current;
             if (keyboard == null) return;
@@ -69,6 +72,7 @@ namespace Echoes.Core
         // True if a room was loaded.
         public bool Jump(int delta)
         {
+            if (game.IsChallenge) return false;
             int target = TargetIndex(game.RoomIndex, delta, game.RoomCount);
             if (target < 0) return false;
             Debug.Log($"[Echoes] DEV room jump: {game.RoomIndex} -> {target}");

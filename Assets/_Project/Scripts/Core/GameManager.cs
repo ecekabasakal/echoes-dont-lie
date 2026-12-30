@@ -30,6 +30,14 @@ namespace Echoes.Core
     // Ending.FinalRoom runs it and the ending (credits, summary, PLAY AGAIN / TITLE). The previous room's completed
     // line plays on; FinalRoom holds the countdown until it has finished (Q29.5 b). The end-of-demo screen
     // shows only if the room list ends without a final room.
+    //
+    // Challenge mode (decision 2026-12-30, Q41-Q45; StartChallengeRun, SceneFlow.StartMode.Challenge): a time
+    // trial from the first room, apart from the saved normal run (it never writes or clears the room / lie save;
+    // exits found and the best time still go to the lasting save). Its own lie count, no room jump, rooms don't
+    // wait for lines, a run clock (RunClock: real time minus pauses, per-room splits) from the first room to the
+    // moment an ending starts, and its own pause menu (RESTART RUN, QUIT TO TITLE); losing focus pauses it. PLAY
+    // AGAIN repeats the mode. The HUD shows the run time (RunTimerView, RunSeconds).
+    // Narrator skip key (both modes): Enter / Numpad Enter / gamepad East, ignored while a menu is open.
     public sealed class GameManager : MonoBehaviour
     {
         public const string EndOfDemoHeading = "END OF DEMO";
@@ -39,6 +47,8 @@ namespace Echoes.Core
         public const string ResumeLabel = "RESUME";
         public const string RestartRoomLabel = "RESTART ROOM";
         public const string QuitLabel = "QUIT";
+        public const string RestartRunLabel = "RESTART RUN";
+        public const string QuitToTitleLabel = "QUIT TO TITLE";
 
         [SerializeField] RoomCatalog catalog;
         [SerializeField] Camera gameCamera;
@@ -53,6 +63,10 @@ namespace Echoes.Core
         bool keepNarratorLine;
         List<string> realExitIds = new List<string>();
         readonly LineReadWait completedLineWait = new LineReadWait();
+        bool challenge;
+        RunClock clock;
+        double clockLastRealtime;
+        bool runIntroSpoken;
 
         Transform roomParent;
         LoadedRoom room;
@@ -85,6 +99,17 @@ namespace Echoes.Core
         public Camera GameCamera => gameCamera != null ? gameCamera : Camera.main;
         public DevRoomJump DevJump { get; private set; } // null in release builds
         public FastForward FastForward { get; private set; }
+
+        public bool IsChallenge => challenge;
+        public RunClock Clock => clock; // null outside a challenge run
+        // The run time for the HUD: null outside a challenge run (hidden).
+        public float? RunSeconds => challenge ? clock.TotalSeconds : (float?)null;
+        // Set when the summary shows: this finish unlocked challenge mode (normal run) / beat the best (challenge).
+        public bool ChallengeUnlockedNow { get; private set; }
+        public bool NewRecord { get; private set; }
+
+        // The normal run's save (room, lies): none in a challenge run.
+        SaveData RunSave => challenge ? null : save;
 
         public void SetCatalog(RoomCatalog roomCatalog, Camera cam)
         {
@@ -130,6 +155,11 @@ namespace Echoes.Core
                 return;
             }
 
+            if (SceneFlow.PendingStart == SceneFlow.StartMode.Challenge)
+            {
+                StartChallengeRun();
+                return;
+            }
             bool resume = SceneFlow.PendingStart == SceneFlow.StartMode.Continue && save != null;
             LoadRoom(resume ? sequence.ContinueIndex(save.CurrentRoomId) : 0);
         }
@@ -137,7 +167,11 @@ namespace Echoes.Core
         void OnDestroy()
         {
             Time.timeScale = 1f;
-            if (InputReader != null) InputReader.PausePressed -= TogglePause;
+            if (InputReader != null)
+            {
+                InputReader.PausePressed -= TogglePause;
+                InputReader.SkipLinePressed -= SkipLine;
+            }
             UnloadRoom();
             if (Sfx != null) Sfx.Unbind();
         }
@@ -192,15 +226,14 @@ namespace Echoes.Core
             Juice = gameObject.AddComponent<GameJuice>(); // death shake, dissolve and landing specks (visual only)
             Juice.Bind(Player, Loop, () => GameCamera, () => paused || IsEnding || IsEndOfDemo);
             InputReader.PausePressed += TogglePause;
+            InputReader.SkipLinePressed += SkipLine;
 
             UIFactory.EnsureEventSystem();
             Hud = HudView.Create(transform, Loop);
             Hud.ClearHoldProgress = () => InputReader.ClearHoldProgress;
+            RunTimerView.Attach(gameObject, () => RunSeconds); // the challenge run's time (hidden: null)
 
-            PauseScreen = OverlayScreen.Create(transform, "PauseMenu", PausedHeading, UIFactory.OverlayColor, 20);
-            PauseScreen.Add(ResumeLabel, Resume);
-            PauseScreen.Add(RestartRoomLabel, RestartRoom);
-            PauseScreen.Add(QuitLabel, QuitToTitle);
+            PauseScreen = BuildPauseScreen(false);
 
             // Clear: the last room's fixed camera background shows through (the room and player are gone by then).
             EndScreen = OverlayScreen.Create(transform, "EndOfDemo", EndOfDemoHeading, Color.clear, 30);
@@ -227,7 +260,67 @@ namespace Echoes.Core
             Narrator.SetLedger(ledger);
         }
 
-        void SaveLies() => save?.SaveLies(ledger.Serialize());
+        void SaveLies() => RunSave?.SaveLies(ledger.Serialize());
+
+        OverlayScreen BuildPauseScreen(bool challengeRun)
+        {
+            var screen = OverlayScreen.Create(transform, "PauseMenu", PausedHeading, UIFactory.OverlayColor, 20);
+            screen.Add(ResumeLabel, Resume);
+            screen.Add(RestartRoomLabel, RestartRoom);
+            if (challengeRun)
+            {
+                screen.Add(RestartRunLabel, RestartRun);
+                screen.Add(QuitToTitleLabel, BackToTitle);
+            }
+            else screen.Add(QuitLabel, QuitToTitle);
+            return screen;
+        }
+
+        // A challenge run from the first room (the Game scene started with SceneFlow.StartMode.Challenge; tests call
+        // it after Configure). Its own lie count (not saved), the challenge pause menu, no room jump, and the run
+        // clock from now.
+        public void StartChallengeRun()
+        {
+            if (rooms.Count == 0) return;
+            EnsureNarrator();
+            challenge = true;
+            ledger.Changed -= SaveLies;
+            ledger = new LieLedger();
+            Narrator.SetLedger(ledger);
+            Destroy(PauseScreen.gameObject);
+            PauseScreen = BuildPauseScreen(true);
+            runIntroSpoken = false;
+            clock = new RunClock(rooms.Count);
+            LoadRoom(0);
+            clock.Start(0);
+            clockLastRealtime = Time.realtimeSinceStartupAsDouble;
+        }
+
+        // Real time since the last tick, unless paused (Q41).
+        void TickClock()
+        {
+            if (clock == null) return;
+            double now = Time.realtimeSinceStartupAsDouble;
+            clock.Tick(now - clockLastRealtime, paused);
+            clockLastRealtime = now;
+        }
+
+        // FinalRoom: an ending starts; the run time is final.
+        internal void EndingStarted()
+        {
+            if (clock == null || !clock.Running) return;
+            TickClock();
+            clock.Stop();
+        }
+
+        // The skip key: the narrator's current line goes away (both modes). Not while a menu is open (pause, the
+        // end screens), where Enter / gamepad East choose or cancel instead.
+        void SkipLine()
+        {
+            if (paused || PauseScreen.IsShown || IsEndOfDemo) return;
+            if (Final != null && Final.View != null && Final.View.Summary.IsShown) return;
+            Narrator.SkipLine();
+        }
 
         public void LoadRoom(int index) => LoadRoom(index, false);
 
@@ -241,6 +334,8 @@ namespace Echoes.Core
                 Debug.LogError($"[Echoes] GameManager: room index {index} is out of range (0..{rooms.Count - 1}).", this);
                 return;
             }
+            // Challenge: the final room doesn't hold its countdown for the previous room's line; that line is cut.
+            if (challenge && rooms[index].IsFinalRoom) keepNarratorLine = false;
 
             SetPaused(false);
             UnloadRoom();
@@ -271,7 +366,9 @@ namespace Echoes.Core
             enableInputInFrames = 2;
             Loop.StartRoom(state);
             EnsureNarrator();
-            Narrator.BeginRoom(room, Loop, Player);
+            var intro = !challenge ? RoomIntro.Normal : runIntroSpoken ? RoomIntro.ChallengeRepeat : RoomIntro.ChallengeStart;
+            runIntroSpoken |= challenge;
+            Narrator.BeginRoom(room, Loop, Player, intro);
             if (Sfx != null) Sfx.BindRoom(room, Narrator.Room);
             Juice.BindRoom(room, Narrator.Room); // plate specks, lie-caught pulse (visual only)
 
@@ -280,7 +377,8 @@ namespace Echoes.Core
             BackgroundCycler.Ensure(GameCamera)?.ShowRoom(RoomPalette.ColorFor(index, rooms.Count));
             Hud.gameObject.SetActive(!def.IsFinalRoom);
             Hud.SetRoom(def);
-            save?.SaveRoom(def.Id);
+            RunSave?.SaveRoom(def.Id);
+            if (clock != null) clock.EnterRoom(index);
             if (def.IsFinalRoom)
             {
                 Final = FinalRoom.Begin(this);
@@ -323,15 +421,17 @@ namespace Echoes.Core
             Player.Freeze();
             // CONTINUE after closing the game during the wait resumes the next room, not the finished one.
             int next = sequence.Next(RoomIndex);
-            if (next != RoomSequence.EndOfDemo) save?.SaveRoom(rooms[next].Id);
+            if (next != RoomSequence.EndOfDemo) RunSave?.SaveRoom(rooms[next].Id);
             Narrator.RoomCompleted(exit.Symbol); // its `on exit-<symbol>` line, else room-completed
             keepNarratorLine = true; // the room-completed line's hold plays on into the next room
-            completedLineWait.Begin(Narrator.Queue);
+            if (challenge) completedLineWait.Cancel(); // challenge: rooms don't wait for lines
+            else completedLineWait.Begin(Narrator.Queue);
             advancePending = true; // switch rooms in Update, outside the physics callback, once the line is read
         }
 
         void Update()
         {
+            TickClock();
             if (enableInputInFrames > 0 && --enableInputInFrames == 0 && !paused && room != null && !advancePending)
             {
                 Player.InputEnabled = true;
@@ -347,6 +447,7 @@ namespace Echoes.Core
 
         void ShowEndOfDemo()
         {
+            EndingStarted(); // a challenge run's time stops here too
             SetPaused(false);
             UnloadRoom();
             Narrator.EndRoom(false);
@@ -376,11 +477,20 @@ namespace Echoes.Core
 
         // ---------- pause ----------
 
+        bool CanPause => room != null && !advancePending && !IsEndOfDemo && !IsEnding;
+
         void TogglePause()
         {
-            if (room == null || advancePending || IsEndOfDemo || IsEnding) return;
+            if (!CanPause) return;
             if (paused) Resume();
             else SetPaused(true);
+        }
+
+        // Challenge mode (Ece, 2026-12-30): losing focus pauses the game, so the run clock stops with the pause
+        // menu up. Normal runs don't pause on focus loss.
+        void OnApplicationFocus(bool hasFocus)
+        {
+            if (!hasFocus && challenge && CanPause) SetPaused(true);
         }
 
         public void Resume() => SetPaused(false);
@@ -443,11 +553,23 @@ namespace Echoes.Core
 
         // PLAY AGAIN (decision 2026-12-30): a fresh run from the first room, as the title's NEW TEST (the saved run
         // and its lie record are cleared; the exits found stay).
+        // In a challenge run it starts a new challenge run instead (the normal run's save untouched).
         public void PlayAgain()
         {
             if (!Leave()) return;
+            if (challenge)
+            {
+                SceneFlow.StartChallenge();
+                return;
+            }
             save?.Clear();
             SceneFlow.StartNewGame();
+        }
+
+        // The challenge pause menu's RESTART RUN: a new challenge run, the clock from 0.
+        public void RestartRun()
+        {
+            if (Leave()) SceneFlow.StartChallenge();
         }
 
         // The choices after a finished run: the ending's summary and the end-of-demo screen. PLAY AGAIN selected.
@@ -469,9 +591,33 @@ namespace Echoes.Core
             Hud.gameObject.SetActive(false);
         }
 
-        // The game is finished (the summary is on screen): the save is cleared, so the title shows CONTINUE
-        // [NO MEMORY FOUND] and NEW TEST starts over.
-        internal void FinishGame() => save?.Clear();
+        // The game is finished (the summary is on screen). Normal run: the save is cleared, so the title shows
+        // CONTINUE [NO MEMORY FOUND] and NEW TEST starts over, and challenge mode unlocks (ChallengeUnlockedNow the
+        // first time). Challenge run: the time goes to the best (NewRecord if it beat an earlier best).
+        internal void FinishGame()
+        {
+            if (challenge)
+            {
+                NewRecord = save != null && clock.Stopped && save.Challenge.Submit(RunClock.Centiseconds(clock.TotalSeconds));
+                return;
+            }
+            save?.Clear();
+            ChallengeUnlockedNow = save != null && save.Challenge.Unlock();
+        }
+
+        // The summary's run result under the heading: CHALLENGE UNLOCKED (normal run, the first time), or the
+        // challenge run's time, splits and best, plus the narrator's new-record line when it beat the best.
+        internal void ShowRunResult(EndingView view)
+        {
+            if (!challenge)
+            {
+                view.ShowChallengeUnlocked(ChallengeUnlockedNow);
+                return;
+            }
+            int best = save != null ? save.Challenge.BestCentiseconds : RunClock.Centiseconds(clock.TotalSeconds);
+            view.ShowRunTimes(ChallengeSummary.Build(clock, rooms, best, NewRecord));
+            if (NewRecord && RoomIndex >= 0) Narrator.Speak(rooms[RoomIndex].NarratorId, NarratorEvent.NewRecord);
+        }
 
         void DestroyFinal()
         {

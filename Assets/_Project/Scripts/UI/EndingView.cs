@@ -1,3 +1,4 @@
+using Echoes.Core;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -13,7 +14,11 @@ namespace Echoes.UI
     //              "A game by ..." only; the font line ("Fonts: Silkscreen, VT323 (SIL Open Font License)")
     //              is added once the fonts are in.
     //   Summary:   "You caught X of Y lies.   EXITS FOUND x/y" (GameManager.EndSummary) and the menu
-    //              GameManager.AddEndChoices fills in (PLAY AGAIN / TITLE).
+    //              GameManager.AddEndChoices fills in (PLAY AGAIN / TITLE). Above them (GameManager.ShowRunResult):
+    //              "CHALLENGE UNLOCKED" the first time a normal run finishes, or a challenge run's result
+    //              (Q44): TIME (heading font), BEST with NEW RECORD, and the time per room in a 3 x 3 grid, all
+    //              between the top of the screen and the summary note (layout constants below, frame pixels from
+    //              the top; EndingLayoutTests keeps them apart and on screen). Placeholder layout, no concept.
     public sealed class EndingView : MonoBehaviour
     {
         public const int CountdownFontSize = 56;
@@ -31,6 +36,22 @@ namespace Echoes.UI
         RectTransform endingBand;
         Text endingText;
         int shownSeconds = -1;
+
+        // Challenge result layout (frame pixels, top-left based like the concept CSS).
+        public const float RunTimeTop = 64f, RunTimeHeight = 56f;
+        public const int RunTimeFontSize = 40;
+        public const float BestTop = 124f, BestHeight = 30f;
+        public const float SplitsTop = 172f, SplitRowHeight = 30f, SplitColumnWidth = 300f;
+        public const int SplitColumns = 3, MaxSplits = 9, RunFontSize = 25;
+        public const float UnlockedTop = 216f, UnlockedHeight = 48f;
+        public const int UnlockedFontSize = 32;
+        public const string ChallengeUnlockedText = "CHALLENGE UNLOCKED";
+        const float CenteredWidth = 1000f;
+
+        Text unlockedText;
+        Text runTimeText;
+        Text bestText;
+        readonly Text[] splitTexts = new Text[MaxSplits];
 
         public OverlayScreen Credits { get; private set; }
         public OverlayScreen Summary { get; private set; }
@@ -68,6 +89,79 @@ namespace Echoes.UI
             Credits = OverlayScreen.Create(parent, "Credits", CreditsTitle, Color.clear, 30);
             Credits.SetNote(CreditsLine + "\n" + FontsCreditLine); // VT323 25: two 25 px rows, centered on the note box
             Summary = OverlayScreen.Create(parent, "Summary", "", Color.clear, 30); // menu: GameManager.AddEndChoices
+            BuildRunResult(UIFactory.CreateFrame(Summary.transform));
+        }
+
+        // On the summary's canvas, so it shows and hides with it. All hidden until ShowRunResult's calls.
+        void BuildRunResult(Transform frame)
+        {
+            float centeredLeft = (UIFactory.ReferenceWidth - CenteredWidth) * 0.5f;
+            unlockedText = UIFactory.CreateText("ChallengeUnlocked", frame, ChallengeUnlockedText, UnlockedFontSize,
+                TextAnchor.MiddleCenter, UIFactory.HeadingFont);
+            UIFactory.PlaceTopLeft(unlockedText.rectTransform, centeredLeft, UnlockedTop, CenteredWidth, UnlockedHeight);
+            unlockedText.gameObject.SetActive(false);
+
+            runTimeText = UIFactory.CreateText("RunTime", frame, "", RunTimeFontSize, TextAnchor.MiddleCenter, UIFactory.HeadingFont);
+            UIFactory.PlaceTopLeft(runTimeText.rectTransform, centeredLeft, RunTimeTop, CenteredWidth, RunTimeHeight);
+            runTimeText.gameObject.SetActive(false);
+
+            bestText = UIFactory.CreateText("Best", frame, "", RunFontSize, TextAnchor.MiddleCenter);
+            UIFactory.PlaceTopLeft(bestText.rectTransform, centeredLeft, BestTop, CenteredWidth, BestHeight);
+            bestText.gameObject.SetActive(false);
+
+            for (int i = 0; i < MaxSplits; i++)
+            {
+                var t = UIFactory.CreateText("Split " + i, frame, "", RunFontSize, TextAnchor.MiddleCenter);
+                var rect = SplitRect(i);
+                UIFactory.PlaceTopLeft(t.rectTransform, rect.x, rect.y, rect.width, rect.height);
+                t.gameObject.SetActive(false);
+                splitTexts[i] = t;
+            }
+        }
+
+        // Split i's cell (left, top, width, height in frame pixels): row by row, SplitColumns per row, centred.
+        public static Rect SplitRect(int i)
+        {
+            float left = (UIFactory.ReferenceWidth - SplitColumns * SplitColumnWidth) * 0.5f;
+            return new Rect(left + (i % SplitColumns) * SplitColumnWidth, SplitsTop + (i / SplitColumns) * SplitRowHeight,
+                SplitColumnWidth, SplitRowHeight);
+        }
+
+        public bool ChallengeUnlockedVisible => unlockedText.gameObject.activeSelf;
+        public bool RunTimesVisible => runTimeText.gameObject.activeSelf;
+        public string RunTimeText => runTimeText.text;
+        public string BestText => bestText.text;
+        public Text RunTimeLabel => runTimeText;
+        public Text BestLabel => bestText;
+        public Text UnlockedLabel => unlockedText;
+        public Text SplitLabel(int i) => splitTexts[i];
+
+        public int SplitsShown
+        {
+            get
+            {
+                int n = 0;
+                foreach (var t in splitTexts) if (t.gameObject.activeSelf) n++;
+                return n;
+            }
+        }
+
+        public void ShowChallengeUnlocked(bool show) => unlockedText.gameObject.SetActive(show);
+
+        public void ShowRunTimes(ChallengeSummary run)
+        {
+            runTimeText.text = run.TimeLine;
+            runTimeText.gameObject.SetActive(true);
+            bestText.text = run.NewRecord ? run.BestLine + "   " + ChallengeSummary.NewRecordText : run.BestLine;
+            bestText.gameObject.SetActive(true);
+            if (run.Splits.Count > MaxSplits)
+                Debug.LogWarning($"[Echoes] EndingView: {run.Splits.Count} room times, room for {MaxSplits}; the rest are not shown.");
+            for (int i = 0; i < MaxSplits; i++)
+            {
+                bool show = i < run.Splits.Count;
+                splitTexts[i].text = show ? run.Splits[i] : "";
+                splitTexts[i].gameObject.SetActive(show);
+            }
         }
 
         public void ShowCountdown(int wholeSeconds)
