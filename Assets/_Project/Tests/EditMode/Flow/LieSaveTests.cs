@@ -87,7 +87,7 @@ namespace Echoes.Tests.Flow
             }
         }
 
-        // The HUD's controls line sits under the narrator box (box bottom = 720 - 616 - 76 = 28 px).
+        // The HUD's controls line sits under the narrator box (box bottom = 720 - 630 - 62 = 28 px).
         [Test]
         public void HudControlsLine_DoesNotOverlapTheNarratorBox()
         {

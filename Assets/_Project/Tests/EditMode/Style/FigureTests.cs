@@ -141,6 +141,24 @@ namespace Echoes.Tests.Style
         }
 
         [Test]
+        public void Player_DrawsInFrontOfEchoes()
+        {
+            var go = new GameObject("Player");
+            go.transform.SetParent(root.transform);
+            var playerRenderer = go.AddComponent<SpriteRenderer>();
+            go.AddComponent<PlayerController>();
+            go.AddComponent<PlayerFigure>().Apply();
+            var echo = new GameObject("Echo").AddComponent<Echo>();
+            echo.transform.SetParent(root.transform);
+            echo.Build(PlayerController.BodySize, Vector2.zero, 0.1f);
+            Assert.AreEqual(playerRenderer.sortingLayerID, echo.Visual.sortingLayerID);
+            Assert.Greater(playerRenderer.sortingOrder, echo.Visual.sortingOrder,
+                "an echo overlapping the player (same spawn) must not dither the player");
+            Assert.Greater(WorldLabel.DefaultSortingOrder, playerRenderer.sortingOrder, "EXIT signs stay readable over the player");
+            Assert.Greater(JuiceParticles.SortingOrder, WorldLabel.DefaultSortingOrder, "specks above the labels");
+        }
+
+        [Test]
         public void UiFigure_IsTheIdleMaskTimesThePattern()
         {
             var s = FigureSprites.Ui(DitherMode.Solid);

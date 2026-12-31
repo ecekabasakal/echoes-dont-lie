@@ -250,5 +250,70 @@ namespace Echoes.Tests
             }
             Assert.AreEqual(x.transform.childCount, y.transform.childCount);
         }
+
+        [Test]
+        public void DoorPanel_Slides_ColliderSwitchesInTheSameStep()
+        {
+            var plate = MakePlate("a");
+            var door = MakeDoor(DoorLogic.And, plate);
+            var echo = WorldTestUtil.MakeEcho(root.transform);
+            var solid = door.GetComponent<BoxCollider2D>();
+            Assert.AreEqual(1f, door.PanelCover);
+            Assert.IsFalse(door.IsSliding);
+
+            plate.Refresh(Inside(WorldTestUtil.BodyCollider(echo)));
+            door.Refresh(None);
+            Assert.IsFalse(solid.enabled, "collider off in the same step the door opens");
+            Assert.IsTrue(door.IsSliding);
+            Assert.AreEqual(1f, door.PanelCover, "the slide starts from closed");
+
+            door.TickVisual(Door.PanelSlideSeconds * 0.5f);
+            Assert.That(door.PanelCover, Is.GreaterThan(0f).And.LessThan(1f));
+            var fill = door.transform.Find("Visual").GetComponent<SpriteRenderer>();
+            Assert.AreSame(Echoes.Style.DitherMaterials.For(Echoes.Style.DitherMode.Checker4), fill.sharedMaterial,
+                "no top-edge band under a sliding panel");
+            door.TickVisual(Door.PanelSlideSeconds);
+            Assert.IsFalse(door.IsSliding);
+            Assert.AreEqual(0f, door.PanelCover);
+            Assert.IsFalse(door.transform.Find("Panel").GetComponent<SpriteRenderer>().enabled, "open: only the faint look");
+            Assert.IsTrue(door.transform.Find("Visual").GetComponent<SpriteRenderer>().enabled);
+            Assert.AreSame(Echoes.Style.DitherMaterials.Wall, fill.sharedMaterial, "fully open: the faint look with its edge");
+
+            plate.Refresh(None);
+            door.Refresh(None);
+            Assert.IsTrue(solid.enabled, "collider on in the same step the door closes");
+            Assert.IsTrue(door.IsSliding);
+            door.TickVisual(1f);
+            Assert.AreEqual(1f, door.PanelCover);
+            Assert.IsFalse(door.transform.Find("Visual").GetComponent<SpriteRenderer>().enabled, "closed: only the panel");
+            var panel = door.transform.Find("Panel");
+            Assert.AreEqual(3f, panel.localScale.y, 1e-5f);
+            Assert.AreEqual(0f, panel.localPosition.y, 1e-5f);
+        }
+
+        [Test]
+        public void DoorPanel_ReversesMidSlide_AndSnapsOnLoopReset()
+        {
+            var plate = MakePlate("a");
+            var door = MakeDoor(DoorLogic.And, plate);
+            var echo = WorldTestUtil.MakeEcho(root.transform);
+            plate.Refresh(Inside(WorldTestUtil.BodyCollider(echo)));
+            door.Refresh(None);
+            door.TickVisual(Door.PanelSlideSeconds * 0.5f);
+            float mid = door.PanelCover;
+
+            plate.Refresh(None);
+            door.Refresh(None);
+            Assert.AreEqual(mid, door.PanelCover, 1e-5f, "closing starts where the panel is");
+            door.TickVisual(Door.PanelSlideSeconds * 0.25f);
+            Assert.Greater(door.PanelCover, mid);
+
+            plate.Refresh(Inside(WorldTestUtil.BodyCollider(echo)));
+            door.Refresh(None);
+            door.ResetToLoopStart();
+            Assert.IsFalse(door.IsSliding, "a loop reset snaps");
+            Assert.AreEqual(1f, door.PanelCover);
+            Assert.IsTrue(door.GetComponent<BoxCollider2D>().enabled);
+        }
     }
 }

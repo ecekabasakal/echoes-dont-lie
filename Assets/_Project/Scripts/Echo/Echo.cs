@@ -10,13 +10,16 @@ namespace Echoes.Recording
     //
     // Hierarchy:  Echo (layer Echo: kinematic Rigidbody2D + body BoxCollider2D)
     //               Visual  (SpriteRenderer: the human figure, FigureSprites; shrinks while dissolving)
-    //               Head    (layer EchoHead: thin BoxCollider2D + one-way PlatformEffector2D)
+    //               Head    (layer EchoHead: thin BoxCollider2D; one-way for the player, see
+    //                        PlayerController.UpdateEchoHeadCollisions)
     //               Marker  (SpriteRenderer "X", shown after death until the loop ends)
+    // Why an echo was removed (for sound; the effect is the same for all three).
+    public enum EchoDeathCause { Hazard, ClosedDoor, FakeExit }
+
     public sealed class Echo : MonoBehaviour, IResettable
     {
         public const float DissolveSeconds = 0.3f;
         public const float MarkerSize = 0.5f;
-        public const float HeadSurfaceArc = 160f;
 
         Rigidbody2D body;
         BoxCollider2D bodyCollider;
@@ -35,6 +38,7 @@ namespace Echoes.Recording
         public int AgeInLoops { get; private set; }
 
         public bool IsDead { get; private set; }
+        public EchoDeathCause DeathCause { get; private set; } // valid while IsDead
         public bool IsBuilt => body != null;
 
         // Recording frame the echo is currently at (or moving to).
@@ -47,6 +51,7 @@ namespace Echoes.Recording
         public Vector2 BodySize => bodySize;
         public bool MarkerVisible => marker != null && marker.enabled;
         public Rigidbody2D Body => body;
+        public BoxCollider2D HeadCollider => headCollider;
         public SpriteRenderer Visual => visual;
 
         // Set by EchoSpawner when this echo is the forged one (room data, ForgedEchoModifier); null otherwise.
@@ -89,15 +94,6 @@ namespace Echoes.Recording
 
             head = CreateChild("Head", Layers.EchoHead).transform;
             headCollider = head.gameObject.AddComponent<BoxCollider2D>();
-            headCollider.usedByEffector = true;
-            var effector = head.gameObject.AddComponent<PlatformEffector2D>();
-            effector.useOneWay = true;
-            effector.useColliderMask = false; // the layer collision matrix decides who stands on heads
-            // Less than 180 so a purely sideways contact (normal at 90 degrees) is outside the arc and the
-            // player walks through the head strip sideways (Section 4.3); landing from above still holds.
-            effector.surfaceArc = HeadSurfaceArc;
-            effector.useSideFriction = false;
-            effector.useSideBounce = false;
 
             marker = CreateChild("Marker", Layers.Echo).AddComponent<SpriteRenderer>();
             marker.sprite = EchoSprites.Cross;
@@ -220,10 +216,11 @@ namespace Echoes.Recording
         // pressing plates and the head stops carrying the player immediately. The echo stays exactly where
         // it was killed: the move ReplayStep queued for this step is replaced by a move to the current
         // position (the last MovePosition call before the physics step wins).
-        public void Kill()
+        public void Kill(EchoDeathCause cause = EchoDeathCause.Hazard)
         {
             if (IsDead || !IsBuilt || Recording == null) return;
             IsDead = true;
+            DeathCause = cause;
             Velocity = Vector2.zero;
             TargetPosition = body.position;
             body.MovePosition(body.position);

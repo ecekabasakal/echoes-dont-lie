@@ -21,8 +21,13 @@ namespace Echoes.Narrator
         Countdown5,          // final room (3-4): 5 s left and the player has not moved
         Disobey,             // final room (3-4): the player moved (lines play glitched, then the narrator is gone)
         Obey,                // final room (3-4): the countdown reached 0 without a move
+        PlayerOnEcho,        // the player stood on an echo's head
+        ChallengeStart,      // a challenge run starts in this room: spoken INSTEAD of the room's first line
+        NewRecord,           // final room's script: the challenge summary shows NEW RECORD
     }
 
+    // Zone events ("on zone-<symbol>") and exit events ("on exit-<symbol>") are per legend symbol, not in this
+    // enum: RoomScript.ZoneReactive / ExitReactive, RoomNarration.TriggerZone / TriggerExit.
     public static class NarratorEvents
     {
         public static readonly int Count = Enum.GetValues(typeof(NarratorEvent)).Length;
@@ -45,7 +50,17 @@ namespace Echoes.Narrator
             "countdown-5",
             "disobey",
             "obey",
+            "player-on-echo",
+            "challenge-start",
+            "new-record",
         };
+
+        // "on zone-<symbol>: <text>": the player entered the room's zone <symbol> (legend kind 'zone').
+        public const string ZonePrefix = "zone-";
+
+        // "on exit-<symbol>: <text>": the PLAYER left through the room's real exit <symbol> (legend kind 'exit').
+        // Spoken instead of room-completed; a room without lines for the exit used speaks room-completed.
+        public const string ExitPrefix = "exit-";
 
         public static string NameOf(NarratorEvent e) => names[(int)e];
 

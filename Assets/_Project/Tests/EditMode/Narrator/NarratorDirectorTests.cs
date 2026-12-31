@@ -50,6 +50,88 @@ namespace Echoes.Tests.Narrator
         }
 
         [Test]
+        public void PlayerEnteringAZone_SpeaksItsLineOnce_EchoesNever()
+        {
+            var parsed = LevelParser.Parse(@"id: z
+title: Zone
+narrator: Narrator_Z
+---
+#######
+#..ZZ.#
+#P.ZZX#
+#######
+---
+legend:
+# wall
+P spawn
+X exit
+Z zone
+", "zone-test");
+            Assert.IsTrue(parsed.Success, parsed.ToString());
+            var scripts = NarratorScriptParser.Parse("[Narrator_Z]\non zone-Z: Zone.", "zone-test");
+            Assert.IsTrue(scripts.Success, scripts.ToString());
+            var zoneRoom = LevelLoader.Build(parsed.Definition, root.transform, null);
+            director.SetScripts(scripts.Scripts);
+            director.BeginRoom(zoneRoom, null, null);
+            var zone = zoneRoom.Zones[0];
+
+            zone.Enter(WorldTestUtil.BodyCollider(WorldTestUtil.MakeEcho(root.transform)));
+            Assert.IsFalse(director.Room.HasFiredZone('Z'), "an echo never counts");
+            Assert.IsTrue(director.Queue.IsIdle);
+
+            var player = WorldTestUtil.BodyCollider(WorldTestUtil.MakePlayer(root.transform));
+            zone.Enter(player);
+            zone.Enter(player);
+            Assert.IsTrue(director.Room.HasFiredZone('Z'));
+            director.Queue.Tick(0.01f);
+            Assert.AreEqual("Zone.", director.Queue.Current.Text);
+            Assert.AreEqual(0, director.Queue.PendingCount, "spoken once");
+
+            director.EndRoom(false);
+            zone.Enter(player); // unsubscribed: no exception, nothing queued
+            Assert.IsTrue(director.Queue.IsIdle);
+            zoneRoom.Unload();
+        }
+
+        [Test]
+        public void AfterRoomCompleted_ZonesSayNothing()
+        {
+            var parsed = LevelParser.Parse(@"id: z
+title: Zone
+narrator: Narrator_Z
+---
+#######
+#..ZZ.#
+#P.ZZX#
+#######
+---
+legend:
+# wall
+P spawn
+X exit
+Z zone
+", "zone-test");
+            Assert.IsTrue(parsed.Success, parsed.ToString());
+            var scripts = NarratorScriptParser.Parse("[Narrator_Z]\non zone-Z: Zone.\non room-completed: Done.", "zone-test");
+            Assert.IsTrue(scripts.Success, scripts.ToString());
+            var zoneRoom = LevelLoader.Build(parsed.Definition, root.transform, null);
+            director.SetScripts(scripts.Scripts);
+            director.BeginRoom(zoneRoom, null, null);
+
+            director.RoomCompleted();
+            director.Queue.Tick(0.01f);
+            Assert.AreEqual("Done.", director.Queue.Current.Text);
+
+            zoneRoom.Zones[0].Enter(WorldTestUtil.BodyCollider(WorldTestUtil.MakePlayer(root.transform)));
+            Assert.IsFalse(director.Room.HasFiredZone('Z'), "no zone line after the room-completed line");
+            Assert.AreEqual(0, director.Queue.PendingCount);
+            Assert.AreEqual("Done.", director.Queue.Current.Text);
+
+            director.EndRoom(false);
+            zoneRoom.Unload();
+        }
+
+        [Test]
         public void RoomWithoutScript_HasNoNarrator()
         {
             director.SetScripts(NarratorScriptSet.Empty);
@@ -137,8 +219,8 @@ namespace Echoes.Tests.Narrator
             var rt = box.Box;
             Assert.AreEqual(new Vector2(0f, 1f), rt.anchorMin);
             Assert.AreEqual(new Vector2(0f, 1f), rt.pivot);
-            Assert.AreEqual(new Vector2(40f, -616f), rt.anchoredPosition);
-            Assert.AreEqual(new Vector2(1200f, 76f), rt.sizeDelta);
+            Assert.AreEqual(new Vector2(40f, -630f), rt.anchoredPosition, "concept top 616, lowered 14 px (Q35)");
+            Assert.AreEqual(new Vector2(1200f, 62f), rt.sizeDelta, "concept 76 tall, 14 px shorter (Q35)");
             Assert.AreEqual("NARRATOR >", box.LabelText);
             var fill = rt.GetComponent<UnityEngine.UI.Image>();
             Assert.AreEqual(0.35f, fill.color.a, 1e-4f);

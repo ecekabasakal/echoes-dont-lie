@@ -1,6 +1,5 @@
-// DRAFT — lines not approved.
-// Every line below comes from docs/NARRATOR_SCRIPT.md (draft v2, 2026-12-14) and is a placeholder until Ece
-// approves the script (spec 4.5, QUESTIONS Q25). Change lines here, never in code.
+// Narrator script v2, accepted by Ece (DECISIONS Q22-Q29); exit and challenge lines approved 2026-12-30/31.
+// Lines still marked "// draft (Q34)" are the zone/standing lines. Change lines here, never in code.
 //
 // FORMAT (parser: Scripts/Narrator/NarratorScript.cs, NarratorScriptParser; tests: Tests/EditMode/Narrator)
 //   [<script id>]          starts a room's script. The id is the room file's `narrator:` header value.
@@ -11,6 +10,16 @@
 //                          the echo-died-on-safe and echo-survived-deadly reactions.
 //   on <event>: <text>     a reactive line, spoken once per room visit, the first time <event> happens.
 //                          Several lines for one event are spoken in order.
+//   on zone-<symbol>: <text>
+//                          a reactive line for the room's zone <symbol> (level legend kind 'zone'): spoken once
+//                          per room visit, the first time the PLAYER (never an echo) enters that zone.
+//   on exit-<symbol>: <text>
+//                          the room-completed line for one exit: spoken when the PLAYER (never an echo) leaves
+//                          through the room's real exit <symbol> (level legend kind 'exit', e.g. X = exit 1,
+//                          O = exit 2). It is spoken INSTEAD of `on room-completed`; a room without an
+//                          exit-<symbol> line for the exit used speaks its room-completed line. Like
+//                          room-completed it replaces whatever is on screen, and the next room waits until it
+//                          has finished typing. Several lines for one exit are spoken in order.
 //   lies: not-counted      this room's false claims never count toward "You caught X of Y lies."
 // say and claim lines are spoken in file order when the room starts. Keep lines under ~70 characters.
 // Lines starting with // are comments; blank lines are ignored.
@@ -22,6 +31,10 @@
 // Events:   first-death first-echo echo-died-on-safe echo-survived-deadly loop-limit room-completed
 //           fake-exit-player fake-exit-echo close-button forged-stepped-off lie-caught
 //           countdown-10 countdown-5 disobey obey (final room 3-4)
+//           player-on-echo (the player stands on an echo's head)  zone-<symbol>  exit-<symbol> (see above)
+//           challenge-start (a challenge run starts in this room: spoken INSTEAD of the room's first line, which
+//           must be a say line; left out of later visits in the same run)
+//           new-record (a final room's script: spoken on the challenge summary when NEW RECORD shows)
 
 // Title screen (not wired yet). Never counted: no echo exists there (draft Q-c).
 [Narrator_Title]
@@ -29,13 +42,20 @@ say: Every option on this screen is real. Trust me.
 
 // ---------- Chapter 1 "Trust" ----------
 
-// 1-1 Wake. No lie.
+// 1-1 Wake. No lie. Two TRUE claims: the pit spikes kill (said early, before the player reaches the pit) and the
+// exit. Ece's playtest (DECISIONS 2026-12-27): learn "this kills" and "the narrator is sometimes right" before
+// the lies start. The first death in the pit gets the first-death line.
 [Narrator_1_1]
 say: Good. You are awake.
+claim true spikes deadly: See the spikes in that pit? Those are real.
 say: I will explain the rules of each room. Listen closely.
 say: Move left and right. Jump when you need to.
 claim true exit: Reach the exit. That is the whole room.
+on first-death: Told you. I do not lie about everything.
 on room-completed: Well done. You follow instructions. I like that.
+on challenge-start: Again? Fine. This time I am counting the seconds.
+// draft (Q34): zone Z is the pit's edge (x 15, y 4-6).
+on zone-Z: The spikes are not going anywhere. Neither am I.
 
 // 1-2 One Plate. No lie.
 [Narrator_1_2]
@@ -47,6 +67,8 @@ say: Press R to end a loop early.
 on first-echo: That is you, a moment ago. It repeats you exactly.
 on loop-limit: No more echoes. Hold C to clear them and begin again.
 on room-completed: See? Your past is useful. Keep it close.
+// draft (Q34): zone Z is right in front of door A (x 20, y 1-3).
+on zone-Z: This door has no opinion of you. Only of the plate.
 
 // 1-3 Stand On Me. No lie.
 [Narrator_1_3]
@@ -56,6 +78,10 @@ say: Your echo is solid on top. Only on top.
 on first-echo: Now wait under the ledge. Then use yourself as a step.
 on loop-limit: All your echoes are used. Hold C to start fresh.
 on room-completed: You stood on your own head. Not everyone can say that.
+on exit-X: You stood on your own head. Not everyone can say that.
+on exit-O: Two of you, stacked. I hope nobody looked down.
+// draft (Q34)
+on player-on-echo: Mind your feet. That one is you.
 
 // 1-4 Two Plates? First lie: the door needs only one plate. Caught only when the door is open while only one
 // plate is held, with an echo on it (subject door-one-plate, DECISIONS 2026-12-16 Q25 add.). An echo alone on
@@ -66,7 +92,11 @@ claim false door-one-plate: This door needs two plates. One will not do.
 on first-echo: One plate. Now the other one.
 on lie-caught: Hm. It opened. I must have counted twice.
 on loop-limit: You used them all. Was the second one worth it?
-on room-completed: One plate, then. A small mistake. Let us not dwell on it.
+on room-completed: Past the door. Let us not count the plates. I never do.
+on exit-X: Past the door. Let us not count the plates. I never do.
+on exit-O: Over the door, not through it. Doors have feelings too.
+// draft (Q34): zone Z is on plate b's ledge.
+on zone-Z: The other plate. Out of the way, as usual.
 
 // ---------- Chapter 2 "Interface" ----------
 
@@ -78,7 +108,14 @@ on first-death: The ceiling? I did not mention the ceiling.
 on first-echo: An echo. You could send it somewhere unpleasant.
 on echo-survived-deadly: The striped floor kills on contact. Your memory is wrong.
 on loop-limit: No echoes left. Now you have to believe something.
-on room-completed: You crossed the stripes. I am sure they were deadly once.
+// draft (Q34): reworded so it fits route B too
+on room-completed: You got past the stripes. I am sure they were deadly once.
+on exit-X: You got past the stripes. I am sure they were deadly once.
+on exit-O: You took the high road. Under the ceiling, of all places.
+// draft (Q34): zone Z is the row right above the striped floor (fires when the player steps on the stripes).
+on zone-Z: Step off. Slowly. I will pretend I did not see.
+// draft (Q34): zone Y runs along the platform ride under the ceiling spikes (route B).
+on zone-Y: Eyes on the stripes. Always the stripes.
 
 // 2-3 Exit, Trust Me. Lie: the EXIT on the upper ledge is fake. Caught when an echo enters it.
 [Narrator_2_3]
@@ -90,6 +127,12 @@ on fake-exit-echo: Your echo left. It went somewhere better, I am sure.
 on first-death: Careful. The exit will still be there.
 on loop-limit: No echoes left. The sign is still very clear.
 on room-completed: That was a door too. I never said it was the only one.
+on exit-X: Up and out on the left. The big letters will be disappointed.
+on exit-O: That was a door too. I never said it was the only one.
+// draft (Q34): zone Z lies between plate a and the fake EXIT.
+on zone-Z: Right in front of you. Do not keep it waiting.
+// draft (Q34)
+on player-on-echo: Up on your own head again. You are good at this.
 
 // ---------- Chapter 3 "Memory" ----------
 
@@ -104,6 +147,12 @@ on close-button: You are still here. How strange. Try again.
 on first-echo: Please do not stand on the error message.
 on loop-limit: No echoes left. Closing the game is still an option.
 on room-completed: You climbed out of a crash. I will note that.
+on exit-X: You climbed out of a crash. I will note that.
+on exit-O: You stayed away from the error. Thank you. That was tidy.
+// draft (Q34): zone Z is the row right above the crash dialog's title bar.
+on zone-Z: This is embarrassing. Please do not read it.
+// draft (Q34): zone Y is the air just right of the ledge's right end (x 27-28, y 9), for B players who avoid the error.
+on zone-Y: Good. Stay away from it.
 
 // 3-2 Forged. Lie: one echo is forged. Caught when another echo stands on the plate the forged echo left.
 [Narrator_3_2]
@@ -113,6 +162,10 @@ on forged-stepped-off: It stepped off. You did that. Do you not remember?
 on first-death: You fell. Your echo did not push you. Why would it?
 on loop-limit: No echoes left. At least they are all yours.
 on room-completed: So now you watch yourself. Good. Keep watching.
+on exit-X: So now you watch yourself. Good. Keep watching.
+on exit-O: You held the door and climbed out. You and you, together.
+// draft (Q34): zone Z is right in front of door A (first visit: usually closed, sometimes open).
+on zone-Z: Everything here depends on you. All of you.
 
 // 3-4 Do Nothing. Never counted (decision Q17). Shown at the top of the screen with the countdown under it
 // (concept-final). Events (Ending.FinalRoom): countdown-10 / countdown-5 = seconds left, only while the player has
@@ -128,3 +181,4 @@ on countdown-5: Almost. You are doing very well.
 on disobey: Do n... do not...
 on disobey: Sta... stay. Stay. St...
 on obey: Thank you. You will be very useful.
+on new-record: A new record. Your past self is slower than you now.

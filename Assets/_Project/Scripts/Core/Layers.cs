@@ -14,8 +14,8 @@ namespace Echoes.Core
     //   Trigger                                             .
     //
     // - Player vs Echo: ignored, so the player walks through echoes sideways.
-    // - Player vs EchoHead: collides; the head collider has a one-way PlatformEffector2D, so the player
-    //   can only stand on an echo's head (Section 4.3).
+    // - Player vs EchoHead: collides, but only from above: PlayerController ignores each head while the
+    //   player's feet are below its top (one-way, Section 4.3), so the player can only stand on an echo's head.
     // - Echo bodies are kinematic replays: they never touch each other or other heads, but they overlap
     //   World / Hazard / Trigger so plates, hazards and exits react to them like to the player.
     // - EchoHead only exists for the player to stand on; it must not press plates or touch hazards.

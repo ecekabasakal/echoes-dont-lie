@@ -58,6 +58,7 @@ namespace Echoes.Tests
             var eventSystem = GameObject.Find("EventSystem"); // created by the UI (UIFactory.EnsureEventSystem)
             if (eventSystem != null) Object.Destroy(eventSystem);
             save?.Clear();
+            save?.Exits.ClearAll(); // exits found survive Clear by design
         }
 
         IEnumerator WaitUntil(System.Func<bool> condition, string what)
@@ -92,6 +93,14 @@ namespace Echoes.Tests
             Assert.AreEqual(1, game.Loop.LoopNumber);
             Assert.AreEqual(def.MaxEchoes > 0, game.Hud.EchoesVisible, "echo counter hidden only when the room allows none");
             Assert.AreEqual(def.Hints.Count > 0, game.Hud.HintVisible);
+            if (def.Hints.Count > 0)
+            {
+                // HintLayout maps tiles to the HUD frame assuming the camera is centred on the room.
+                Assert.AreEqual(game.Hud.HintPlacement.Rect.position, game.Hud.HintRect.anchoredPosition, "hint where HintLayout put it");
+                var cam = game.GameCamera;
+                if (cam != null)
+                    Assert.AreEqual(Echoes.UI.RoomFraming.CameraCenter(def), (Vector2)cam.transform.position, "camera framed as RoomFraming says");
+            }
 
             Time.timeScale = TimeScale;
             yield return WaitUntil(() => game.Loop.LoopNumber >= 2, "the loop to time out");
@@ -109,6 +118,34 @@ namespace Echoes.Tests
         [Test]
         public void RoomOrder_IsNotEmpty() =>
             Assert.Greater(new List<string>(RoomOrderIds()).Count, 0, "no rooms in Data/RoomOrder.txt: the room smoke test ran nothing");
+
+        // The camera is placed as RoomFraming says (HintLayout relies on it), and the hint hides while paused
+        // (the PAUSED heading would draw over it) and comes back on resume.
+        [UnityTest]
+        public IEnumerator Hint_FollowsTheCamera_AndHidesWhilePaused()
+        {
+            var camGo = new GameObject("TestCamera") { tag = "MainCamera" };
+            camGo.AddComponent<Camera>().orthographic = true;
+            try
+            {
+                yield return StartGame("1-2");
+                var def = game.CurrentDefinition;
+                Assert.AreEqual(Echoes.UI.RoomFraming.CameraCenter(def), (Vector2)game.GameCamera.transform.position);
+                Assert.IsTrue(game.Hud.HintVisible);
+
+                var setPaused = typeof(GameManager).GetMethod("SetPaused", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance);
+                setPaused.Invoke(game, new object[] { true });
+                Assert.IsTrue(game.IsPaused);
+                Assert.IsFalse(game.Hud.HintVisible, "hint hidden under the pause screen");
+                game.Resume();
+                Assert.IsTrue(game.Hud.HintVisible, "hint back after resume");
+                yield return null;
+            }
+            finally
+            {
+                Object.Destroy(camGo);
+            }
+        }
 
         [UnityTest]
         public IEnumerator EndLoopKey_EndsTheLoopAndRecordsAnEcho()

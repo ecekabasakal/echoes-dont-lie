@@ -15,6 +15,14 @@ namespace Echoes.Tests
             Assert.That(Time.fixedDeltaTime, Is.EqualTo(1f / BuildInfo.PhysicsHz).Within(1e-5f));
         }
 
+        // WebGL2 only (no WebGPU): release builds must have 0 warnings (ProjectSetup.SetupWebGLGraphics).
+        [Test]
+        public void WebGLUsesWebGL2Only()
+        {
+            Assert.IsFalse(PlayerSettings.GetUseDefaultGraphicsAPIs(BuildTarget.WebGL));
+            CollectionAssert.AreEqual(new[] { GraphicsDeviceType.OpenGLES3 }, PlayerSettings.GetGraphicsAPIs(BuildTarget.WebGL));
+        }
+
         [Test]
         public void SerializationIsForceText()
         {

@@ -36,7 +36,7 @@ namespace Echoes.Tests.Ending
             s.Tick(6f);
             Assert.AreEqual(EndingPhase.Summary, s.Phase);
             s.Tick(1000f);
-            Assert.AreEqual(EndingPhase.Summary, s.Phase, "the summary waits for BACK TO TITLE");
+            Assert.AreEqual(EndingPhase.Summary, s.Phase, "the summary waits for PLAY AGAIN / TITLE");
             CollectionAssert.AreEqual(new[] { EndingPhase.Filling, EndingPhase.EndingText, EndingPhase.Credits, EndingPhase.Summary }, log);
         }
 

@@ -119,13 +119,118 @@ claim false door: Never counted.
             }
         }
 
+        // ---------- zones and player-on-echo ----------
+
+        [Test]
+        public void ZoneLines_AreKeptPerSymbol_InFileOrder()
+        {
+            var r = NarratorScriptParser.Parse("[A]\non zone-Z: First.\non zone-Z: Second.\non zone-q: Other.\non first-echo: Echo.");
+            Assert.IsTrue(r.Success, r.ToString());
+            var a = r.Scripts.Get("A");
+            Assert.AreEqual(2, a.ZoneReactive('Z').Count);
+            Assert.AreEqual("First.", a.ZoneReactive('Z')[0].Text);
+            Assert.AreEqual("Second.", a.ZoneReactive('Z')[1].Text);
+            Assert.AreEqual("Other.", a.ZoneReactive('q')[0].Text);
+            Assert.AreEqual(0, a.ZoneReactive('x').Count);
+            CollectionAssert.AreEquivalent(new[] { 'Z', 'q' }, a.ZoneSymbols);
+            Assert.AreEqual(1, a.Reactive(NarratorEvent.FirstEcho).Count, "zone lines are not enum events");
+        }
+
+        [TestCase("on zone-: Empty.")]
+        [TestCase("on zone-ZZ: Two characters.")]
+        [TestCase("on zone-.: Dot.")]
+        public void BadZoneName_IsAnError(string line)
+        {
+            var r = NarratorScriptParser.Parse("[A]\n" + line + "\nsay: Still loads.");
+            Assert.AreEqual(1, r.Errors.Count, r.ToString());
+            StringAssert.Contains("(2)", r.Errors[0]);
+            StringAssert.Contains("zone-<symbol>", r.Errors[0]);
+            Assert.AreEqual(1, r.Scripts.Get("A").Lines.Count);
+        }
+
+        // ---------- exit-<symbol> ----------
+
+        [Test]
+        public void ExitLines_AreKeptPerSymbol_InFileOrder_ApartFromZones()
+        {
+            var r = NarratorScriptParser.Parse("[A]\non exit-X: Left.\non exit-O: Right.\non exit-O: Right again.\non zone-X: Zone.\non room-completed: Done.");
+            Assert.IsTrue(r.Success, r.ToString());
+            var a = r.Scripts.Get("A");
+            Assert.AreEqual(1, a.ExitReactive('X').Count);
+            Assert.AreEqual("Left.", a.ExitReactive('X')[0].Text);
+            Assert.AreEqual(2, a.ExitReactive('O').Count);
+            Assert.AreEqual("Right again.", a.ExitReactive('O')[1].Text);
+            Assert.AreEqual(0, a.ExitReactive('Q').Count);
+            CollectionAssert.AreEquivalent(new[] { 'X', 'O' }, a.ExitSymbols);
+            CollectionAssert.AreEquivalent(new[] { 'X' }, a.ZoneSymbols, "zone-X is a zone line, not an exit line");
+            Assert.AreEqual("Zone.", a.ZoneReactive('X')[0].Text);
+            Assert.AreEqual(1, a.Reactive(NarratorEvent.RoomCompleted).Count);
+        }
+
+        [TestCase("on exit-: Empty.")]
+        [TestCase("on exit-XO: Two characters.")]
+        [TestCase("on exit-.: Dot.")]
+        public void BadExitName_IsAnError(string line)
+        {
+            var r = NarratorScriptParser.Parse("[A]\n" + line + "\nsay: Still loads.");
+            Assert.AreEqual(1, r.Errors.Count, r.ToString());
+            StringAssert.Contains("(2)", r.Errors[0]);
+            StringAssert.Contains("exit-<symbol>", r.Errors[0]);
+            Assert.AreEqual(1, r.Scripts.Get("A").Lines.Count);
+        }
+
+        [Test]
+        public void ZoneLine_WithoutText_IsAnError()
+        {
+            var r = NarratorScriptParser.Parse("[A]\non zone-Z:");
+            Assert.AreEqual(1, r.Errors.Count, r.ToString());
+            StringAssert.Contains("empty text", r.Errors[0]);
+        }
+
+        [Test]
+        public void PlayerOnEcho_IsAnEvent()
+        {
+            Assert.AreEqual("player-on-echo", NarratorEvents.NameOf(NarratorEvent.PlayerOnEcho));
+            var r = NarratorScriptParser.Parse("[A]\non player-on-echo: Bold.");
+            Assert.IsTrue(r.Success, r.ToString());
+            Assert.AreEqual("Bold.", r.Scripts.Get("A").Reactive(NarratorEvent.PlayerOnEcho)[0].Text);
+        }
+
+        [Test]
+        public void UnknownEvent_ErrorListsZones()
+        {
+            var r = NarratorScriptParser.Parse("[A]\non nowhere: Hm.");
+            Assert.AreEqual(1, r.Errors.Count);
+            StringAssert.Contains("player-on-echo", r.Errors[0]);
+            StringAssert.Contains("zone-<symbol>", r.Errors[0]);
+            StringAssert.Contains("exit-<symbol>", r.Errors[0]);
+        }
+
+        // Every `on exit-<symbol>` / `on zone-<symbol>` in the game data names a real exit / zone of every room
+        // that uses that script (NarratorDataCheck; Validate All Levels runs the same check).
+        [Test]
+        public void GameData_ExitAndZoneLinesNameARealExitOrZone()
+        {
+            var scripts = NarratorScriptParser.Parse(File.ReadAllText(DataPath)).Scripts;
+            var rooms = new System.Collections.Generic.List<LevelDefinition>();
+            string folder = Path.Combine(Application.dataPath, "_Project/Data/Levels");
+            foreach (var file in Directory.GetFiles(folder, "*.txt"))
+            {
+                var parsed = LevelParser.Parse(File.ReadAllText(file), Path.GetFileName(file));
+                Assert.IsTrue(parsed.Success, parsed.ToString());
+                rooms.Add(parsed.Definition);
+            }
+            var problems = NarratorDataCheck.Check(scripts, rooms);
+            Assert.IsEmpty(problems, string.Join("\n", problems));
+        }
+
         // ---------- the real data file ----------
 
         [Test]
-        public void GameData_ParsesWithoutErrors_AndIsMarkedDraft()
+        public void GameData_ParsesWithoutErrors_AndIsMarkedAccepted()
         {
             string text = File.ReadAllText(DataPath);
-            StringAssert.StartsWith("// DRAFT", text.TrimStart('﻿'));
+            StringAssert.StartsWith("// Narrator script v2, accepted", text.TrimStart('﻿'));
             var r = NarratorScriptParser.Parse(text, "EchoesNarrator.txt");
             Assert.IsTrue(r.Success, r.ToString());
         }
@@ -161,6 +266,31 @@ claim false door: Never counted.
             Assert.IsFalse(scripts.Get("Narrator_3_4").CountsLies);
         }
 
+        // 1-1 (DECISIONS 2026-12-27): one TRUE warning about the pit spikes, said at the start, and a first-death
+        // reaction. A true claim is never a lie, so 1-1 still counts 0 lies.
+        [Test]
+        public void GameData_1_1_TrueSpikesWarning_AndFirstDeathLine()
+        {
+            var script = NarratorScriptParser.Parse(File.ReadAllText(DataPath)).Scripts.Get("Narrator_1_1");
+            NarratorLine spikes = null;
+            foreach (var line in script.Lines)
+                if (line.IsClaim && line.Subject == LieSubjects.Spikes) spikes = line;
+            Assert.IsNotNull(spikes, "1-1 has a claim about the spikes");
+            Assert.IsTrue(spikes.IsTrue, "the spikes claim is true");
+            Assert.IsFalse(spikes.IsLie);
+            Assert.AreEqual(ClaimSays.Deadly, spikes.Says);
+            Assert.Less(IndexOf(script, spikes), 3, "said early, before the player reaches the pit");
+            Assert.AreEqual(0, script.Lies.Count);
+            Assert.AreEqual(1, script.Reactive(NarratorEvent.FirstDeath).Count);
+        }
+
+        static int IndexOf(RoomScript script, NarratorLine line)
+        {
+            for (int i = 0; i < script.Lines.Count; i++)
+                if (script.Lines[i] == line) return i;
+            return -1;
+        }
+
         [Test]
         public void GameData_LinesAreShort()
         {
@@ -171,6 +301,12 @@ claim false door: Never counted.
                     Assert.LessOrEqual(line.Text.Length, 70, $"{room.Id} line {line.SourceLine}");
                 for (int e = 0; e < NarratorEvents.Count; e++)
                     foreach (var line in room.Reactive((NarratorEvent)e))
+                        Assert.LessOrEqual(line.Text.Length, 70, $"{room.Id} line {line.SourceLine}");
+                foreach (char zone in room.ZoneSymbols)
+                    foreach (var line in room.ZoneReactive(zone))
+                        Assert.LessOrEqual(line.Text.Length, 70, $"{room.Id} line {line.SourceLine}");
+                foreach (char exit in room.ExitSymbols)
+                    foreach (var line in room.ExitReactive(exit))
                         Assert.LessOrEqual(line.Text.Length, 70, $"{room.Id} line {line.SourceLine}");
             }
         }

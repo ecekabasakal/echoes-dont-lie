@@ -95,6 +95,21 @@ namespace Echoes.Levels
         public bool IsClose;
     }
 
+    // Purely visual set dressing ('decor'): no collider, never blocks or triggers anything. Unset = no look= given
+    // (a validation error).
+    public enum DecorKind { Unset, Pipe, Cable, Rail, Vent, Sign, Crate, Window }
+
+    // One connected block of a 'decor' symbol (a filled rectangle).
+    public sealed class DecorDefinition : PlacedObject
+    {
+        public DecorKind Look;
+        public SourcePos LegendPos;
+    }
+
+    // One connected block of a 'zone' symbol (a filled rectangle): an invisible, non-solid trigger area for
+    // narrator reactions ("on zone-<symbol>: ..."). Several blocks of one symbol are one zone.
+    public sealed class ZoneDefinition : PlacedObject { }
+
     public enum ForgedAction { Unset, StepOff }
 
     // One line of the forged: block (ForgedEchoModifier). Values keeps the raw key=value text.
@@ -137,6 +152,8 @@ namespace Echoes.Levels
         public readonly List<DialogDefinition> Dialogs = new List<DialogDefinition>();
         public readonly List<DialogButtonDefinition> DialogButtons = new List<DialogButtonDefinition>();
         public readonly List<ForgedEchoEntry> ForgedEchoes = new List<ForgedEchoEntry>();
+        public readonly List<DecorDefinition> Decors = new List<DecorDefinition>();
+        public readonly List<ZoneDefinition> Zones = new List<ZoneDefinition>();
 
         // Where each header key was written; missing keys use their default.
         public readonly Dictionary<string, SourcePos> HeaderPositions = new Dictionary<string, SourcePos>();

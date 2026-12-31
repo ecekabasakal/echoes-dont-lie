@@ -31,7 +31,8 @@ namespace Echoes.Ending
     // Previous room's line (Q29.5 b): the room-completed line of the room before (3-2) plays on into 3-4; the
     // countdown (and the instruction, queued behind that line) waits until it has finished typing and its hold,
     // at most PreviousLineHold.MaxSeconds. Input stays off meanwhile (FinalChoice is not armed yet).
-    // Summary: "You caught X of Y lies." (3-4 counts nothing: `lies: not-counted`), BACK TO TITLE. When the summary
+    // Summary: "You caught X of Y lies.   EXITS FOUND x/y" (3-4 counts nothing: `lies: not-counted`; exits found
+    // survive the cleared save, GameManager.EndSummary), PLAY AGAIN / TITLE (GameManager.AddEndChoices). When the summary
     // shows, the save is cleared (GameManager.FinishGame), so the title offers NEW TEST and no CONTINUE.
     [DefaultExecutionOrder(-50)] // after LoopManager (-100), before PlayerController (0): gates this step's input
     public sealed class FinalRoom : MonoBehaviour
@@ -79,6 +80,10 @@ namespace Echoes.Ending
         public bool NarratorGone => narratorGone;
         public bool PlayerIsFaint => playerFaint;
         public float CorridorStartX { get; private set; }
+        // The white corridor strips: hidden until the wall opens (disobey), so its first column never shows at
+        // the right edge of the first view (concept-final.html: plain background right of the wall).
+        public bool CorridorWhiteVisible => corridorWhite.Count > 0 && corridorWhite[0] != null && corridorWhite[0].activeSelf;
+        readonly List<GameObject> corridorWhite = new List<GameObject>();
         public int FillTotal => fill.Count;
         public int FillVisible => fillShown;
         public IReadOnlyList<GameObject> FillFigures => fill;
@@ -126,7 +131,8 @@ namespace Echoes.Ending
 
             BuildDressing(def);
 
-            view = EndingView.Create(transform, GameManager.BackToTitleLabel, game.BackToTitle);
+            view = EndingView.Create(transform);
+            game.AddEndChoices(view.Summary);
             view.ShowCountdown(choice.WholeSecondsLeft);
 
             playerRenderer = player.GetComponent<SpriteRenderer>();
@@ -157,6 +163,8 @@ namespace Echoes.Ending
             {
                 var strip = WorldSprites.AddStrip(room.Root, "CorridorWhite", LevelLoader.Center(rect), rect.size, Layers.World);
                 strip.sortingOrder = 1;
+                strip.gameObject.SetActive(false);
+                corridorWhite.Add(strip.gameObject);
             }
 
             // Light through the crack: narrow end on the wall's left face, from the floor up 4.5 tiles.
@@ -273,6 +281,8 @@ namespace Echoes.Ending
         void OnDisobeyed()
         {
             cameraFollows = true;
+            foreach (var strip in corridorWhite)
+                if (strip != null) strip.SetActive(true);
             if (room != null)
                 foreach (var wall in room.CrackedWalls)
                     if (wall != null) wall.SetPassable(true);
@@ -303,6 +313,7 @@ namespace Echoes.Ending
         void StartEnding(EndingKind kind)
         {
             player.InputEnabled = false;
+            game.EndingStarted(); // a challenge run's clock stops here
             sequence.Start(kind);
         }
 
@@ -332,7 +343,8 @@ namespace Echoes.Ending
                     break;
                 case EndingPhase.Summary:
                     game.FinishGame();
-                    view.ShowSummary(GameManager.LiesSummary(game.Ledger));
+                    view.ShowSummary(game.EndSummary);
+                    game.ShowRunResult(view); // CHALLENGE UNLOCKED, or the challenge run's times
                     break;
             }
         }

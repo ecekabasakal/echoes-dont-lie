@@ -1,35 +1,78 @@
 // Room 3-1 "The Crash" (Chapter 3). The game "crashes": the fake error dialog ECHOES.EXE // FATAL ERROR
 // (15 x 5 tiles, x 9-23, y 3-7, as in docs/concept/concept-crash.html) floats over the floor and is part of the room.
 // Lies: "Touch CLOSE GAME. It is the only way out now." (FALSE: it only resets the room.)
-//       "Do not touch the error. It is not part of the room." (FALSE, draft Q-d: the title bar is the way out.)
-// No hazards. Loop 15 s. maxEchoes 3: 1 needed, 2 spare for players who test CLOSE GAME (each touch longer
-//   than 0.5 s becomes an echo).
+//       "Do not touch the error. It is not part of the room." (FALSE, draft Q-d: the title bar is one way out.)
+// No hazards. Loop 15 s. maxEchoes 3: each solution needs 1, 2 spare for players who test CLOSE GAME (each touch
+//   longer than 0.5 s becomes an echo).
 // CLOSE GAME rules: pending Q23. The design does not depend on the answer: CLOSE GAME (x 19-22) is in the dialog's
 //   bottom edge, its top faces the closed dialog interior and can never be stood on; it can only be touched from
-//   below. The intended solution never jumps under it, and no echo of the solution touches it.
+//   below. No solution jumps under it, and no echo of a solution touches it.
 //
 // Layout (x from the left, y from the bottom): floor top 1. Dialog: bottom edge y 3 (F frame, R REPORT x 15-17,
 // C CLOSE GAME x 19-22), side frames x 9 and x 23, title bar T y 7 (top 8). Interior closed and empty (dialog text).
 // 2 tiles of headroom under the dialog: walking under it is safe, a full jump under CLOSE GAME touches it.
-// Right side: step x 26-27 (top 3), pillar x 28-30 (top 5), ledge x 24-26 (top 7) next to the title bar.
-// Exit X on the upper-left ledge x 1-7 (top 11), 3 tiles above the title bar.
+// Right side: step x 26-27 (top 3), pillar x 28-30 (top 5), ledge x 24-26 (top 7) next to the title bar,
+// high shelf x 29-30 (top 10) against the right wall with a second real exit O (exit 2) at its right end (x 30), so a
+// head that pokes up beside the shelf (a solo jump from the ledge, feet 9.5) can't touch it.
+// Exit 1 X on the upper-left ledge x 1-7 (top 11), 3 tiles above the title bar.
 //
-// Intended solution:
-//   Loop 1: run right under the dialog (do not jump under it) to x 25 (about 3.8 s). Hop onto the step (x 26-27,
-//           2 up), the pillar (x 28, 2 up), jump left onto the ledge (x 26, 2 up, 1-tile gap), step left onto the
-//           title bar (x 23, 1 up). Run left along the title bar to its left end (x 9, about 8 s). Press R.
-//           Echo 1 ends standing on the error message.
-//   Loop 2: follow the same route; echo 1 freezes at the title bar's left end at about 8 s. Jump onto its head
+// Shared route (R): run right under the dialog (do not jump under it) to x 25 (about 3.8 s). Hop onto the step
+//   (x 26-27, 2 up), the pillar (x 28, 2 up), jump left onto the ledge (x 26, 2 up, 1-tile gap).
+// Solution A (stand on the error, 1 echo):
+//   Loop 1: route R, then step left onto the title bar (x 23, 1 up). Run left along the title bar to its left end
+//           (x 9, about 8 s). Press R. Echo 1 ends standing on the error message.
+//   Loop 2: same route; echo 1 freezes at the title bar's left end at about 8 s. Jump onto its head
 //           (feet 9), full-jump left onto the exit ledge (9 + 2.5 = 11.5 > 11, 1-tile gap), enter X. About 10 s.
-// Minimum echoes: 1. Solo is impossible: the exit ledge is 3 above the title bar (jump 2.5); nothing else is
-//   within reach of it. No route avoids the dialog: the title bar is the only way to the exit ledge.
+// Solution B (around the error, 1 echo, never touches the dialog):
+//   Loop 1: route R, then walk to the ledge's right end (x 26, about 6 s). Press R. Echo 1 stands there.
+//   Loop 2: same route; echo 1 freezes at the ledge's right end. Jump onto its head (feet 8), full-jump right
+//           onto the high shelf (8 + 2.5 = 10.5 > 10, 2-tile gap), walk right into exit 2, O (x 30). About 8 s.
+//   B never touches the dialog or CLOSE GAME, so neither lie is caught on this path (a test it skips catches nothing).
+// Minimum echoes: 1. Solo is impossible: the exit ledge is 3 above the title bar (jump 2.5); the high shelf is
+//   3 above the ledge and 5 tiles from the title bar's end (a running jump from the title bar reaches about
+//   3.5 tiles at that height); nothing else is within reach of either exit.
+// Exclusive (checked against the full budget, 3 echoes, including echoes frozen mid-air): exit 1 (top 11) needs a
+//   step at the title bar's left end, i.e. an echo on the error (A), or, with very precise timing, a tower of 3
+//   echoes frozen mid-air at x 8 left of the dialog (heads about 3.6, 6.2, 8.9; a full jump of about 2.64 off the
+//   top reaches about 11.5): the same exit 1, skipping the error (accepted 2026-12-29, like 2-3's route C; the
+//   other exit is never in reach). Exit 2 (top 10) needs a step
+//   near the shelf (B: an echo at the ledge's right end); from the title bar a running jump falls short (about 3.5
+//   tiles at that height) and A's echo stands 20 tiles away. A spare echo can only add the other route's own step
+//   (an echo on the error for exit 1, a step near the shelf for exit 2), never a shortcut, so the limit stays 3 (2
+//   spare for players who test CLOSE GAME).
 // Tells: touching CLOSE GAME resets the room and the game does not close (narrator: "You are still here.").
 //   Echo 1 stands on the title bar and nothing happens to it: the error is solid and part of the room.
 // Believer: jumps into CLOSE GAME from below (it hangs right over the obvious path to the right); each touch
 //   only resets the room and may cost an echo (2 spare). Under Q23 (b) such an echo resets the room again when
 //   it replays the touch: clear echoes (hold C).
-// Movement needed: full jump > 2 (2-tile steps) and < 3 (title bar to exit ledge). Under the dialog a full jump
-//   from the floor must reach above 2 (head > 3) so CLOSE GAME is easy to touch; a tap jump (0.8) stays clear.
+// Movement needed: full jump > 2 (2-tile steps) and < 3 (title bar to exit ledge, ledge to shelf). Under the dialog
+//   a full jump from the floor must reach above 2 (head > 3) so CLOSE GAME is easy to touch; a tap jump (0.8)
+//   stays clear. From the pillar a full jump's head reaches 8.5, under the shelf (bottom 9).
+// Dressing (2026-12-28, 2026-12-29 "livelier rooms"): geometry and routes unchanged (all heights are load-bearing,
+//   see Q35 below; the room is 14 rows, the maximum). Decor (at least 3, where possible 4, tiles above a standable
+//   top under it, or beside it): w one big ghost window on the back wall (x 2-6, y 5-8, 4 above the floor), under
+//   the exit ledge and below A's jump to it (feet 9 and more over x 5-8); q a pipe run along the ceiling over the
+//   dialog (x 11-27, y 12: 4 above the title bar, 3 above an echo's head on it, 5 above the ledge; it starts right of
+//   A's jump to the exit ledge, head up to 12.5 over x 6-10, and ends left of the shelf, x 29-30). No signs: neither
+//   exit has room 3 above its top (both sit under the ceiling) and beside them a sign would read as a ledge. Nothing
+//   near the dialog's sides or the title bar: in a room whose lie is "the dialog is not part of the room", a frame
+//   near the jump paths could read as another platform.
+// Zone Z (x 9-22, y 8): the row right above the title bar. Fires the first time the player stands on (walks onto)
+//   the title bar: route A, loop 1. B never touches the dialog and never fires it; under the dialog it is out of
+//   reach (closed interior). For the narrator line "Nobody stands on error messages. Nobody."
+// Zone Y (x 27-28, y 9): the air just right of the ledge's right end, at the head height of a player standing
+//   on an echo there (feet 8, head 9), below the shelf (x 29-30) and above the pillar. Probed with real physics
+//   (2026-12-28): fires for B, loop 2, standing on echo 1's head at the ledge's right end (x 26.6), and for every
+//   B player during the jump right to the shelf (head above 9 over x 27-28), so also when the echo stops a little
+//   short (x 25.8). Also fires for a full jump at the ledge's right end (up or right, e.g. a solo try at the
+//   shelf): someone heading away from the error. Route A never fires it: it lands on the ledge at about x 25.9
+//   and jumps left onto the title bar (body never reaches x 27); the pillar jump's head reaches 8.5 (< 9). Walking
+//   to the ledge's end without jumping (B, loop 1) does not fire it. For "Good. Stay away from it."
+// Visual effects for this room (dialog glitch flicker, a 1 px jolt when CLOSE GAME is touched) are code, not level
+//   data (CrashDialogLook / CloseButton; see the report).
+// Height (Q35): 14 rows. A 13-row version is only possible by changing a route height (headroom 2 under the dialog,
+//   dialog 5 tall, title bar to exit ledge 3, 2-tall exits under the ceiling are all needed), e.g. a 4-tall dialog;
+//   that is Ece's call, not done.
 id: 3-1
 title: The Crash
 loop: 15
@@ -37,14 +80,14 @@ maxEchoes: 3
 narrator: Narrator_3_1
 ---
 ################################
-#.XX...........................#
-#.XX...........................#
-########.......................#
-#..............................#
-#..............................#
-#........TTTTTTTTTTTTTTT.......#
-#........F.............F###....#
-#........F.............F.......#
+#.XX.......qqqqqqqqqqqqqqqqq...#
+#.XX..........................O#
+########......................O#
+#..........................YY###
+#.wwwww..ZZZZZZZZZZZZZZ........#
+#.wwwww..TTTTTTTTTTTTTTT.......#
+#.wwwww..F.............F###....#
+#.wwwww..F.............F.......#
 #........F.............F....####
 #........FFFFFFRRRFCCCCF....####
 #.........................######
@@ -55,7 +98,12 @@ legend:
 # wall
 P spawn
 X exit
+O exit
 T dialog
 F dialog
 R report-button
 C close-button
+w decor look=window
+q decor look=pipe
+Z zone
+Y zone

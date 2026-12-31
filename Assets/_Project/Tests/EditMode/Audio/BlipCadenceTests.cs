@@ -27,6 +27,20 @@ namespace Echoes.Tests.Audio
             return blips;
         }
 
+        static int Words(string text)
+        {
+            int n = 0;
+            for (int i = 0; i < text.Length; i++) if (BlipCadence.IsWordStart(text, i)) n++;
+            return n;
+        }
+
+        static string ManyWords(int count, string word = "abc")
+        {
+            var sb = new System.Text.StringBuilder();
+            for (int i = 0; i < count; i++) sb.Append(word).Append(' ');
+            return sb.ToString();
+        }
+
         [Test]
         public void FirstLetterTicks()
         {
@@ -35,48 +49,80 @@ namespace Echoes.Tests.Audio
             Assert.That(variant, Is.EqualTo(BlipCadence.PitchPattern[0]));
         }
 
+        // Ece 2026-12-27: one blip per word, on its first letter.
         [Test]
-        public void SlowTyping_TicksEveryTwoThenThreeLetters_SkippingSpaces()
+        public void SlowTyping_TicksOnTheFirstLetterOfEachWord()
         {
             var cadence = new BlipCadence();
-            const string text = "ab cd ef gh ij";
+            const string text = "ab cd  ef\ngh ij.";
             var ticks = new List<int>();
             for (int v = 1; v <= text.Length; v++)
                 if (cadence.Update(text, v, 1f, out _)) ticks.Add(v - 1);
-            // letters a(0) b(1) c(3) d(4) e(6) f(7) g(9) h(10) i(12) j(13):
-            // first letter, then every 3rd, 2nd, 3rd ... letter: a, d, f, i
-            CollectionAssert.AreEqual(new[] { 0, 4, 7, 12 }, ticks);
-            foreach (int i in ticks) Assert.That(text[i], Is.Not.EqualTo(' '));
+            CollectionAssert.AreEqual(new[] { 0, 3, 7, 10, 13 }, ticks);
         }
 
         [Test]
-        public void NeverTicksOnASpace()
+        public void LeadingWhitespace_TheFirstWordStillTicksOnItsFirstLetter()
         {
             var cadence = new BlipCadence();
-            const string text = "I    am    the    narrator.     Trust    me.";
-            foreach (var (index, _) in Type(cadence, text, NarratorQueue.DefaultCharsPerSecond))
-                Assert.That(char.IsWhiteSpace(text[index]), Is.False, $"tick on index {index}");
+            const string text = "  Hi";
+            Assert.That(cadence.Update(text, 1, 1f, out _), Is.False);
+            Assert.That(cadence.Update(text, 2, 1f, out _), Is.False);
+            Assert.That(cadence.Update(text, 3, 1f, out _), Is.True);
+            Assert.That(cadence.Update(text, 4, 1f, out _), Is.False, "not on the word's other letters");
+        }
+
+        [TestCase(NarratorQueue.MinCharsPerSecond)]
+        [TestCase(NarratorQueue.DefaultCharsPerSecond)]
+        public void TicksOnlyOnWordStarts_NeverOnASpaceOrMidWord(float charsPerSecond)
+        {
+            var cadence = new BlipCadence();
+            const string text = "I    am    the    narrator.     Trust    me. The exit is real, I would never lie to you.";
+            var blips = Type(cadence, text, charsPerSecond);
+            Assert.That(blips.Count, Is.GreaterThan(3));
+            Assert.That(blips.Count, Is.LessThanOrEqualTo(Words(text)), "at most one per word");
+            // Below 60 chars/s each 60 fps frame reveals at most one character, so the tick's index is exact.
+            foreach (var (index, _) in blips)
+                Assert.That(BlipCadence.IsWordStart(text, index), Is.True, $"tick on index {index}");
+        }
+
+        [Test]
+        public void LongWord_TicksOnce()
+        {
+            var cadence = new BlipCadence();
+            Assert.That(Type(cadence, new string('x', 300), NarratorQueue.MinCharsPerSecond).Count, Is.EqualTo(1));
         }
 
         [TestCase(NarratorQueue.MinCharsPerSecond)]
         [TestCase(NarratorQueue.DefaultCharsPerSecond)]
         [TestCase(NarratorQueue.MaxCharsPerSecond)]
-        public void TypingSpeeds_StayBelowTheRateCap(float charsPerSecond)
+        public void TypingSpeeds_StayBelowTheRateCap_ButStillPatter(float charsPerSecond)
         {
             var cadence = new BlipCadence();
-            string text = new string('x', 300);
+            string text = ManyWords(60, "a");
             var blips = Type(cadence, text, charsPerSecond);
             float seconds = text.Length / charsPerSecond;
             float rate = blips.Count / seconds;
             Assert.That(rate, Is.LessThanOrEqualTo(1f / BlipCadence.MinInterval + 0.5f));
-            Assert.That(rate, Is.GreaterThan(6f), "should still patter");
+            Assert.That(rate, Is.GreaterThan(3f), "should still patter");
+        }
+
+        [Test]
+        public void WordInsideMinInterval_GetsNoBlip_NotADelayedOne()
+        {
+            var cadence = new BlipCadence();
+            const string text = "a bcdefghijklmnop";
+            Assert.That(cadence.Update(text, 1, 0.05f, out _), Is.True);  // "a"
+            Assert.That(cadence.Update(text, 3, 0.05f, out _), Is.False); // "b..." starts 0.05 s later: dropped
+            for (int v = 4; v <= text.Length; v++)                       // and not ticked once the window has passed
+                Assert.That(cadence.Update(text, v, 0.05f, out _), Is.False, $"v={v}");
         }
 
         [Test]
         public void TicksAreAtLeastMinIntervalApart_EvenWithBigFrames()
         {
             var cadence = new BlipCadence();
-            string text = new string('x', 200);
+            string text = ManyWords(100, "a");
             float t = 0f, last = -1f;
             for (int v = 1; v <= text.Length; v++)
             {
@@ -86,7 +132,7 @@ namespace Echoes.Tests.Audio
                 last = t;
             }
 
-            // A hitch that reveals many characters at once ticks only once.
+            // A hitch that reveals many words at once ticks only once.
             var hitch = new BlipCadence();
             Assert.That(hitch.Update(text, 50, 0.5f, out _), Is.True);
             Assert.That(hitch.Update(text, 50, 0.5f, out _), Is.False);
@@ -96,7 +142,7 @@ namespace Echoes.Tests.Audio
         public void PitchVariants_FollowTheFixedPattern()
         {
             var cadence = new BlipCadence();
-            var blips = Type(cadence, new string('x', 120), 10f);
+            var blips = Type(cadence, ManyWords(40), 10f);
             Assert.That(blips.Count, Is.GreaterThan(BlipCadence.PitchPattern.Length));
             for (int i = 0; i < blips.Count; i++)
             {
@@ -124,6 +170,23 @@ namespace Echoes.Tests.Audio
         }
 
         [Test]
+        public void Quiet_HoldsTheTicksBack_ThenThePatterResumes()
+        {
+            var cadence = new BlipCadence();
+            cadence.Quiet(0.1f);
+            const string text = "Hello there, test subject. Please step into the room.";
+            var ticks = new List<float>();
+            float t = 0f;
+            for (int v = 1; v <= text.Length; v++)
+            {
+                t += Frame;
+                if (cadence.Update(text, v, Frame, out _)) ticks.Add(t);
+            }
+            Assert.That(ticks.Count, Is.GreaterThan(2), "still patters");
+            Assert.That(ticks[0], Is.GreaterThanOrEqualTo(0.1f - 1e-4f), "nothing while the line cue plays");
+        }
+
+        [Test]
         public void NewLine_StartsWithATick()
         {
             var cadence = new BlipCadence();
@@ -133,6 +196,16 @@ namespace Echoes.Tests.Audio
             // The same text shown again (VisibleChars drops back) is a new line too.
             Type(cadence, "Again.", 45f);
             Assert.That(cadence.Update("Again.", 1, Frame, out _), Is.True);
+        }
+
+        [Test]
+        public void Reset_ForgetsTheLineAndPattern()
+        {
+            var cadence = new BlipCadence();
+            Type(cadence, ManyWords(5), 10f);
+            cadence.Reset();
+            Assert.That(cadence.Update("Hi.", 1, 0f, out int variant), Is.True);
+            Assert.That(variant, Is.EqualTo(BlipCadence.PitchPattern[0]));
         }
     }
 }

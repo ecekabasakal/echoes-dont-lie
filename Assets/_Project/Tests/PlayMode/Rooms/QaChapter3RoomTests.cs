@@ -27,6 +27,7 @@ namespace Echoes.Tests
             var eventSystem = GameObject.Find("EventSystem");
             if (eventSystem != null) Object.Destroy(eventSystem);
             save?.Clear();
+            save?.Exits.ClearAll(); // exits found survive Clear by design
         }
 
         IEnumerator Start(string id)
@@ -72,14 +73,14 @@ namespace Echoes.Tests
             return null;
         }
 
-        // (a) 3-2 trapdoor T (x 10-15, y 5-6) opens with plate a; bodies fall through while it is open and
+        // (a) 3-2 trapdoor T (x 8-17, y 5-6) opens with plate a; bodies fall through while it is open and
         // stand on it while closed.
         [UnityTest]
         public IEnumerator Room3_2_Trapdoor_OpensWithPlateA_FallThroughWhenOpen_StandWhenClosed()
         {
             yield return Start("3-2");
             var t = Trapdoor();
-            Assert.AreEqual(new Vector2(6f, 1f), t.GetComponent<BoxCollider2D>().size, "trapdoor size");
+            Assert.AreEqual(new Vector2(10f, 1f), t.GetComponent<BoxCollider2D>().size, "trapdoor size");
             Assert.IsFalse(t.IsOpen, "closed at loop start");
 
             // Loop 1: record echo 1 holding a for 4 s (forged: it steps off at 2.5 s in the next loop).

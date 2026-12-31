@@ -85,6 +85,11 @@ namespace Echoes.Levels
                     Error(hz.LegendPos, $"hazard '{hz.Symbol}' has no explicit lethality (lethal=true or lethal=false)");
             }
 
+            // Decor: purely visual, but its look must be explicit.
+            foreach (var d in def.Decors)
+                if (d.Look == DecorKind.Unset)
+                    Error(d.LegendPos, $"decor '{d.Symbol}' has no look (pipe, cable, rail, vent, sign, crate or window)");
+
             // Moving platforms
             foreach (var mp in def.MovingPlatforms)
             {

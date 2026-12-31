@@ -4,7 +4,7 @@ namespace Echoes.Ending
 {
     public enum EndingKind { None, Obey, Disobey }
 
-    // None -> (Obey only) Filling -> EndingText -> Credits -> Summary. Summary waits for BACK TO TITLE.
+    // None -> (Obey only) Filling -> EndingText -> Credits -> Summary. Summary waits for PLAY AGAIN / TITLE.
     public enum EndingPhase { None, Filling, EndingText, Credits, Summary }
 
     // The ending's screens in order and how long each lasts (spec 5.1), pure C#. Tick(dt) once per frame with

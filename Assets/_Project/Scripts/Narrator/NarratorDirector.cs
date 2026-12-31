@@ -15,8 +15,13 @@ namespace Echoes.Narrator
     //   Exit.EchoVanished / PlayerVanished -> fake-exit lie caught + fake-exit-echo / fake-exit-player
     //   CloseButton.EchoTouched           -> close-button lie caught;  PlayerTouched -> close-button event
     //   ForgedEchoModifier.SteppedOff     -> forged-stepped-off; LeftPlateCovered -> forged-plate lie caught
-    //   RoomCompleted() (GameManager)     -> room-completed, replacing whatever is on screen
+    //   RoomCompleted(exit symbol) (GameManager) -> exit-<symbol> if the room has it, else room-completed,
+    //                                       replacing whatever is on screen
+    //   Zone.PlayerEntered                -> zone-<symbol> (echoes never enter a zone, for the narrator)
+    //   PlayerController.IsOnEcho (polled) -> player-on-echo
     //   Trigger(e) (Ending.FinalRoom)     -> the final room's countdown-10 / countdown-5 / disobey / obey
+    //   BeginRoom(.., RoomIntro)          -> challenge-start instead of the first line (challenge run, GameManager)
+    //   Speak(script, NewRecord)          -> new-record on the challenge summary (GameManager)
     // The final room (3-4) shows its lines at the top of the screen (NarratorBox.Layout.FinalInstruction).
     // A room without a script (no `narrator:` header, or no section for it) has no narrator at all.
     public sealed class NarratorDirector : MonoBehaviour
@@ -76,7 +81,8 @@ namespace Echoes.Narrator
 
         // Starts the narration for a freshly built room. Lines still on screen (e.g. the previous room's
         // completed line) finish first.
-        public void BeginRoom(LoadedRoom loadedRoom, LoopManager loop, PlayerController playerController)
+        public void BeginRoom(LoadedRoom loadedRoom, LoopManager loop, PlayerController playerController,
+            RoomIntro intro = RoomIntro.Normal)
         {
             EndRoom(true);
             if (box != null)
@@ -107,6 +113,8 @@ namespace Echoes.Narrator
                 button.EchoTouched += OnCloseButtonEcho;
                 button.PlayerTouched += OnCloseButtonPlayer;
             }
+            foreach (var zone in loaded.Zones)
+                if (zone != null) zone.PlayerEntered += OnZoneEntered;
             if (loaded.ForgedEchoes != null)
             {
                 loaded.ForgedEchoes.SteppedOff += OnForgedSteppedOff;
@@ -115,7 +123,27 @@ namespace Echoes.Narrator
             if (probe == null) probe = gameObject.AddComponent<LieProbe>();
             probe.Bind(room, loaded, controller, loop != null ? loop.EchoSpawner : null);
 
-            room.Begin();
+            room.Begin(intro);
+        }
+
+        // The skip key (Enter / Numpad Enter / gamepad East, decision 2026-12-30 Q42): the line on screen goes
+        // away and the next queued one starts. False if nothing was on screen.
+        public bool SkipLine() => queue.Skip();
+
+        // Outside a room (the challenge summary): speaks script `scriptId`'s lines for `e` in the bottom box.
+        // False if the script has none.
+        public bool Speak(string scriptId, NarratorEvent e)
+        {
+            var script = scripts.Get(scriptId);
+            var lines = script != null ? script.Reactive(e) : null;
+            if (lines == null || lines.Count == 0) return false;
+            if (box != null)
+            {
+                box.SetLayout(NarratorBox.Layout.Box);
+                box.Glitch = false;
+            }
+            for (int i = 0; i < lines.Count; i++) queue.Enqueue(lines[i]);
+            return true;
         }
 
         // Stops listening to the room. keepCurrentLine: the line on screen finishes (room switch after the
@@ -143,6 +171,8 @@ namespace Echoes.Narrator
                     button.EchoTouched -= OnCloseButtonEcho;
                     button.PlayerTouched -= OnCloseButtonPlayer;
                 }
+                foreach (var zone in loaded.Zones)
+                    if (zone != null) zone.PlayerEntered -= OnZoneEntered;
                 if (loaded.ForgedEchoes != null)
                 {
                     loaded.ForgedEchoes.SteppedOff -= OnForgedSteppedOff;
@@ -155,12 +185,15 @@ namespace Echoes.Narrator
             player = null;
         }
 
-        // The player reached the real exit: the room-completed line replaces whatever is on screen (or the
-        // box clears if the room has none), so it can play on while the next room loads.
-        public void RoomCompleted()
+        // The player reached a real exit: the room-completed line replaces whatever is on screen (or the box
+        // clears if the room has none), so it can play on while the next room loads. With the exit's legend
+        // symbol, that exit's `on exit-<symbol>` lines are spoken instead, if the room has any
+        // (RoomNarration.TriggerExit).
+        public void RoomCompleted(char exitSymbol = '\0')
         {
-            if (room != null) room.Trigger(NarratorEvent.RoomCompleted, true);
-            else queue.ClearAll();
+            if (room == null) queue.ClearAll();
+            else if (exitSymbol == '\0') room.Trigger(NarratorEvent.RoomCompleted, true);
+            else room.TriggerExit(exitSymbol);
         }
 
         // Speaks a room event's lines (once per visit), e.g. the final room's events. False if the room has no
@@ -169,10 +202,29 @@ namespace Echoes.Narrator
 
         void OnDestroy() => EndRoom(false);
 
+        // Narrator time: the game's scaled time (it stops while paused) without fast-forward's speed-up: lines
+        // always type and hold at normal speed (decision 2026-12-30). GameManager sets Pace to 1 / FastForward.Speed
+        // while fast-forward is on. The typewriter blips (GameSfx) follow the same time.
+        public float Pace { get; set; } = 1f;
+        public float DeltaTime => Time.deltaTime * Pace;
+
         void Update()
         {
-            queue.Tick(Time.deltaTime);
+            queue.Tick(DeltaTime);
             if (box != null) box.Show(queue);
+        }
+
+        // Nothing more is queued after the room-completed line.
+        bool Completed => room.HasFired(NarratorEvent.RoomCompleted);
+
+        void FixedUpdate()
+        {
+            if (room != null && player != null && player.IsOnEcho && !Completed) room.Trigger(NarratorEvent.PlayerOnEcho);
+        }
+
+        void OnZoneEntered(Zone zone)
+        {
+            if (room != null && !Completed) room.TriggerZone(zone.Symbol);
         }
 
         void OnLoopEnded(LoopEndReason reason, bool echoCreated)

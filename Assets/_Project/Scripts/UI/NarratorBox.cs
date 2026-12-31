@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using Echoes.Narrator;
 using UnityEngine;
 using UnityEngine.UI;
@@ -5,8 +6,10 @@ using UnityEngine.UI;
 namespace Echoes.UI
 {
     // The narrator box at the bottom of the screen, placed as in docs/concept/concept-gameplay-2-1.html:
-    // left 40, top 616, 1200x76 (1280x720 reference), 4 px white border, black 35% fill, "NARRATOR >" label
-    // (16 px) then the line, 22 px padding and 24 px gap. Built-in font until the font license check; the line
+    // left 40, 1200 wide (1280x720 reference), 4 px white border, black 35% fill, "NARRATOR >" label (16 px)
+    // then the line, 22 px padding and 24 px gap. The concept's box is top 616, 76 tall; ours is top 630, 62 tall
+    // (same bottom edge, 28 px above the screen bottom) so the band between the HUD and the box holds a 14-tile
+    // room (RoomFraming; Q35). Built-in font until the font license check; the line
     // uses up to LineFontSize (the concept's 34 px is for VT323, which is much narrower than the built-in
     // font) and shrinks so the whole line fits on one row.
     //
@@ -24,8 +27,8 @@ namespace Echoes.UI
         public enum Layout { Box, FinalInstruction }
 
         public const string Label = "NARRATOR >";
-        public static readonly Vector2 BoxPosition = new Vector2(40f, 616f); // left, top
-        public static readonly Vector2 BoxSize = new Vector2(1200f, 76f);
+        public static readonly Vector2 BoxPosition = new Vector2(40f, 630f); // left, top
+        public static readonly Vector2 BoxSize = new Vector2(1200f, 62f);
         public const float Border = 4f;
         public const float Padding = 22f;
         public const float Gap = 24f;
@@ -100,8 +103,9 @@ namespace Echoes.UI
         {
             var canvas = UIFactory.CreateCanvas("NarratorBox", sortingOrder, parent);
             var view = canvas.gameObject.AddComponent<NarratorBox>();
-            view.Build(canvas.transform);
-            view.BuildFinal(canvas.transform);
+            var frame = UIFactory.CreateFrame(canvas.transform);
+            view.Build(frame);
+            view.BuildFinal(frame);
             return view;
         }
 
@@ -228,10 +232,12 @@ namespace Echoes.UI
         void PrepareLine(string text)
         {
             bool hideRest = layout == Layout.FinalInstruction;
-            prefixes = BuildPrefixes(text, prefixes, hideRest);
+            var breaks = hideRest ? FinalLineBreaks(text) : null;
+            string laid = WithBreaks(text, breaks);
+            prefixes = BuildPrefixes(laid, prefixes, hideRest);
             if (glitch)
                 for (int v = 0; v < GlitchVariants; v++)
-                    glitchPrefixes[v] = BuildPrefixes(Corrupt(text, v + 1), glitchPrefixes[v], hideRest, text);
+                    glitchPrefixes[v] = BuildPrefixes(WithBreaks(Corrupt(text, v + 1), breaks), glitchPrefixes[v], hideRest, laid);
 
             if (layout != Layout.Box) return;
 
@@ -246,6 +252,34 @@ namespace Echoes.UI
                 line.fontSize = size;
             }
             line.text = "";
+        }
+
+        // Final instruction: balanced rows (TextWrap), so the second row is never a lone word or two.
+        List<int> FinalLineBreaks(string text)
+        {
+            var overflow = finalLine.horizontalOverflow;
+            bool rich = finalLine.supportRichText;
+            finalLine.horizontalOverflow = HorizontalWrapMode.Overflow;
+            finalLine.supportRichText = false;
+            var breaks = TextWrap.BreakIndices(text, FinalLineWidth, t =>
+            {
+                finalLine.text = t;
+                return finalLine.preferredWidth;
+            });
+            finalLine.text = "";
+            finalLine.horizontalOverflow = overflow;
+            finalLine.supportRichText = rich;
+            return breaks;
+        }
+
+        // The text with the spaces at `breaks` turned into line breaks (same length, so typing indices hold).
+        static string WithBreaks(string text, List<int> breaks)
+        {
+            if (breaks == null || breaks.Count == 0) return text;
+            var chars = text.ToCharArray();
+            foreach (int i in breaks)
+                if (i >= 0 && i < chars.Length && chars[i] == ' ') chars[i] = '\n';
+            return new string(chars);
         }
 
         // prefixes[i] = the first i characters; with hideRest the rest follows invisibly (stable wrapping).

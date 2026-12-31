@@ -50,47 +50,89 @@ namespace Echoes.Tests.Style
         }
     }
 
-    // One fixed background per room (approved change 2026-12-26). Expected values (0..255, sRGB) computed
-    // independently: anchors #1E1650, #0E3D45, #3A1347, #4A1020 at t = 0, 1/3, 2/3, 1, t = index / 8.
+    // One fixed background per room (approved change 2026-12-26; brighter palette 2026-12-27, docs/DECISIONS.md).
+    // The expected hex values and the 4-room HSV interpolation were computed independently (Python colorsys).
     public class RoomPaletteTests
     {
         const int Rooms = 9; // Data/RoomOrder.txt: 1-1 1-2 1-3 1-4 2-1 2-3 3-1 3-2 3-4
 
-        [Test]
-        public void FirstRoom_IsIndigo_LastRoom_IsCrimson()
+        [TestCase(0, 0x255CCC)] // 1-1 blue
+        [TestCase(1, 0x2542CC)] // 1-2
+        [TestCase(2, 0x5725CC)] // 1-3
+        [TestCase(3, 0x9B24C9)] // 1-4
+        [TestCase(4, 0xAB1FA7)] // 2-1 magenta, the middle
+        [TestCase(5, 0xB42086)] // 2-3
+        [TestCase(6, 0xBA2165)] // 3-1
+        [TestCase(7, 0xBD2244)] // 3-2
+        [TestCase(8, 0xC02222)] // 3-4 red
+        public void NineRooms_HitTheAnchorsExactly(int index, int rgb)
         {
-            Assert.AreEqual(new Color32(0x1E, 0x16, 0x50, 0xFF), (Color32)RoomPalette.ColorFor(0, Rooms));
-            Assert.AreEqual(new Color32(0x4A, 0x10, 0x20, 0xFF), (Color32)RoomPalette.ColorFor(Rooms - 1, Rooms));
-        }
-
-        [TestCase(1, 24f, 36.625f, 75.875f)]
-        [TestCase(2, 18f, 51.25f, 71.75f)]   // just before teal (t = 1/3)
-        [TestCase(3, 19.5f, 55.75f, 69.25f)] // just after teal
-        [TestCase(4, 36f, 40f, 70f)]
-        [TestCase(5, 52.5f, 24.25f, 70.75f)] // just before plum (t = 2/3)
-        [TestCase(6, 62f, 18.25f, 61.25f)]   // just after plum
-        [TestCase(7, 68f, 17.125f, 46.625f)]
-        public void MiddleRooms_InterpolateBetweenAnchors(int index, float r, float g, float b)
-        {
-            Color c = RoomPalette.ColorFor(index, Rooms);
-            Assert.AreEqual(r, c.r * 255f, 0.01f, "red");
-            Assert.AreEqual(g, c.g * 255f, 0.01f, "green");
-            Assert.AreEqual(b, c.b * 255f, 0.01f, "blue");
-            Assert.AreEqual(1f, c.a, 1e-6f);
+            var expected = new Color32((byte)(rgb >> 16), (byte)(rgb >> 8), (byte)rgb, 0xFF);
+            Assert.AreEqual(expected, (Color32)RoomPalette.ColorFor(index, Rooms));
+            Assert.AreEqual(1f, RoomPalette.ColorFor(index, Rooms).a, 1e-6f);
         }
 
         [Test]
-        public void AnchorRooms_AreNearTealAndPlum()
+        public void RoomColors_AreNotTheTitleCycleColors()
         {
-            // Teal sits between rooms 2 and 3, plum between rooms 5 and 6: each is within 8/255 of its anchor.
-            AssertNear(BackgroundCycler.Teal, RoomPalette.ColorFor(3, Rooms), 8f);
-            AssertNear(BackgroundCycler.Plum, RoomPalette.ColorFor(5, Rooms), 8f);
-            // With 4 rooms the anchors land exactly on rooms.
-            for (int i = 0; i < 4; i++)
+            var title = new[] { BackgroundCycler.Indigo, BackgroundCycler.Teal, BackgroundCycler.Plum, BackgroundCycler.Crimson };
+            for (int i = 0; i < Rooms; i++)
+                CollectionAssert.DoesNotContain(title, (Color32)RoomPalette.ColorFor(i, Rooms), $"room {i}");
+        }
+
+        // White text and figures stay readable on every room: WCAG 2 contrast >= 4.5:1 (AA, normal text). The
+        // concept's dim text #DCDCDC keeps >= 3:1 (AA, large text; the pixel fonts are drawn large).
+        [Test]
+        public void WhiteOnEveryRoom_HasContrastAtLeast4_5()
+        {
+            for (int i = 0; i < Rooms; i++)
             {
-                Color32 expected = new[] { BackgroundCycler.Indigo, BackgroundCycler.Teal, BackgroundCycler.Plum, BackgroundCycler.Crimson }[i];
-                Assert.AreEqual(expected, (Color32)RoomPalette.ColorFor(i, 4), $"room {i} of 4");
+                Color c = RoomPalette.ColorFor(i, Rooms);
+                Assert.GreaterOrEqual(Contrast(Color.white, c), 4.5f, $"white on room {i}");
+                Assert.GreaterOrEqual(Contrast(new Color32(0xDC, 0xDC, 0xDC, 0xFF), c), 3f, $"#DCDCDC on room {i}");
             }
+        }
+
+        // Neighboring rooms differ clearly: CIE76 deltaE >= 15 (2.3 is a just-noticeable difference; >= 10 reads
+        // as a different color at a glance). The first and last rooms are far apart (>= 60).
+        [Test]
+        public void AdjacentRooms_DifferClearly()
+        {
+            for (int i = 1; i < Rooms; i++)
+                Assert.GreaterOrEqual(DeltaE76(RoomPalette.ColorFor(i - 1, Rooms), RoomPalette.ColorFor(i, Rooms)), 15f, $"rooms {i - 1} -> {i}");
+            Assert.GreaterOrEqual(DeltaE76(RoomPalette.ColorFor(0, Rooms), RoomPalette.ColorFor(Rooms - 1, Rooms)), 60f, "first -> last");
+        }
+
+        [Test]
+        public void FirstRoom_IsBlue_LastRoom_IsRed_AllSaturated()
+        {
+            Color.RGBToHSV(RoomPalette.ColorFor(0, Rooms), out float h, out _, out _);
+            Assert.That(h * 360f, Is.InRange(210f, 250f), "first room hue is blue");
+            Color.RGBToHSV(RoomPalette.ColorFor(Rooms - 1, Rooms), out h, out _, out _);
+            float red = h * 360f > 180f ? h * 360f - 360f : h * 360f;
+            Assert.That(red, Is.InRange(-15f, 10f), "last room hue is red");
+            float previousHue = -1f;
+            for (int i = 0; i < Rooms; i++)
+            {
+                Color.RGBToHSV(RoomPalette.ColorFor(i, Rooms), out h, out float s, out _);
+                Assert.GreaterOrEqual(s, 0.55f, $"room {i} saturation");
+                float hue = i > 0 && h < 0.5f ? h + 1f : h; // red (0°) counts as 360°
+                Assert.Greater(hue, previousHue, $"room {i}: hue climbs blue -> violet -> magenta -> red");
+                previousHue = hue;
+            }
+        }
+
+        [TestCase(4, 1, 132.52f, 36.332f, 202f)]  // t = 2.667: between indigo violet and violet
+        [TestCase(4, 2, 182f, 32.334f, 123.272f)] // t = 5.333: between fuchsia and raspberry
+        [TestCase(5, 1, 87f, 37f, 204f)]          // t = 2: an anchor
+        public void OtherRoomCounts_InterpolateInHsv(int count, int index, float r, float g, float b)
+        {
+            Color c = RoomPalette.ColorFor(index, count);
+            Assert.AreEqual(r, c.r * 255f, 0.05f, "red");
+            Assert.AreEqual(g, c.g * 255f, 0.05f, "green");
+            Assert.AreEqual(b, c.b * 255f, 0.05f, "blue");
+            Color.RGBToHSV(c, out _, out float s, out _);
+            Assert.GreaterOrEqual(s, 0.55f, "no grey midpoint");
         }
 
         [Test]
@@ -111,9 +153,9 @@ namespace Echoes.Tests.Style
         }
 
         [Test]
-        public void SingleRoom_IsIndigo()
+        public void SingleRoom_IsTheFirstAnchor()
         {
-            Assert.AreEqual(BackgroundCycler.Indigo, (Color32)RoomPalette.ColorFor(0, 1));
+            Assert.AreEqual(RoomPalette.Anchors[0], (Color32)RoomPalette.ColorFor(0, 1));
         }
 
         [Test]
@@ -129,12 +171,34 @@ namespace Echoes.Tests.Style
             Assert.LessOrEqual(BackgroundCycler.FadeSeconds, 0.5f, "a short fade");
         }
 
-        static void AssertNear(Color32 expected, Color actual, float tolerance255)
+        // WCAG 2 relative luminance of an sRGB color.
+        static float Luminance(Color c) => 0.2126f * Linear(c.r) + 0.7152f * Linear(c.g) + 0.0722f * Linear(c.b);
+        static float Linear(float v) => v <= 0.04045f ? v / 12.92f : Mathf.Pow((v + 0.055f) / 1.055f, 2.4f);
+
+        static float Contrast(Color a, Color b)
         {
-            Assert.AreEqual(expected.r, actual.r * 255f, tolerance255, "red");
-            Assert.AreEqual(expected.g, actual.g * 255f, tolerance255, "green");
-            Assert.AreEqual(expected.b, actual.b * 255f, tolerance255, "blue");
+            float la = Luminance(a), lb = Luminance(b);
+            return (Mathf.Max(la, lb) + 0.05f) / (Mathf.Min(la, lb) + 0.05f);
         }
+
+        // CIE76: Euclidean distance in CIELAB (D65).
+        static float DeltaE76(Color a, Color b)
+        {
+            Vector3 la = Lab(a), lb = Lab(b);
+            return Vector3.Distance(la, lb);
+        }
+
+        static Vector3 Lab(Color c)
+        {
+            float r = Linear(c.r), g = Linear(c.g), b = Linear(c.b);
+            float x = (0.4124f * r + 0.3576f * g + 0.1805f * b) / 0.95047f;
+            float y = 0.2126f * r + 0.7152f * g + 0.0722f * b;
+            float z = (0.0193f * r + 0.1192f * g + 0.9505f * b) / 1.08883f;
+            float fx = F(x), fy = F(y), fz = F(z);
+            return new Vector3(116f * fy - 16f, 500f * (fx - fy), 200f * (fy - fz));
+        }
+
+        static float F(float t) => t > 0.008856f ? Mathf.Pow(t, 1f / 3f) : 7.787f * t + 16f / 116f;
     }
 
     public class LampFlickerTests

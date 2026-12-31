@@ -15,6 +15,15 @@ claim false fake-exit: That is the exit.
 on first-echo: Echo one.
 on lie-caught: Hm.
 on room-completed: Done.
+on zone-Z: Zone one.
+on zone-Z: Zone two.
+on player-on-echo: On you.
+
+[Exits]
+say: Two doors.
+on exit-O: You took the other one.
+on exit-O: Bold.
+on room-completed: Done.
 
 [Uncounted]
 lies: not-counted
@@ -76,6 +85,33 @@ claim false plate: Never counted.
         }
 
         [Test]
+        public void ZoneLines_PlayOncePerVisit_PerSymbol()
+        {
+            var n = Visit("Lies");
+            queue.ClearAll();
+            Assert.IsFalse(n.HasFiredZone('Z'));
+            Assert.IsTrue(n.TriggerZone('Z'));
+            Assert.IsFalse(n.TriggerZone('Z'), "once per visit");
+            Assert.IsTrue(n.HasFiredZone('Z'));
+            Assert.IsTrue(n.TriggerZone('q'), "a zone without lines is still marked");
+            Assert.IsFalse(n.HasFired(NarratorEvent.LieCaught), "zones are not other events");
+            CollectionAssert.AreEqual(new[] { "Zone one.", "Zone two." }, Drain());
+
+            var again = new RoomNarration(scripts.Get("Lies"), queue, ledger);
+            Assert.IsTrue(again.TriggerZone('Z'), "a new visit (restart) speaks again");
+        }
+
+        [Test]
+        public void PlayerOnEcho_PlaysOncePerVisit()
+        {
+            var n = Visit("Lies");
+            queue.ClearAll();
+            Assert.IsTrue(n.Trigger(NarratorEvent.PlayerOnEcho));
+            Assert.IsFalse(n.Trigger(NarratorEvent.PlayerOnEcho));
+            CollectionAssert.AreEqual(new[] { "On you." }, Drain());
+        }
+
+        [Test]
         public void RoomCompleted_WithInterrupt_ReplacesWhatIsOnScreen()
         {
             var n = Visit("Lies");
@@ -125,6 +161,40 @@ claim false plate: Never counted.
             Assert.IsFalse(n.HasUncaughtLie(LieSubjects.Plate));
             Assert.AreEqual(0, n.EchoTouched(LieSubjects.Plate));
             Assert.AreEqual(0, ledger.CaughtCount);
+        }
+
+        // ---------- exit-<symbol> (decision 2026-12-29: the narrator reacts per exit) ----------
+
+        [Test]
+        public void TriggerExit_WithLinesForThatExit_SpeaksThemInsteadOfRoomCompleted()
+        {
+            var n = Visit("Exits");
+            Assert.IsTrue(n.TriggerExit('O'));
+            Assert.AreEqual("You took the other one.", queue.Current.Text, "replaces what is on screen");
+            Assert.IsTrue(n.HasFired(NarratorEvent.RoomCompleted), "the room counts as completed");
+            Assert.IsFalse(n.Trigger(NarratorEvent.RoomCompleted, true), "room-completed is not spoken as well");
+            Assert.IsFalse(n.TriggerExit('X'));
+            CollectionAssert.AreEqual(new[] { "Bold." }, Drain());
+        }
+
+        [Test]
+        public void TriggerExit_WithoutLinesForThatExit_SpeaksRoomCompleted()
+        {
+            var n = Visit("Exits");
+            Assert.IsTrue(n.TriggerExit('X'));
+            Assert.AreEqual("Done.", queue.Current.Text);
+            Assert.IsTrue(n.HasFired(NarratorEvent.RoomCompleted));
+            Assert.IsFalse(n.TriggerExit('O'), "only one completion line per visit");
+            Assert.AreEqual("Done.", queue.Current.Text);
+        }
+
+        [Test]
+        public void TriggerExit_NoLinesAtAll_ClearsTheBox()
+        {
+            var n = Visit("Uncounted");
+            Assert.IsFalse(queue.IsIdle, "its intro is queued");
+            Assert.IsTrue(n.TriggerExit('X'));
+            Assert.IsTrue(queue.IsIdle, "nothing to say: the box clears, as with room-completed");
         }
     }
 

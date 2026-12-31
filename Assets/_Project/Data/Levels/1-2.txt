@@ -3,13 +3,25 @@
 // Loop 15 s. maxEchoes 3 (1 needed, 2 spare for a botched recording).
 //
 // Intended solution:
-//   Loop 1: run left 12 tiles onto plate a (about 2 s). Stand on it and press R (end loop)
+//   Loop 1: run left 13 tiles onto plate a, against the left wall (about 2.3 s), hopping the 1-high bump on the way (x 8-9). Stand on it
+//           and press R (end loop)
 //           (or wait there until the timer runs out). Echo 1 ends its recording on the plate.
-//   Loop 2: echo 1 walks to plate a and freezes on it (from about 2 s on), so door A opens.
+//   Loop 2: echo 1 walks to plate a and freezes on it (from about 2.3 s on), so door A opens.
 //           Run right 7 tiles to the door (it opens around the time you get there), then 6 more to the exit.
-// Minimum echoes: 1. Solo is impossible: A is open only while a is held, and a is 19 tiles from A.
+// Minimum echoes: 1. Solo is impossible: A is open only while a is held, and a is 20 tiles from A.
 // Tell: none (no lie in this room).
 // Anti-cheese: door A is floor-to-ceiling (wall above it), so standing on an echo's head can't get over it.
+// Plate a is against the left wall (x 1; QA round 6, 2026-12-28): a first-timer who holds Left until the wall
+//   stops them is standing on it. At x 2 (before) the wall stop (x about 1.4) was off the plate and R wasted an echo.
+// Dressing (2026-12-28, "rooms feel flat"): a 1-high, 2-wide bump on the floor between the spawn and plate a
+//   (x 8-9, top 2). It is the same hop as 1-1's first step (a full jump clears it, a 0.8 tap does not get onto
+//   it, so hold Space a little). Echo 1 replays the hop, so it still reaches a at about 2.3 s. It is left of the
+//   spawn and never on the way to the door; it is too low and too far from A to help over it (A is floor-to-
+//   ceiling anyway). The hint (top middle, y 5.6-6.8) stays clear of it.
+// Zone Z (x 20, y 1-3): the column right in front of door A. Fires the first time the player walks up to the
+//   door: a first-timer who runs right in loop 1 finds it closed; in loop 2 the player gets there (about 1 s) before
+//   echo 1 holds a (about 2.3 s), so the door is still closed then too. For the line in
+//   [Narrator_1_2] (it queues behind the intro, so it is worded to be true with the door open or closed).
 id: 1-2
 title: One Plate
 loop: 15
@@ -23,9 +35,9 @@ hint: STAND ON THE PLATE, THEN PRESS R. YOUR ECHO STAYS.
 #....................#.......#
 #....................#.......#
 #....................#.......#
-#....................A.......#
-#....................A.....X.#
-#.a...........P......A.....X.#
+#...................ZA.......#
+#...................ZA.....X.#
+#a......##....P.....ZA.....X.#
 ##############################
 ---
 legend:
@@ -34,6 +46,7 @@ P spawn
 X exit
 a plate
 A door
+Z zone
 
 links:
 A = a

@@ -214,11 +214,23 @@ namespace Echoes.Tests.Levels
             Assert.AreEqual(DoorLogic.And, d.Doors.Single().Logic);
         }
 
+        // A real exit is saved and spoken by its symbol (EXITS FOUND, `on exit-<symbol>`): one symbol in two
+        // separate places would count as one exit, so it is an error (exit review B1).
         [Test]
-        public void SameExitSymbolInTwoPlaces_GivesTwoExits()
+        public void SameExitSymbolInTwoPlaces_IsAnError()
         {
-            var d = ExpectSuccess(Minimal(row4: "X....", row5: "P...X"));
+            ExpectError(Parse(Minimal(row4: "X....", row5: "P...X")), "exit 'X' appears in 2 separate places", 5, 5);
+        }
+
+        // Decision 2026-12-29 (two visible exits): each real exit can have its own symbol (X exit 1, O exit 2).
+        [Test]
+        public void TwoExitSymbols_GiveTwoExits_WithTheirSymbols()
+        {
+            var d = ExpectSuccess(Minimal(row4: "O....", row5: "P...X", extraLegend: "O exit"));
             Assert.AreEqual(2, d.Exits.Count);
+            Assert.IsTrue(d.Exits.All(e => !e.IsFake));
+            CollectionAssert.AreEquivalent(new[] { 'X', 'O' }, d.Exits.Select(e => e.Symbol));
+            Assert.AreEqual(0, d.Exits.Single(e => e.Symbol == 'O').Rect.x, "O is the one in the first column");
         }
 
         // ---------- lethality is independent of visual type ----------

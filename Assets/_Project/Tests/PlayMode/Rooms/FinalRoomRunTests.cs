@@ -96,6 +96,8 @@ X exit
             var eventSystem = GameObject.Find("EventSystem");
             if (eventSystem != null) Object.Destroy(eventSystem);
             save?.Clear();
+            save?.Exits.ClearAll(); // exits found survive Clear by design
+            save?.Challenge.ClearAll(); // finishing a normal run unlocks challenge mode
         }
 
         IEnumerator WaitUntil(System.Func<bool> condition, string what)
@@ -125,6 +127,7 @@ X exit
             Assert.AreEqual("15", game.Final.View.CountdownText);
             yield return WaitUntil(() => game.Narrator.Box.VisibleText.StartsWith("THIS TIME"), "the instruction");
             Assert.IsFalse(game.CurrentRoom.CrackedWalls[0].IsPassable);
+            Assert.IsFalse(game.Final.CorridorWhiteVisible, "the white corridor stays hidden until the wall opens");
             Assert.AreEqual(2, game.Ledger.ToldCount, "3-4 tells no counted lie (2 were told before it)");
         }
 
@@ -172,9 +175,11 @@ X exit
             ShortenEnding();
             Time.timeScale = 4f; // 15 s of countdown in about 4 s
             int toldBefore = game.Ledger.ToldCount;
+            int obeySounds = game.Sfx.PlayCount(Echoes.Audio.SfxSound.EndingObey);
 
             yield return WaitUntil(() => game.Final.Choice.Current != FinalChoice.State.Countdown, "the countdown to end");
             Assert.AreEqual(FinalChoice.State.Obeyed, game.Final.Choice.Current);
+            Assert.AreEqual(obeySounds + 1, game.Sfx.PlayCount(Echoes.Audio.SfxSound.EndingObey), "the obey ending sound");
             Assert.IsTrue(game.Narrator.Room.HasFired(NarratorEvent.Countdown10));
             Assert.IsTrue(game.Narrator.Room.HasFired(NarratorEvent.Countdown5));
             Assert.IsTrue(game.Narrator.Room.HasFired(NarratorEvent.Obey));
@@ -205,7 +210,7 @@ X exit
             yield return WaitUntil(() => game.Final.View.Summary.IsShown, "the summary");
             Assert.IsFalse(game.Final.View.Credits.IsShown);
             Assert.AreEqual(toldBefore, game.Ledger.ToldCount, "3-4 adds nothing to the lie totals");
-            Assert.AreEqual("You caught 1 of 2 lies.", game.Final.View.Summary.NoteText);
+            Assert.AreEqual("You caught 1 of 2 lies.   EXITS FOUND 0/0", game.Final.View.Summary.NoteText, "only 3-4 here: no exit to find");
             Assert.IsFalse(save.HasSave, "the finished game clears the save");
             Assert.IsFalse(game.IsEndOfDemo);
         }
@@ -225,6 +230,7 @@ X exit
             yield return WaitUntil(() => final.Choice.Current != FinalChoice.State.Countdown, "the move to count");
             Assert.AreEqual(FinalChoice.State.Disobeyed, final.Choice.Current);
             Assert.IsTrue(wall.IsPassable);
+            Assert.IsTrue(final.CorridorWhiteVisible, "the white corridor shows once the wall opens");
             Assert.IsFalse(wall.GetComponent<BoxCollider2D>().enabled, "the wall is passable");
             Assert.IsTrue(game.Narrator.Box.Glitch);
             // Wait for enough typed characters to compare (batchmode frames are fast: 1 char after the first one).
@@ -255,7 +261,7 @@ X exit
             Assert.IsFalse(game.Player.InputEnabled);
 
             yield return WaitUntil(() => final.View.Summary.IsShown, "credits, then the summary");
-            Assert.AreEqual("You caught 1 of 2 lies.", final.View.Summary.NoteText);
+            Assert.AreEqual("You caught 1 of 2 lies.   EXITS FOUND 0/0", final.View.Summary.NoteText, "only 3-4 here: no exit to find");
             Assert.IsFalse(save.HasSave);
         }
 
@@ -286,6 +292,33 @@ X exit
             Assert.AreEqual(FinalChoice.State.Countdown, game.Final.Choice.Current);
             yield return null;
             Assert.IsTrue(first == null, "and is destroyed");
+        }
+
+        // Decision 2026-12-29: the demo-only DEV label shows in the rooms but not in 3-4, the ending or the credits.
+        [UnityTest]
+        public IEnumerator DevLabel_Hidden_InTheFinalRoom_TheEndingAndTheCredits()
+        {
+            yield return StartGame(new List<RoomSource> { new RoomSource("fr", ShortRoom), FileSource("3-4") });
+            yield return null;
+            Assert.IsNotNull(game.DevJump, "the dev room jump exists in the editor");
+            Assert.IsTrue(game.DevJump.LabelShown, "shown in an ordinary room");
+
+            game.LoadRoom(1);
+            yield return null;
+            Assert.IsFalse(game.DevJump.LabelShown, "hidden in 3-4");
+
+            ShortenEnding();
+            Time.timeScale = 4f;
+            yield return WaitUntil(() => game.Final.View.EndingTextVisible, "the ending text");
+            Assert.IsFalse(game.DevJump.LabelShown, "hidden on the ending screen");
+            yield return WaitUntil(() => game.Final.View.Credits.IsShown, "the credits");
+            Assert.IsFalse(game.DevJump.LabelShown, "hidden in the credits");
+            yield return WaitUntil(() => game.Final.View.Summary.IsShown, "the summary");
+            Assert.IsFalse(game.DevJump.LabelShown, "hidden on the summary");
+
+            Assert.IsTrue(game.DevJump.Jump(-1), "the keys still work");
+            yield return null;
+            Assert.IsTrue(game.DevJump.LabelShown, "back in an ordinary room");
         }
 
         [UnityTest]

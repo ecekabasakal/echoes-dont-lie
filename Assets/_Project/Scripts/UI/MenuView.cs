@@ -8,8 +8,9 @@ namespace Echoes.UI
 {
     // A vertical keyboard/gamepad menu, styled like the title concept: entries 44 px tall, 4 px apart, labels in
     // the heading font, 16 px left padding; the selected entry is drawn inverted (white box, text in the live
-    // background color). Disabled entries are dimmed and skipped by navigation. Up/down/submit come from the
-    // Input System UI module; no mouse needed.
+    // background color). Disabled entries are dimmed and skipped by navigation. Up/down/submit/cancel come from
+    // the Input System UI module; no mouse needed (a click on an entry also chooses it). Cancel (Esc) calls
+    // Cancelled, if set. The menu opens on its default entry (SetDefault), else on its first usable one.
     public sealed class MenuView : MonoBehaviour
     {
         public const float ItemHeight = 44f;
@@ -20,8 +21,15 @@ namespace Echoes.UI
         readonly List<MenuEntry> items = new List<MenuEntry>();
         RectTransform list;
         float width;
+        MenuEntry preferred;
 
         public IReadOnlyList<MenuEntry> Items => items;
+
+        public Action Cancelled { get; set; }
+
+        public void SetDefault(MenuEntry entry) => preferred = entry;
+
+        internal void Cancel() => Cancelled?.Invoke();
 
         public static MenuView Create(Transform parent, Vector2 anchor, Vector2 offset, float itemWidth)
         {
@@ -46,7 +54,11 @@ namespace Echoes.UI
             button.transition = Selectable.Transition.None;
             button.targetGraphic = bg;
             button.interactable = interactable;
-            if (onSubmit != null) button.onClick.AddListener(() => onSubmit());
+            button.onClick.AddListener(() =>
+            {
+                Echoes.Audio.GameSfx.PlayUi(Echoes.Audio.SfxSound.UiConfirm);
+                onSubmit?.Invoke();
+            });
 
             var labelText = UIFactory.CreateText("Label", rt, label, FontSize, TextAnchor.MiddleLeft, UIFactory.HeadingFont);
             UIFactory.Stretch(labelText.rectTransform);
@@ -61,7 +73,7 @@ namespace Echoes.UI
             }
 
             var item = rt.gameObject.AddComponent<MenuEntry>();
-            item.Init(button, bg, labelText, noteText);
+            item.Init(this, button, bg, labelText, noteText);
             items.Add(item);
             RebuildNavigation();
             return item;
@@ -87,18 +99,23 @@ namespace Echoes.UI
             }
         }
 
+        // The default entry if usable, else the first usable one.
         public void SelectFirst()
         {
-            var es = EventSystem.current;
-            if (es == null) return;
+            if (Usable(preferred)) { Select(preferred); return; }
             foreach (var it in items)
-            {
-                if (!it.gameObject.activeInHierarchy || !it.Button.interactable) continue;
-                es.SetSelectedGameObject(null);
-                es.SetSelectedGameObject(it.gameObject);
-                return;
-            }
+                if (Usable(it)) { Select(it); return; }
         }
+
+        public void Select(MenuEntry entry)
+        {
+            var es = EventSystem.current;
+            if (es == null || !Usable(entry)) return;
+            es.SetSelectedGameObject(null);
+            es.SetSelectedGameObject(entry.gameObject);
+        }
+
+        static bool Usable(MenuEntry it) => it != null && it.gameObject.activeInHierarchy && it.Button.interactable;
 
         void OnEnable() => SelectFirst();
 

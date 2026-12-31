@@ -30,7 +30,7 @@ namespace Echoes.Levels
             foreach (var e in def.Exits)
             {
                 var exit = Create<Exit>(room, (e.IsFake ? "FakeExit " : "Exit ") + e.Symbol, e.Rect);
-                exit.Build(e.Rect.size, e.IsFake);
+                exit.Build(e.Rect.size, e.IsFake, e.Symbol);
                 room.Exits.Add(exit);
             }
 
@@ -120,6 +120,20 @@ namespace Echoes.Levels
             }
 
             if (def.Dialogs.Count > 0) CrashDialogLook.Build(def, room.Root);
+
+            foreach (var d in def.Decors)
+            {
+                var decor = Create<Decor>(room, "Decor " + d.Symbol, d.Rect);
+                decor.Build(d.Look, d.Rect);
+                room.Decors.Add(decor);
+            }
+
+            foreach (var z in def.Zones)
+            {
+                var zone = Create<Zone>(room, "Zone " + z.Symbol, z.Rect);
+                zone.Build(z.Symbol, z.Rect.size);
+                room.Zones.Add(zone);
+            }
 
             if (def.ForgedEchoes.Count > 0)
             {
@@ -249,6 +263,8 @@ namespace Echoes.Levels
         public readonly List<CrackedWall> CrackedWalls = new List<CrackedWall>();
         public readonly List<DialogBlock> DialogBlocks = new List<DialogBlock>();
         public readonly List<CloseButton> CloseButtons = new List<CloseButton>();
+        public readonly List<Decor> Decors = new List<Decor>();
+        public readonly List<Zone> Zones = new List<Zone>();
 
         // Null when the room has no forged: block. Events for the narrator / lie tracker.
         public ForgedEchoModifier ForgedEchoes { get; internal set; }

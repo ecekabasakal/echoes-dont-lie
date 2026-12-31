@@ -1,15 +1,69 @@
 // Room 1-4 "Two Plates?" (Chapter 1). First lie.
 // Narrator claim (FALSE): "This door needs two plates." Door A is linked to plate a only.
 // Plate b is a decoy: same kind and look as a, linked to nothing (the parser warns "plate not linked"; expected).
-// No hazards. Loop 15 s. maxEchoes 2: the skeptic uses 1, the believer uses both (wasted echo shows on the HUD).
+// No hazards. Loop 15 s. maxEchoes 2: the skeptic uses 1, the believer and solution B use both.
 //
-// Intended solution (skeptic):
+// Two real exits, both visible from the start (Ece, 2026-12-29): exit 1 `X` low right at the end of a roofed tunnel
+// right behind door A (x 26, y 1-2), reached only by solution A; exit 2 `O` high on a shelf over the door approach
+// (x 17, y 7-8), reached only by solution B. 9 columns and 6 rows apart (review 2026-12-29: two places, not one
+// corner).
+// Exclusive: the tunnel (x 23-26, y 1-3) has a roof (y 4, x 22-29, top 5) and the right wall at its end, so its only
+//   way in is door A, open only while a is held. B spends its echoes as steps at the door and nothing holds a: from
+//   the gallery (the tunnel roof) there is no way down into the tunnel. A's echo holds a, 9 tiles from the door: A's
+//   best step is that echo's head (feet 2, jump to 4.5 < 5), so the gallery (top 5) and the shelf (top 7) are out of
+//   reach; inside the tunnel the roof keeps every jump under it.
+//
+// Layout (x from the left, y from the bottom): floor top 1, spawn x 8, plate a x 13, door A x 22 (y 1-3) with the
+//   wall above it (y 4, top 5) continuing right as the tunnel roof / gallery (x 22-28). The shelf (x 17-19, top 7)
+//   hangs from the ceiling on a stalk (x 15-16, bottom 6); exit 2 stands on it against the stalk. Plate b on the
+//   2-tile ledge far left (x 1-4, top 3).
+// Shape (2026-12-29, "livelier rooms"; 2 rows added at the top, all old coordinates kept): ceiling bottom 10. b's
+//   ledge is an alcove under a big block hanging from the ceiling (x 0-5, bottom 6), so b reads as "the other
+//   station". The shelf and its stalk replace the old beam (x 16-17). Right of them a tall bay over the gallery.
+//   Jumps under them: from the floor head 4.5; onto b's ledge head 4.5; on the ledge a full jump bumps the alcove
+//   block (head 6.5 > 6), harmless; B's run-up under the shelf (x 17-19) is on the floor (head 2), its running jump
+//   at the stack (from x 19) heads 4.5 < 6; the stack jump (x 21-24) head 6.5 clear of the shelf (right edge x 20);
+//   the gallery-to-shelf jump (x 22 -> 19) head 8.5 in the open bay. No floor bumps anywhere (a bump within 4 tiles
+//   of A would let one echo do B).
+// Decor (purely visual, neutral; at least 4 tiles above a standable top under it where possible, or beside it): q a
+//   pipe run along the ceiling from the alcove block to the stalk (x 6-14, y 9; 8 above the floor, 6 above b's
+//   ledge); v a vent on the back wall (x 10-11, y 6); w a window strip high in the bay over the gallery (x 23-25,
+//   y 9, 4 above the gallery). No sign: under the shelf it sat on B's run-up and made the shelf look thicker, and
+//   over the shelf there is no room 3 above its top. No decor in the tunnel (its roof is 3 above the floor). Nothing runs between a plate
+//   and a door, and nothing marks a or b. No crates (a crate near the door reads as the step B needs).
+// Plate b is against the alcove's back wall (x 1; QA round 6, 2026-12-28): a believer who climbs up and holds Left
+//   until the wall stops them is standing on it (at x 2 the wall stop was off the plate and R wasted an echo).
+//   A and B never go near b; the believer path is tested end to end.
+// Zone Z (x 3-4, y 3-4): on b's ledge right of b (x 2 is empty between them); the narrator line plays the first time
+//   the player climbs up to b.
+// No hint in this room.
+//
+// Solution A (skeptic, 1 echo) -> exit 1:
 //   Loop 1: run right 5 tiles onto plate a (under 1 s). Door A opens while you stand on it. Press R.
-//   Loop 2: echo 1 holds a from about 1 s on; A stays open. Run right 14 tiles through A to the exit.
-// Believer path (still solvable, wastes 1 echo):
-//   Loop 1: echo on a (or b). Loop 2: echo on the other plate (b is on the 2-tile ledge, x 2).
-//   Loop 3: walk through. Uses 2/2 echoes.
-// Minimum echoes: 1. Solo is impossible: A is open only while a is held, and a is 9 tiles from A.
+//   Loop 2: echo 1 holds a from about 1 s on; A stays open. Run right 13 tiles through A along the tunnel to exit 1
+//           (x 26).
+// Solution B (climb over the door, a stack of 2 echoes, no plate) -> exit 2:
+//   Loop 1: run right against door A (x 21, about 2 s). Press R. Echo 1 stands at the door.
+//   Loop 2: run to the door; echo 1 freezes there. Jump onto its head (feet 2), press R. Echo 2 is recorded
+//           standing on echo 1's head.
+//   Loop 3: wait a little left of the door until echo 2 stands on echo 1 (about 3 s). Take a running jump right
+//           at the stack: the door stops you right above it and you land on echo 2's head (feet 3). Full-jump
+//           right onto the gallery (3 + 2.5 = 5.5 > 5). Run back to the gallery's left end (x 22) and full-jump
+//           left up onto the shelf (5 + 2.5 = 7.5 > 7). Walk left into exit 2 (x 17).
+//           (A straight jump from inside the stack also works.)
+//   B with ONE echo (accepted, lead 2026-12-29): loop 1, a short hop at the door (x 21) and R near its top: the
+//           echo freezes in the air, head about 2.8-3.4. Loop 2: jump onto its head from the floor (3.5 reach),
+//           full-jump onto the gallery (5.7-5.9 > 5), then the shelf as above. Still B's route (steps at the door,
+//           nothing on a), so exit 1 stays out of reach.
+//   B needs no plate, but the way to the door runs over plate a: the door blinks open each time (the tell), and
+//   echo 1 crossing a while the door opens catches the lie like in A.
+// Believer path (still solvable, wastes 1 echo) -> exit 1:
+//   Loop 1: echo on a (or b). Loop 2: echo on the other plate (b is in the alcove on the 2-tile ledge,
+//   x 1, against the back wall).
+//   Loop 3: walk through to exit 1. Uses 2/2 echoes.
+// Minimum echoes: 1 (A, exit 1); exit 2 needs 2 as a stack, or 1 frozen mid-air. Solo is impossible: A is open
+//   only while a is held, and a is 9 tiles from A; the wall over A is 4 tiles above the floor (jump 2.5). One
+//   STANDING echo at the door reaches 2 + 2.5 = 4.5 < 5.
 // Tell: door A opens the moment ONE body (you or echo 1) stands on plate a, with plate b empty.
 //       An echo alone on b never opens A.
 // Layout intent: a is on the natural path (near the spawn, toward the door), b is off to the side,
@@ -21,22 +75,29 @@ maxEchoes: 2
 narrator: Narrator_1_4
 ---
 ##############################
-#.....................#......#
-#.....................#......#
-#.....................#......#
-#.....................#......#
-#.b...................A......#
-#####.................A....X.#
-#####...P....a........A....X.#
+######qqqqqqqqq##......www...#
+######.........##O...........#
+######.........##O...........#
+######....vv...#####.........#
+#............................#
+#..ZZ.................########
+#b.ZZ.................A....###
+#####.................A...X###
+#####...P....a........A...X###
 ##############################
 ---
 legend:
 # wall
 P spawn
 X exit
+O exit
 a plate
 b plate
 A door
+v decor look=vent
+q decor look=pipe
+w decor look=window
+Z zone
 
 links:
 A = a

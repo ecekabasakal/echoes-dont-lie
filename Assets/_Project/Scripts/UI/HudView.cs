@@ -10,17 +10,17 @@ namespace Echoes.UI
 {
     // In-game HUD, laid out like docs/concept/concept-gameplay-2-1.html (1280x720 reference):
     //   top left:  "<seconds left>" (heading font, 46 px) then "SECONDS / LOOP 04" (26 px), from left 32 top 20
+    //              (challenge mode: the run time follows it, UI/RunTimerView)
     //   top right: "MEMORIES 2/4" (26 px) then one 26x26 slot per allowed echo (2 px white border, 8 px apart,
     //              right 32 top 16): a slot holding an echo shows that echo's age pattern (EchoLook, oldest
     //              first), the rest are empty. Hidden when the room allows no echoes. Never shows forgery.
     //   under it:  hold-C fill bar (only while C is held and a progress source exists)
-    //   top of the room: the room's hint lines (level header 'hint:')
+    //   in the room: the room's hint lines (level header 'hint:'), word-wrapped and placed in open air by HintLayout
     //   bottom:    the always-visible controls line, under the narrator box (UI/NarratorBox)
     // Texts are rebuilt only when a shown value changes (no per-frame allocations).
     public sealed class HudView : MonoBehaviour
     {
-        public const string ControlsLine = "R END LOOP · HOLD C CLEAR ECHOES · ESC PAUSE";
-        public const float PixelsPerTile = 40f; // 1280x720 reference / 32x18-tile view
+        public const string ControlsLine = "R END LOOP · HOLD C CLEAR ECHOES · HOLD F FAST · ESC PAUSE";
         public const int ControlsFontSize = 25;
         public const float ControlsBottom = 4f;
         public const float ControlsHeight = 22f;
@@ -37,6 +37,9 @@ namespace Echoes.UI
         Text loopLabel;
         Text echoes;
         Text hint;
+        RectTransform frame;
+        HintLayout.Placement hintPlacement;
+        bool hintSuppressed;
         Text controls;
         RectTransform clearBar;
         Image clearFill;
@@ -61,6 +64,25 @@ namespace Echoes.UI
         public bool HintVisible => hint.gameObject.activeSelf;
         public bool ClearBarVisible => clearBar.gameObject.activeSelf;
         public RectTransform ControlsRect => controls.rectTransform;
+        public RectTransform HintRect => hint.rectTransform;
+        public Text HintLabel => hint;
+        public HintLayout.Placement HintPlacement => hintPlacement;
+
+        // While paused the hint is hidden (the pause screen's heading would draw over it).
+        public bool HintSuppressed
+        {
+            get => hintSuppressed;
+            set
+            {
+                hintSuppressed = value;
+                hint.gameObject.SetActive(hintPlacement.Found && !value);
+            }
+        }
+        // The 1280x720 reference frame everything is laid out in (UIFactory.CreateFrame).
+        public RectTransform Frame => frame;
+        // Every HUD element that is ever shown (for overlap tests): timer, loop label, memories label and slots,
+        // clear-hold bar and the controls line.
+        public RectTransform[] FixedRects => new[] { seconds.rectTransform, loopLabel.rectTransform, echoes.rectTransform, slotRoot, clearBar, controls.rectTransform };
         public int VisibleSlotCount { get { int n = 0; foreach (var s in slots) if (s != null && s.activeSelf) n++; return n; } }
 
         // Pattern shown in slot i: -1 = empty, otherwise (int)DitherMode.
@@ -71,7 +93,8 @@ namespace Echoes.UI
             var canvas = UIFactory.CreateCanvas("HUD", 10, parent);
             var hud = canvas.gameObject.AddComponent<HudView>();
             hud.loop = loopManager;
-            hud.Build(canvas.transform);
+            hud.frame = UIFactory.CreateFrame(canvas.transform);
+            hud.Build(hud.frame);
             return hud;
         }
 
@@ -81,7 +104,7 @@ namespace Echoes.UI
             seconds = UIFactory.CreateText("Seconds", root, "", 48, TextAnchor.LowerLeft, UIFactory.HeadingFont);
             UIFactory.PlaceTopLeft(seconds.rectTransform, 32f, 14f, 80f, 52f);
             loopLabel = UIFactory.CreateText("Loop", root, "", 25, TextAnchor.LowerLeft);
-            UIFactory.PlaceTopLeft(loopLabel.rectTransform, 112f, 34f, 360f, 32f);
+            UIFactory.PlaceTopLeft(loopLabel.rectTransform, 112f, 34f, 188f, 32f); // "SECONDS / LOOP 999" fits; the run timer follows
 
             slotRoot = UIFactory.CreateRect("MemorySlots", root);
             UIFactory.Place(slotRoot, new Vector2(1f, 1f), new Vector2(-SlotsRight, -SlotsTop), new Vector2(0f, SlotSize));
@@ -101,9 +124,8 @@ namespace Echoes.UI
             fillRt.anchorMax = new Vector2(0f, 1f);
             clearBar.gameObject.SetActive(false);
 
-            hint = UIFactory.CreateText("Hint", root, "", 25, TextAnchor.UpperCenter);
-            UIFactory.Place(hint.rectTransform, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(1100f, 120f));
-            hint.rectTransform.pivot = new Vector2(0.5f, 1f);
+            hint = UIFactory.CreateText("Hint", root, "", HintLayout.FontSize, TextAnchor.UpperCenter);
+            UIFactory.Place(hint.rectTransform, Vector2.zero, Vector2.zero, Vector2.zero);
             hint.gameObject.SetActive(false);
 
             // Below the narrator box (NarratorBox: bottom edge 28 px above the screen bottom), so they never overlap.
@@ -112,28 +134,31 @@ namespace Echoes.UI
             UIFactory.Place(controls.rectTransform, new Vector2(0.5f, 0f), new Vector2(0f, ControlsBottom), new Vector2(1200f, ControlsHeight));
         }
 
-        // Shows the room's hint just below its top wall. The camera is centered on the room and shows
-        // PixelsPerTile reference pixels per tile, so the room's top edge is height/2 tiles above center.
         public void SetRoom(LevelDefinition def)
         {
             shownSeconds = shownLoop = shownUsed = shownMax = -1;
-            SetHint(def != null ? def.Hints : null, def != null ? def.Height : 0);
+            SetHint(def);
             Refresh();
         }
 
-        public void SetHint(IReadOnlyList<string> lines, int roomHeightTiles)
+        // The room's hint, wrapped and placed in open air (HintLayout); hidden when the room has none.
+        public void SetHint(LevelDefinition def)
         {
-            bool any = lines != null && lines.Count > 0;
-            hint.gameObject.SetActive(any);
-            if (!any)
-            {
-                hint.text = "";
-                return;
-            }
-            hint.text = string.Join("\n", lines);
-            float topInside = (roomHeightTiles * 0.5f - 1f) * PixelsPerTile; // bottom edge of the top wall row
-            // Below the ceiling lamp's head (Style.LampFlicker.HeadHeightPx), which hangs at the room's middle column.
-            hint.rectTransform.anchoredPosition = new Vector2(0f, topInside - (LampFlicker.HeadHeightPx + 10f));
+            var lines = def != null ? def.Hints : null;
+            hintPlacement = HintLayout.Place(def, lines, MeasureHint);
+            bool show = hintPlacement.Found;
+            if (!show && lines != null && lines.Count > 0)
+                Debug.LogWarning($"[Echoes] Room {def.Id}: no open space for the hint (needs {HintLayout.Margin} px clear of tiles and objects); it is not shown.");
+            hint.text = show ? hintPlacement.Text : "";
+            hint.rectTransform.anchoredPosition = hintPlacement.Rect.position;
+            hint.rectTransform.sizeDelta = hintPlacement.Rect.size;
+            hint.gameObject.SetActive(show && !hintSuppressed);
+        }
+
+        Vector2 MeasureHint(string text)
+        {
+            hint.text = text;
+            return new Vector2(hint.preferredWidth, hint.preferredHeight);
         }
 
         void Update() => Refresh();

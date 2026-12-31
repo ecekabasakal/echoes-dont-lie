@@ -9,7 +9,9 @@ namespace Echoes.Core
     // (GameManager.LoadRoom): told lies are a set in the LieLedger, so re-entering a room never counts them twice.
     // Works from any state of the Game scene (paused, end of demo, the final room and its ending screens).
     // F-keys are avoided on purpose: browsers use F5/F11/F12. Read from Keyboard.current (dev-only, so not in
-    // PlayerInputReader's actions). Shows "DEV: PgUp/PgDn room" in the bottom-left corner.
+    // PlayerInputReader's actions). Shows "DEV: PgUp/PgDn room" in the bottom-left corner, but not in the final
+    // room, its ending screens or the credits (decision 2026-12-29); the keys still work there. Off in challenge
+    // runs (no label, keys ignored; Q45).
     //
     // Release guard: IsAvailable is a compile-time false unless UNITY_EDITOR, DEBUG (Unity defines DEBUG only in development player builds; DEVELOPMENT_BUILD is deprecated) or ECHOES_DEMO (BuildScript -echoesDemo: a release build for demos), so GameManager
     // never adds this component to a release build and nothing here runs.
@@ -25,7 +27,18 @@ namespace Echoes.Core
             false;
 #endif
 
+        // No label while the demo autoplayer plays (AutoplayDriver: screenshots look like the release game).
+        static bool AutoplayOn =>
+#if ECHOES_DEMO || UNITY_EDITOR
+            AutoplayDriver.IsOn;
+#else
+            false;
+#endif
+
         GameManager game;
+        GameObject label;
+
+        public bool LabelShown => label != null && label.activeSelf;
 
         public static DevRoomJump Attach(GameManager gameManager)
         {
@@ -33,9 +46,11 @@ namespace Echoes.Core
             var dev = gameManager.gameObject.AddComponent<DevRoomJump>();
             dev.game = gameManager;
             var canvas = UIFactory.CreateCanvas("DevLabel", 40, gameManager.transform);
-            var label = UIFactory.CreateText("Label", canvas.transform, LabelText, LabelFontSize, TextAnchor.LowerLeft);
+            var label = UIFactory.CreateText("Label", UIFactory.CreateFrame(canvas.transform), LabelText, LabelFontSize, TextAnchor.LowerLeft);
             label.color = UIFactory.TextDimColor;
             UIFactory.Place(label.rectTransform, Vector2.zero, new Vector2(8f, 4f), new Vector2(240f, 20f));
+            dev.label = label.gameObject;
+            dev.label.SetActive(!AutoplayOn);
             return dev;
         }
 
@@ -51,6 +66,12 @@ namespace Echoes.Core
 
         void Update()
         {
+            // Hidden in the final room (3-4) and everything after it (ending screens, credits, summary).
+            bool show = game.Final == null && (game.CurrentDefinition == null || !game.CurrentDefinition.IsFinalRoom);
+            if (game.IsChallenge || AutoplayOn) show = false; // off in challenge runs (Q45): no label, no keys
+            if (label.activeSelf != show) label.SetActive(show);
+            if (game.IsChallenge) return;
+
             var keyboard = Keyboard.current;
             if (keyboard == null) return;
             if (keyboard.pageDownKey.wasPressedThisFrame) Jump(1);
@@ -60,6 +81,7 @@ namespace Echoes.Core
         // True if a room was loaded.
         public bool Jump(int delta)
         {
+            if (game.IsChallenge) return false;
             int target = TargetIndex(game.RoomIndex, delta, game.RoomCount);
             if (target < 0) return false;
             Debug.Log($"[Echoes] DEV room jump: {game.RoomIndex} -> {target}");

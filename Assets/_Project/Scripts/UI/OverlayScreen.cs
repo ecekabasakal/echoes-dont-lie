@@ -19,15 +19,16 @@ namespace Echoes.UI
             var canvas = UIFactory.CreateCanvas(name, sortingOrder, parent);
             var screen = canvas.gameObject.AddComponent<OverlayScreen>();
             UIFactory.CreatePanel("Background", canvas.transform, background);
+            var frame = UIFactory.CreateFrame(canvas.transform);
 
-            var title = UIFactory.CreateText("Heading", canvas.transform, heading, 56, TextAnchor.MiddleCenter, UIFactory.HeadingFont);
+            var title = UIFactory.CreateText("Heading", frame, heading, 56, TextAnchor.MiddleCenter, UIFactory.HeadingFont);
             UIFactory.Place(title.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0f, 120f), new Vector2(1000f, 80f));
 
-            screen.note = UIFactory.CreateText("Note", canvas.transform, "", 25, TextAnchor.MiddleCenter);
+            screen.note = UIFactory.CreateText("Note", frame, "", 25, TextAnchor.MiddleCenter);
             UIFactory.Place(screen.note.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0f, 60f), new Vector2(1000f, 40f));
             screen.note.gameObject.SetActive(false);
 
-            screen.Menu = MenuView.Create(canvas.transform, new Vector2(0.5f, 0.5f), new Vector2(0f, 20f), 360f);
+            screen.Menu = MenuView.Create(frame, new Vector2(0.5f, 0.5f), new Vector2(0f, 20f), 360f);
             screen.Menu.GetComponent<RectTransform>().pivot = new Vector2(0.5f, 1f);
             canvas.gameObject.SetActive(false);
             return screen;
@@ -39,6 +40,17 @@ namespace Echoes.UI
             bool show = !string.IsNullOrEmpty(text);
             note.text = show ? text : "";
             note.gameObject.SetActive(show);
+        }
+
+        // Moves the note and the menu's top to these frame pixels from the top (centred as before), for a screen
+        // with more above them (the challenge summary).
+        public void PlaceNoteAndMenu(float noteTop, float menuTop)
+        {
+            var size = note.rectTransform.sizeDelta;
+            UIFactory.PlaceTopLeft(note.rectTransform, (UIFactory.ReferenceWidth - size.x) * 0.5f, noteTop, size.x, size.y);
+            var menu = (RectTransform)Menu.transform;
+            menu.anchorMin = menu.anchorMax = menu.pivot = new Vector2(0.5f, 1f);
+            menu.anchoredPosition = new Vector2(0f, -menuTop);
         }
 
         public MenuEntry Add(string label, Action onSubmit) => Menu.Add(label, onSubmit);

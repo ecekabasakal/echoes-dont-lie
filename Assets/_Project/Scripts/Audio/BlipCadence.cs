@@ -1,20 +1,19 @@
 namespace Echoes.Audio
 {
     // When the narrator typewriter should tick (pure C#, no allocations). Call Update once per frame with
-    // the line on screen and how many of its characters are visible. A blip plays every 2-3 newly typed
-    // non-whitespace characters (alternating), only on a frame that typed one, at most one per frame and
-    // never closer than MinInterval seconds apart, so 45-60 chars/s gives a light ~12/s patter instead of a
-    // machine gun. The first character of each line ticks straight away. Variants follow a fixed pitch pattern.
+    // the line on screen and how many of its characters are visible. One blip per word: on the frame that
+    // types a word's first letter (a non-whitespace character at the line start or after whitespace), at most
+    // one per frame and never closer than MinInterval seconds apart; a word that starts inside that window
+    // simply gets no blip. At 45 chars/s that is a calm ~5-6 ticks/s. Quiet holds the ticks back (GameSfx
+    // does while the narrator's line cue plays). Variants follow a fixed pitch pattern.
+    // Ece 2026-12-27: one blip per word instead of every 2-3 letters.
     public sealed class BlipCadence
     {
-        public const float MinInterval = 0.08f;
-        static readonly int[] Spacing = { 2, 3 };
-        public static readonly int[] PitchPattern = { 0, 1, 2, 0, 3, 2 };
+        public const float MinInterval = 0.15f;
+        public static readonly int[] PitchPattern = { 0, 1, 0, 2 };
 
         string text;
         int seen;
-        int pending;
-        int spacingIndex;
         int pitchIndex;
         float sinceBlip = MinInterval;
 
@@ -33,36 +32,35 @@ namespace Echoes.Audio
             {
                 text = lineText;
                 seen = 0;
-                spacingIndex = 0;
-                pending = Spacing[0] - 1; // the line's first character ticks
             }
 
             int visible = visibleChars < lineText.Length ? visibleChars : lineText.Length;
-            bool typedLetter = false;
+            bool typedWordStart = false;
             for (; seen < visible; seen++)
-            {
-                if (char.IsWhiteSpace(lineText[seen])) continue;
-                pending++;
-                typedLetter = true;
-            }
+                if (IsWordStart(lineText, seen)) typedWordStart = true;
 
-            // Only on a frame that revealed a letter, so a tick never lands on a space.
-            if (!typedLetter || pending < Spacing[spacingIndex] || sinceBlip < MinInterval) return false;
+            if (!typedWordStart || sinceBlip < MinInterval) return false;
 
-            pending = 0;
             sinceBlip = 0f;
-            spacingIndex = (spacingIndex + 1) % Spacing.Length;
             variant = PitchPattern[pitchIndex];
             pitchIndex = (pitchIndex + 1) % PitchPattern.Length;
             return true;
+        }
+
+        public static bool IsWordStart(string text, int index) =>
+            !char.IsWhiteSpace(text[index]) && (index == 0 || char.IsWhiteSpace(text[index - 1]));
+
+        // No tick for the next `seconds` (e.g. while the line cue plays); words that start meanwhile get none.
+        public void Quiet(float seconds)
+        {
+            float wait = MinInterval - seconds;
+            if (wait < sinceBlip) sinceBlip = wait;
         }
 
         public void Reset()
         {
             text = null;
             seen = 0;
-            pending = 0;
-            spacingIndex = 0;
             pitchIndex = 0;
             sinceBlip = MinInterval;
         }

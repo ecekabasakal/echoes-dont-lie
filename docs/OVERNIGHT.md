@@ -1,3 +1,129 @@
+# Overnight log — 2026-12-27 → 12-28 (polish night)
+
+## 2026-12-31 night — challenge summary design, final checks (NOT merged, NOT published)
+**Morning summary for Ece:** look at `docs/preview/challenge-summary.png` (top: a first best; bottom: NEW RECORD with the narrator line) and `docs/preview/challenge-hud.png` (run timer in 2-3). If they're OK, say so and I'll merge and publish.
+- Your answers applied: challenge lines approved, draft marks removed (`d8aea47`); losing focus now pauses normal mode too, and a focus loss between rooms pauses as soon as the next room is up (`922fae1`); skipped lies still count; END OF DEMO keeps PLAY AGAIN/TITLE; the Unity `JS_FileSystem_Sync` deprecation warning is gone (`6aba5fb`, `autoSyncPersistentDataPath`; saves, CONTINUE and the best time survive a reload in Chrome and Safari).
+- Challenge summary design (`bd0e503`, ve-summary): TOTAL TIME large at the top, BEST under it with a white NEW RECORD box (only when beaten), then ROOM TIMES as a grid with one row per chapter, a rule, the lie count with EXITS FOUND, and the PLAY AGAIN / TITLE menu. The narrator box sits clear below. The normal summary is unchanged. Layout tests check no overlaps and that all text fits at all 9 tested screen sizes.
+- Demo-only autoplay (`b94e6ae`, `7668dad`, ge-autoplay): `?autoplay` / `?autoplay=fast` plays a full challenge run with simulated keys, for the screenshots. It is only in demo builds and the editor; QA confirmed it does nothing in the release build. CHALLENGE must be unlocked first.
+- Reviews: rev-summary (no bugs; the between-rooms focus case and stale docs fixed), rev-autoplay (no bugs; URL match, summary timeout, key release fixed).
+- Final checks on the committed code, all muted: EditMode 1151/1151, PlayMode 277/277 (lead run). Release and demo WebGL rebuilt with 0 errors. qa-final: Chrome (demo screenshots, release: load with no errors, 1-1 played to the exit, pause, tab-switch pause, reload keeps CONTINUE, layout at 3 sizes) and Safari 26 (release: the same checks; demo: a full autoplay challenge run) all pass, with audio muted or kept suspended throughout. Port 8000 untouched.
+- Open: nothing blocking. The merge, Pages publish and README/DEMO/LEVELS/design doc updates wait for your OK.
+
+## 2026-12-30/31 — Ece's answers, PLAY AGAIN, challenge mode
+- Ece's answers applied (`1b7adc6`, `214ad8d`): 12 exit lines final (2-3 X = the alternative), 3-2 corridor pipe removed, echo limits and shortcuts kept, dust fade and dither kept. `backup/wip-exits` deleted on GitHub.
+- PLAY AGAIN / TITLE after both endings and on the end-of-demo screen (`066d5f8`): keyboard, real mouse clicks, gamepad; exits record kept; first choice in a frame wins. Built by ge-again, reviewed by rev-again (no blockers; minors fixed).
+- Challenge mode (`3a963db`): unlock by finishing the game; separate from the normal save; run clock (real time minus pauses, double precision, exact to the centisecond) in the HUD (ve-timer); skip key Enter / East in both modes; no waiting for lines in challenge; pause menu RESUME / RESTART ROOM / RESTART RUN / QUIT TO TITLE; focus loss pauses a challenge run; summary with total, room times, BEST, NEW RECORD; two narrator lines (approved by Ece on 2026-12-31). Decisions Q41-Q45 and the follow-ups in DECISIONS.md. Reviewed by rev-challenge (no blockers; clock drift, rounding and dead code fixed).
+- Suites (muted): EditMode 1109/1109, PlayMode 273/273 (incl. a full challenge playthrough). Demo and release WebGL rebuilt: 0 errors, 0 warnings.
+- Muted browser QA (qa-challenge, headless Chrome --mute-audio + ?mute, ports 8765/8766): all 10 items pass (unlock, PLAY AGAIN by mouse, TITLE by Enter, title order, HUD run time, F, skip in both modes, challenge pause menu, focus pause incl. a real tab switch, PgDn ignored, RESET locks it, release build). The full challenge summary was not reached in the browser (covered by PlayMode tests and layout tests).
+
+## 2026-12-30 — Fast-forward
+- 3-2 report ("my echo steps off the plate"): not a bug, it is the room's forged echo (the lie). Explained to Ece.
+- Fast-forward (`8354b9c`): hold F / right shoulder = 3x while standing still; move/jump ends it the same frame; re-press after loop restart, pause or room load; narrator lines keep normal speed; off in the final room. Look: blinking `>>`, tape tracking lines, 1-2 px sideways jitter (through CameraShake, returns to rest). Built by ge-ff (mechanics) and ve-ff (look) in parallel; reviewed by rev-ff (no blockers, minors fixed incl. a no-flicker test on the 2-1 platform and the 2-3 lift).
+- Suites (muted): EditMode 1043/1043, PlayMode 218/218 (one earlier failure was a 9.5-minute stall when the display slept; Unity runs now use caffeinate). Demo and release WebGL rebuilt: 0 errors, 0 warnings.
+- Muted browser QA (qa-ff, headless Chrome --mute-audio + ?mute): the look renders and the timer runs about 3x in 1-1 and 3-2, nothing lingers on release. The helper hit its usage limit before finishing the R / pause / narrator / final-room checks in the browser; those rules are covered by PlayMode tests. Its leftover Chrome and servers (8765/8766) were stopped by the lead.
+
+## 2026-12-29 (afternoon/evening) — Ece's playtest feedback: two visible exits, dust, decor, RESET PROGRESS
+- Next room and its timer wait until the room-completed (or exit) line has been read, on every transition (`fb4a5f5`). Numpad Enter submits in menus; DEV label hidden in the final room, ending and credits.
+- Dither (cosmetic a): left as is. No low-risk fix: point filtering is crisp but bands the gradients; snapping the canvas to an integer scale halves the picture at 1366x768.
+- Dust bigger, more, a bit longer, 1-bit, behind every figure (`745670d`). Decor bolder (3 px strokes) but never a ledge/step/ladder (`ceaf6e7`).
+- Exit system (`a44a2cf`, `483097a`): exits per legend symbol (X, O); lit lamp over real exits, dark over the fake; `on exit-<symbol>` narrator lines; EXITS FOUND x/14 across all runs, own save; one symbol in two places is a parser error.
+- RESET PROGRESS on the title screen, confirmation with NO as default, Esc cancels (`318ac31`).
+- Two real exits in 1-3, 1-4, 2-1, 2-3, 3-1, 3-2 (one commit per room, each reviewed by rev-rooms against the FULL echo budget incl. echoes frozen mid-air). Echo limits changed to close mid-air bridges to the other exit: 2-1 3 -> 1, 3-2 3 -> 2. Accepted same-exit variants: 1-4 one mid-air echo to O; 2-1 one mid-air echo to O; 3-1 a 3-echo mid-air tower to X (skips the error); 2-1 O also reachable after an echo stood on the stripes.
+- Reviewer's correction: a full jump peaks at about 2.64 tiles (no gravity on the jump step), not 2.5; all room notes and margins rechecked.
+- Per-exit narrator lines in the game as drafts (`c6b2f9a`), awaiting Ece's approval (`docs/drafts/exit-lines.md`).
+- Strict test on: exactly X and O in every two-exit room, 14 real exits (`bc429e7`).
+- Mac lost power during the exit work (second time today): nothing committed was lost; stale Unity lock removed; the half-done rooms were finished and committed one by one.
+- Lead lapse: ld-rooms' 3-1 run finished at 17:41 without a report and the lead waited until Ece asked at 20:12. Rule added (`tasks/lessons.md`): check a helper's run output yourself.
+- Suites (muted): EditMode 1017/1017, PlayMode 197/197. Release and demo WebGL rebuilt: 0 errors, only the accepted warnings.
+- Muted browser QA (qa-exits, headless Chrome --mute-audio + ?mute, port 8765/8766, not 8000): pass on all items. Both exits visible and lit in every two-exit room, fake EXIT in 2-3 dark; dust visible; RESET PROGRESS with real mouse clicks (NO default, Esc cancels, survives reload); 1-3 route B played for real to exit O with its line; both endings with "EXITS FOUND 1/14", DEV label hidden; Numpad Enter; 0 console errors. Contact sheets `docs/preview/rooms-after.png` and `rooms-before-after.png` (before = Dec 28 sheet).
+
+## 2026-12-29 — Ece's answers, HUD fix, muted Safari check
+- Answers Q33, Q35, Q37, Q38, Q39, Q40 recorded in `docs/DECISIONS.md`. Q34 (new narrator lines) still open: table sent to Ece.
+- Q39: 1-4 end line is now "Past the door. Let us not count the plates. I never do."
+- Q40: ending melodies raised (obey 0.28 -> 0.34, disobey 0.26 -> 0.28); the whole sounds (with drone / hiss) peak at about 0.44, above a jump (0.35), below MaxPeak. A literal 0.40 melody would have peaked at 0.50-0.56. Test `Library_EndingsAreLouderThanAJump`. Ece to listen.
+- Q35: narrator box 76 -> 62 px (top 616 -> 630, bottom unchanged), so the band between HUD and box is 14 tiles and 3-1 fits exactly. Test `RoomTiles_ClearOfHudAndNarratorBox_OnScreen` (every room, 7 screen sizes; failed on 3-1 before). Built by ve-hud, reviewed by rev-hud (no blockers).
+- Power loss during the rebuild: no commits lost (all pushed); stale `Temp/UnityLockfile` removed; scratch tools (Safari harness) rebuilt. Suites after recovery: EditMode 925/925, PlayMode 129/129 (muted).
+- Release and demo WebGL rebuilt: 0 errors, only the accepted toolchain warnings.
+- Muted Safari check (Safari 26.0, safaridriver; `?mute` plus a test-only copy whose AudioContext is kept suspended, both checked 48 times): release and demo pass. Loads, 1-1 played to the exit, pause / resume / restart, all 9 rooms, HUD and box clear of walls at 1280x720, 1366x768, 1440x900, both endings, the new 1-4 line, no stuck key after focus loss. Console: only Unity's persistentDataPath deprecation warning and the plain test server's gzip hint. Cosmetic: at non-integer scales the 1-px dither resamples a little unevenly; the demo-only "DEV: PgUp/PgDn" label stays on the ending screens; numpad Enter does not start the game (Unity's default UI submit binding).
+
+## Morning report
+**All 4 tasks done.** Everything is on `preview/all` (pushed). Nothing merged into main, Pages not republished.
+
+**Tasks**
+1. Text layout: done (hints sit in free space, wrap, never cut off).
+2. Typing sound: done (softer, lower, one blip per word).
+3. Rooms more exciting: done. All 9 rooms, one commit each, same lies and solutions (A and B), no new controls. Per room in `docs/LEVELS.md` ("Tonight: what changed and why it is more fun").
+4. Final pass: done, except Safari (see below).
+
+**Rooms**
+- 1-1: beam and a dead lamp cord over the spike pit; a line at the pit's edge.
+- 1-2: a small hop on the way to the plate; plate against the wall (holding Left lands on it); a line at the door.
+- 1-3: ceiling beams, matching hoods over both exits; a line for standing on your own echo.
+- 1-4: plate b in a roofed alcove, against its wall (more tempting to believe); a line at plate b.
+- 2-1: exit hood, vent, cables; lines on the stripes and on the platform ride under the spikes.
+- 2-3: the big one. The climb to the fake EXIT now has steps, a real spike pit and a sliding platform; a rail marks where to leave the echo for route A.
+- 3-1: ghost window; the crash dialog flickers and jolts when CLOSE GAME is touched; lines on the title bar and for players who avoid the error.
+- 3-2: small hops in the corridor and upstairs; a line at door A.
+- 3-4: countdown digits pop in the last 5 s; the crack opens with specks and a small shake; footstep specks in the white corridor.
+
+**Review and QA findings (all fixed unless listed in the open questions)**
+- Screen shake never showed (camera bug): fixed.
+- EXIT labels overflowed 1-tile doors; short cables looked like squiggles: fixed.
+- 2-3 route A was too hard to hit: lift and rail moved, 5 stop points tested.
+- 1-2 and 1-4 (old bug): a first-timer running into the wall stopped OFF the plate and wasted an echo: plates moved against the wall, tested.
+- Countdown pop was blurry: now a crisp font-size step.
+- New narrator lines reworded so they stay true even when they play late (they wait behind the intro: Q38).
+- A flaky 3-1 test: fixed at the root (tests now start every loop on the same physics step).
+
+**Tests and build**
+- EditMode 920/920, PlayMode 104/104 (run by the lead at the end).
+- Release WebGL build: 0 errors, 14 MB; only the 2 accepted emscripten warnings (Q36). Demo build: 0 errors, 0 warnings.
+- Chrome, muted: the whole game twice from the title (all A + obey, all B + disobey), pause/resume/restart, both endings, back to title. 0 console errors.
+- Safari: **not checked.** It needs Safari > Settings > Advanced > "Show features for web developers", then Developer > "Allow remote automation", so we can confirm it is muted before pressing any key. Your setting, so I left it.
+- Contact sheets: `docs/preview/rooms-after.png` and `docs/preview/rooms-before-after.png`.
+
+**Play the newest build with sound**
+```
+cd ~/Projects/echoes-dont-lie/.claude/worktrees/preview && tools/demo-local.sh "Google Chrome"
+```
+(PgUp/PgDn jump between rooms; Ctrl+C stops the server.) Things to try:
+1. 2-3: climb to the fake EXIT over the spike pit and the sliding platform.
+2. 3-1: jump into CLOSE GAME from below and watch the dialog jolt.
+3. 3-4: wait out the countdown (the last 5 digits pop), then replay and walk away (the crack, the corridor footsteps).
+4. 1-2 and 1-4: run into the left wall and see that you land on the plate.
+5. Listen to the two ending sounds: are they loud enough? (Q40)
+
+**Open questions** (in `docs/QUESTIONS.md`): new tonight: Q33 (2-3 EXIT sign), Q34 (approve tonight's narrator lines), Q35 (3-1 HUD overlap), Q37 (2-3 third route), Q38 (late zone lines), Q39 (1-4 end line), Q40 (ending volume). Older: Q10c, Q20, Q22-Q30, font license check.
+
+**Not fixed, small:** in 1-3 the loop-2 line "Now wait under the ledge" points to route A even when you play route B; the 1-4 believer can overshoot plate b on the jump (stops at the wall, fine now); the 3-2 closed trapdoor looks exactly like the floor (by design, it shows when it opens).
+
+## Log (newest first)
+- 21:50 **Ece's 3-2 bug report (player can't walk left to the plate).** Not reproducible: gameplay-engineer (ge-plate) with the real controller in PlayMode, the lead in the web build (muted Chrome: walking, crossing the forged echo, A key, a lost key-up). Plates have no solid part, the floor has no seams, echoes never collide sideways. The figure in the screenshot is echo 1 drawn in the "3+ loops old" dot pattern, standing where 3-2's forged echo rests (x 3-3.8). Fixed: the player is now drawn in front of echoes (before, an echo's dither could cover the player and make it look like an echo); EXIT signs stay in front of the player; an echo head a hair above the floor (mid-jump) no longer stops the player (step-up, Ece's rule "an echo never blocks"); a cold-start test flake. New tests walk every floor and onto every plate from both sides, and through a standing echo, in every room. Reviewed by rev-step (no blockers, minors fixed). Lead ran EditMode 924/924, PlayMode 129/129.
+- 19:50 **Task 4 done.** Lead ran EditMode 920/920 + PlayMode 104/104 and the release build (0 errors). qa-text played the whole game twice in Chrome, muted (0 console errors); Safari skipped (mute cannot be verified without remote automation). Contact sheets committed. All helpers and processes stopped.
+- 19:25 **Task 3 done:** all 9 rooms committed, per-room notes in `docs/LEVELS.md` ("Tonight: what changed and why it is more fun"). Task 4 started: lead runs full EditMode + PlayMode; qa-text plays the whole game twice (all A + obey, all B + disobey) in Chrome, then Safari, muted.
+- 19:20 **1-2 committed; 1-4 plate fix committed.** 1-2 built by ld-plan (1-high bump on the way to the plate, zone at door A), reviewed by rev-text (OK; zone line plays late = Q38), line by nw-lines ("This door has no opinion of you. Only of the plate.", true with the door open or closed). QA round 6 found (old bug) that a first-timer holding Left stopped OFF the plate in 1-2 and 1-4 and wasted an echo: ld-plan moved both plates against the wall + a test per room; review rev-text OK; QA round 7 OK in the browser (plates still read as plates).
+- 19:15 **Final independent review** (rev-juice, read-only): Style E OK; colours OK (blue 220° → red 360°, one per room, white text contrast ≥ 6:1); narrator tone OK (lies stay lies, truths stay true); text minor (1-4 end line = Q39); sound minor (endings quieter than a jump = Q40; all 23 sounds listed in CREDITS).
+- 19:10 **1-1 committed.** Built by ld-plan (beam + dead lamp cord over the pit, pipe over the run, zone at the pit edge); review rev-juice (a pipe stump by the spawn read like a post → removed by the lead; the lead's hand edit broke two grid rows, ld-plan fixed it, lesson in `tasks/lessons.md`); line by nw-lines, rewritten twice so it stays true whenever it plays ("The spikes are not going anywhere. Neither am I."); QA round 6 OK (late line = Q38).
+- 19:05 **2-3, juice (3-1 + 3-4) and 3-1 committed.** 2-3 (ld-plan): rail moved to x 8 so "stand under the rail" is the middle of the working range for route A (5 stop points tested); a truthful zone under the lift was tried and dropped (riders fired it too); zone Z only past plate a (tested). Juice (ve-juice): 3-1 crash dialog flickers 1 frame every 3.5 s and jolts when CLOSE GAME is touched; 3-4 countdown pops crisp (font 56 → 64 px, no scaling, after review), specks + 2 px shake as the crack opens, footstep specks in the corridor, waiting figures left still on purpose. Reviewed by rev-juice/rev-text (OK); QA round 5 OK (obey and disobey both still work). 3-1 (ld-plan): ghost window + zones Z (title bar) and Y (B players beside the ledge, permanent test). One juice commit for both rooms: they share the same lines of GameJuice.cs.
+- 18:40 **2-1 and 3-2 committed.** 2-1 (ld-plan; review rev-juice: hood raised, vent moved, permanent zone test, zone Y added; QA round 4: both routes, cable stub fixed by ve-text, end line reworded to fit both routes). 3-2 (ld-plan; review rev-text OK; QA round 5: A and B, door A has about 1.2 s slack, fair). Also committed: EXIT labels fit every door (ve-text), short cables hang from a clamp (ve-text).
+- 14:25-18:30 Usage limit pause (all helpers stopped). The lead stopped a QA helper's leftover headless Chrome and http server after the reset.
+- 13:55 **Rooms 1-3 and 1-4 committed.** Built by level-designer (ld-plan); lines by narrative-writer (nw-lines, drafts Q34). 1-3 reviewed by visual-engineer (ve-juice: the window would push the hint into the play space → window removed, low vent added; header claim corrected). 1-4 reviewed by gameplay-engineer (rev-text: OK, plays as before, fine for the first-lie room). QA (qa-tester, muted demo build, round 4): both routes work in both rooms; bumping the new beams/hoods/alcove roof is harmless; 1-3 hint in free space; lines show (the 1-4 zone line waits ~3 s behind an intro line). Tests: EditMode 911/911, PlayMode 96/96.
+- 13:40 **Test fix committed:** every solution-test loop starts at the same physics step (ge-zone; the 3-1 flake). Found while QA'ing: the EXIT label overflowed 1-tile doors in every room (old) → being fixed (visual-engineer ve-text, reviewed by ve-juice: labels now fit; follow-ups on pixel snapping).
+- 13:30 Usage limit pause 10:22-13:30 (QA helper stopped mid-run; its leftover headless Chrome and http server stopped by the lead).
+- 10:15 **Decor + zones committed.** Built by gameplay-engineer (ge-zone: `decor` and `zone` legend kinds, narrator `on zone-<sym>` + `player-on-echo`), looks drawn by visual-engineer (ve-text: 7 quiet 1-bit line looks). Reviews: ve-text on the code (6 minor: narrator lines could queue after "room completed" → guarded + test; ambience/hint checks include decor), ve-juice on the looks (1 blocker: a tall rail drew a ledge-like top bar → vertical track; crate X removed (looked like the echo-death X); vertical pipe flanges looked like ladder rungs → nubs). QA: decor seen in 2-3 in the browser: quiet, never mistaken for a platform, no shimmer. Tests: EditMode 892/892, PlayMode 90/90.
+- 10:15 **Juice committed.** Built by visual-engineer (ve-juice): door slides up 0.15 s, plate presses 0.08 s + 2 specks, lie-caught moment (outline pulse 0.3 s + 2 px shake + specks), player death 8 specks + 4 px shake. Review: gameplay-engineer (rev-juice), 3 minor, fixed. QA (qa-tester, muted demo build, frame-aligned screenshots): everything worked except **no screen shake ever rendered** — root cause: the pixel-perfect camera sets the view before our shake moved the camera, so the death shake has probably been invisible since 12-17. Fixed (shake applied before rendering starts) + a test that fails on the old code. Also fixed: clearing echoes during the pulse left it on screen 1-2 frames; a lie caught on a loop's last step lost its pulse. QA round 2: death shake 4 px, lie-caught 2 px, camera back at exactly 0 after pause/R, nothing lingers.
+- 10:10 Disk nearly full (0.5 GB; a QA browser crashed). Freed 10 GB by deleting Unity's regenerable `Library` caches in worktrees not used tonight (colours, m2, mem, multisol, sfx, vivid; git-ignored, rebuilt on next open) and my old scratch screenshots. No code or branch touched.
+- 10:05 Flaky 3-1 solution test (failed once, passed on rerun). Root cause (gameplay-engineer ge-zone): the game is deterministic; in tests loop 1 starts its route 0-2+ steps late (input is enabled 2 rendered frames after a room loads), so in loop 2 the player can lead echo 1 and land on its head. Fix in progress: tests wait for a fixed step before each loop's route.
+- 09:20 Morning: Ece's message. Q36 accepted (README known issues). Never wait idle on a helper (lessons.md). Decor/zone tests run by the lead: EditMode 812/812, PlayMode 87/87.
+- 00:20 **Task 1 done** (3 commits: hint layout `d45807a`, WebGL page template `2a3dda9`, 3-4 corridor `337c7b4`). Built by visual-engineer; reviewed by gameplay-engineer (6 points, all fixed: new object kinds avoided automatically + reflection test, pillars avoided, scale checked through the real camera, title floor/DEV label inside the frame); QA by qa-tester in 2 rounds (round 2: real Chrome windows 1280×720, 1920×1080, 1024×768, 1440×900: no overlap, no scrollbars, keys don't scroll, balanced wrap, hint hidden in pause; Safari log check: loaded once, no reload in 190 s). Fixed after QA: fullscreen refusal popped Unity's error alert (now ignored), missing favicon. Lead check: screenshots OK (docs/preview/text-check.png), EditMode 770/770, PlayMode 84/84. Open: Q35 (3-1 HUD over its top wall), Q36 (2 Unity toolchain warnings in WebGL builds; release build 0 errors). Fullscreen itself could not be screenshotted in headless Chrome (it refuses fullscreen).
+- 23:55 Task 1 round 1: built by visual-engineer (HintLayout: hints placed automatically in free room space, word-wrapped, 16:9 UI frame for other aspect ratios; EditMode 756/756, PlayMode 83/83). Review (gameplay-engineer): new object kinds would be missed silently, pillars not avoided, test shares the scale math, title floor and DEV label reach into the letterbox bars. QA (qa-tester, muted Chrome at 4 sizes + Safari log check, no reload): hints clear of tiles/HUD/narrator box; found PAUSED over the hint, an orphan word in 3-4's wrap, the narrator box covering 20 px of 3-1's floor wall (old), page overflow/scrolling in a 1280×720 browser window, a white block in 3-4's corner. Typing sound confirmed by QA: 4 blips for a 43-character line (9 words), smallest gap 0.17 s. All sent back to visual-engineer.
+- 23:35 Room design plan (level-designer, read-only). Lead decisions: 2-3 gets a spike pit + slow shuttle (approved "secondary hazards"); "EXIT ->" sign at the fake exit and a 2-1 upper fake exit NOT done (questions); Chapter 1 stays hazard-free outside 1-1. Shared features first: `decor` legend kind (non-solid dither detail), `zone` trigger + narrator `on zone-<sym>` event, `player-on-echo` event, door/plate animation, lie-caught pulse, player death specks.
+- 23:10 Task 2 (typing sound) checked in code: triangle wave 300 Hz, peak **0.12** (quietest sound; was 0.22), one blip per word with at least 0.15 s between blips, 3 pitches within ±1 semitone; master volume (AudioManager) 1, narrator AudioSource volume 1. Not on every character, not removed. QA to confirm in logs.
+- 23:05 Task 1 (text layout) started: visual-engineer.
+- 23:05 Start. Branch `preview/all` (= origin, `f8d78b5`). Pipeline per change: build (specialist) → independent review (another agent) → QA (qa-tester, muted) → lead check (screenshots + full EditMode/PlayMode) → commit. "Before" screenshots of all 9 rooms saved (Builds/before-shots, from the preview build).
+
+---
+
 # Overnight log — 2026-12-15 → 12-16
 
 **Published game: https://ecekabasakal.github.io/echoes-dont-lie/**
