@@ -71,6 +71,8 @@
         companyName: {{{ JSON.stringify(COMPANY_NAME) }}},
         productName: {{{ JSON.stringify(PRODUCT_NAME) }}},
         productVersion: {{{ JSON.stringify(PRODUCT_VERSION) }}},
+        // Unity syncs the save folder (PlayerPrefs) to IndexedDB on every change; the old manual sync is deprecated.
+        autoSyncPersistentDataPath: true,
       }, function (progress) {
         loading.textContent = "LOADING " + Math.round(progress * 100) + "%";
       }).then(function (unityInstance) {
