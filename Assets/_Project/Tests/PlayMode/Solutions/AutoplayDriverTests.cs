@@ -1,4 +1,4 @@
-#if UNITY_EDITOR || ECHOES_DEMO
+#if UNITY_EDITOR
 using System.Collections;
 using System.IO;
 using Echoes.Core;

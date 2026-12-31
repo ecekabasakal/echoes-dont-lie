@@ -177,12 +177,18 @@ namespace Echoes.Core
                     if (attempt > 0)
                     {
                         Retries++;
+                        string routeFailure = failure;
                         yield return ClearEchoes();
-                        if (failure != null) break;
+                        if (failure != null)
+                        {
+                            failure = $"{routeFailure}; then {failure}";
+                            break;
+                        }
                     }
                     yield return Run(Room(def.Id));
                     done = failure == null && completed;
-                    if (failure != null) Debug.LogWarning($"{LogPrefix} retry {def.Id}: {failure}");
+                    if (!done) failure ??= "not completed";
+                    if (!done) Debug.LogWarning($"{LogPrefix} retry {def.Id}: {failure}");
                 }
                 foreach (var exit in exits)
                     if (exit != null) exit.RoomCompleted -= OnRoomCompleted;
