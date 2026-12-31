@@ -277,4 +277,5 @@ Q34 (approve the new narrator lines) is still open.
 | — | First challenge run | Sets BEST only: no NEW RECORD and no record line (an equal time is not a record either). | Ece |
 | — | Record line | "A new record..." plays once on the summary after either ending (the summary is outside the story). | Ece |
 | — | Tab away in challenge | Losing focus pauses the game (pause menu), so the run clock stops. | Ece |
+| — | Tab away in normal mode (2026-12-31) | Normal mode pauses on focus loss too (normal pause menu). Also: challenge lines approved; a skipped lie still counts as told; END OF DEMO keeps PLAY AGAIN/TITLE; remove the persistentDataPath deprecation warning if safe. | Ece |
 | — | Challenge details | On a 1-1 replay in a challenge run the intro plays without its first line; title order NEW TEST / CONTINUE / CHALLENGE / RESET PROGRESS / QUIT; Q45 defaults (challenge never writes the normal save; challenge exits count toward EXITS FOUND; best time and unlock in the exits save). | Lead |

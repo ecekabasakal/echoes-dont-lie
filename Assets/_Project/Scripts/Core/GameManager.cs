@@ -72,6 +72,7 @@ namespace Echoes.Core
         LoadedRoom room;
         bool advancePending;
         bool paused;
+        bool unfocused;
         int enableInputInFrames;
 
         public LoopManager Loop { get; private set; }
@@ -437,6 +438,7 @@ namespace Echoes.Core
                 Player.InputEnabled = true;
                 Bridge.InputBlocked = false;
             }
+            if (unfocused && !paused && CanPause) SetPaused(true);
 
             if (!advancePending || completedLineWait.Waiting(Narrator.Queue, Narrator.DeltaTime)) return;
             advancePending = false;
@@ -486,11 +488,13 @@ namespace Echoes.Core
             else SetPaused(true);
         }
 
-        // Challenge mode (Ece, 2026-12-30): losing focus pauses the game, so the run clock stops with the pause
-        // menu up. Normal runs don't pause on focus loss.
+        // Losing focus pauses the game with the pause menu up, in both modes (Ece, 2026-12-30 and 2026-12-31);
+        // in a challenge run the run clock stops with it.
+        // A focus loss while pausing isn't allowed (between rooms, a room loading) pauses once it is (Update).
         void OnApplicationFocus(bool hasFocus)
         {
-            if (!hasFocus && challenge && CanPause) SetPaused(true);
+            unfocused = !hasFocus;
+            if (unfocused && CanPause) SetPaused(true);
         }
 
         public void Resume() => SetPaused(false);

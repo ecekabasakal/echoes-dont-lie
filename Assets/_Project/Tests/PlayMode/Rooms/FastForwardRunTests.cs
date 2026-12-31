@@ -241,10 +241,14 @@ X exit
             yield return HoldF();
             FF.SendMessage("OnApplicationFocus", false);
             Assert.IsFalse(FF.IsActive);
-            Assert.AreEqual(1f, Time.timeScale);
-            yield return AssertStaysOff("unfocused");
+            // Focus loss also pauses the game (Ece, 2026-12-31: normal mode too), so time stands still.
+            Assert.IsTrue(game.IsPaused);
+            Assert.AreEqual(0f, Time.timeScale);
+            yield return AssertStaysOff("unfocused", 0f);
             FF.SendMessage("OnApplicationFocus", true);
-            yield return AssertStaysOff("focus back, F still held: latched");
+            game.Resume();
+            Assert.AreEqual(1f, Time.timeScale);
+            yield return AssertStaysOff("focus back and resumed, F still held: latched");
             Release(keyboard.fKey);
             yield return Frames(2);
             yield return HoldF();

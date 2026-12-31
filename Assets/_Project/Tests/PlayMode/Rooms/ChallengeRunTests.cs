@@ -357,14 +357,39 @@ X exit
         }
 
         [UnityTest]
-        public IEnumerator FocusLoss_DoesNotPauseANormalRun()
+        public IEnumerator FocusLoss_PausesANormalRunToo()
         {
+            // Ece (2026-12-31): normal mode pauses on focus loss as well, with the normal pause menu.
             yield return StartGame(AB(), false);
             go.SendMessage("OnApplicationFocus", false);
             yield return null;
-            Assert.IsFalse(game.IsPaused);
-            Assert.IsFalse(game.PauseScreen.IsShown);
+            Assert.IsTrue(game.IsPaused);
+            Assert.IsTrue(game.PauseScreen.IsShown);
+            foreach (var item in game.PauseScreen.Menu.Items)
+                Assert.AreNotEqual(GameManager.RestartRunLabel, item.Label, "the normal pause menu");
             go.SendMessage("OnApplicationFocus", true);
+            yield return null;
+            Assert.IsTrue(game.IsPaused, "still paused with focus back");
+            game.Resume();
+            yield return null;
+            Assert.IsFalse(game.IsPaused);
+        }
+
+        [UnityTest]
+        public IEnumerator FocusLoss_BetweenRooms_PausesOnceTheNextRoomIsUp()
+        {
+            yield return StartGame(AB(), false);
+            CompleteRoom();
+            yield return WaitUntil(() => game.IsWaitingForCompletedLine, "waiting for the room-completed line");
+            go.SendMessage("OnApplicationFocus", false);
+            Assert.IsFalse(game.IsPaused, "no pause while the room changes");
+            yield return WaitUntil(() => game.IsPaused, "paused once the next room is up");
+            Assert.AreEqual(1, game.RoomIndex);
+            Assert.IsTrue(game.PauseScreen.IsShown);
+            go.SendMessage("OnApplicationFocus", true);
+            game.Resume();
+            yield return null;
+            Assert.IsFalse(game.IsPaused, "focus back: no new pause");
         }
 
         [UnityTest]
@@ -553,7 +578,8 @@ X exit
             if (beatIt)
             {
                 Assert.AreEqual(RunClock.Centiseconds(game.Clock.TotalSeconds), save.Challenge.BestCentiseconds);
-                StringAssert.EndsWith(ChallengeSummary.NewRecordText, view.BestText);
+                Assert.IsTrue(view.NewRecordVisible, "NEW RECORD");
+                Assert.AreEqual(ChallengeSummary.BestText(save.Challenge.BestCentiseconds), view.BestText);
                 yield return WaitUntil(() => game.Narrator.Queue.Current != null, "the new-record line");
                 Assert.AreEqual(RecordLine, game.Narrator.Queue.Current.Text);
                 Assert.AreEqual(NarratorBox.Layout.Box, game.Narrator.Box.CurrentLayout, "in the bottom box");
@@ -563,6 +589,7 @@ X exit
             {
                 Assert.AreEqual(1, save.Challenge.BestCentiseconds, "the best stays");
                 Assert.AreEqual(ChallengeSummary.BestText(1), view.BestText);
+                Assert.IsFalse(view.NewRecordVisible);
                 for (int i = 0; i < 10; i++) yield return null;
                 Assert.IsTrue(game.Narrator.Queue.IsIdle, "no line");
             }
