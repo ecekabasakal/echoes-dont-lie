@@ -1,8 +1,7 @@
 # Plan — Echoes Don't Lie
 
-> **Status 2026-12-17.** Today is a **progress demo** for the instructor, not the hand-in. The final hand-in date is unknown again (tentative).
-> **Done:** full 9-room game merged into `main` (PR #2): release fixes (Safari memory settings, audible sounds, 1-4 line, 3-4 wait, CLOSE GAME top). Human figure + OFL fonts merged into `m2/integration` (tests pending). EditMode 544/544, PlayMode 49/49 before the figure merge.
-> **Tonight:** test the figure build, release build in Chrome + Safari, GitHub Pages (approved), `docs/DEMO.md`, then extras (ambient details, juice, extra lies) one by one, republishing only stable builds.
+> **Status 2026-12-31.** On `preview/all`, waiting for Ece's OK to merge into `main` and republish GitHub Pages: two real exits per room, livelier rooms, fast-forward, skip line, PLAY AGAIN / TITLE, RESET PROGRESS, challenge mode, focus-loss pause. EditMode 1151/1151, PlayMode 277/277; release and demo WebGL 0 errors; muted Chrome and Safari checks pass. The final hand-in date is still unknown (Q10c).
+> **History:** 2026-12-17 progress demo (full 9-room game in `main`, PR #2); figure, fonts, Pages, ambient details, juice and room colours merged in PRs #3-#5.
 
 Status: **7-day plan approved 2026-12-14.** Solo project (Ece). The spec is `docs/EchoesDontLie.md`; decisions in `docs/DECISIONS.md`.
 **Hand-in: date unknown (tentative); 2026-12-17 is a progress demo.** At hand-in there is no live presentation: the instructor plays the game alone on their own computer (OS unknown).
@@ -52,6 +51,17 @@ If late, cuts to propose (each needs Ece's OK): (1) pipes/pillars/dust, (2) cred
 - [x] Repo recreated without Claude attribution (2026-12-14)
 - [x] Wave 1: player, loop + echo core, level format + parser, narrator draft (12-room version) — compiled, EditMode 123/123, PlayMode 3/4 (echo side-blocking bug, fix queued)
 - [x] Wave 2 (code written, not yet tested in Unity): world objects, rooms 1-1…1-4
+- [x] M1-M2: all 9 rooms, narrator and lies, endings, style, sounds; progress demo build on GitHub Pages (2026-12-17)
+- [x] Ambient details, juice, one background colour per room (PRs #4, #5)
+- [x] Two solutions per room (Q31) and the 1-1 spike pit (2026-12-27)
+- [x] Polish night: hint layout, livelier rooms, decor and narrator zones, juice (2026-12-28)
+- [x] Two visible exits (X, O) in every room after the tutorials, EXITS FOUND x/14, RESET PROGRESS (2026-12-29)
+- [x] Fast-forward (hold F / right shoulder) (2026-12-30)
+- [x] PLAY AGAIN / TITLE after both endings and on the end-of-demo screen (2026-12-30)
+- [x] Challenge mode: unlock, run timer, pause menu, summary with BEST / NEW RECORD, two narrator lines (2026-12-30/31)
+- [x] Skip a narrator line (Enter / East) (2026-12-30); focus loss pauses in both modes (2026-12-31)
+- [x] Docs updated for the merge: README, DEMO, LEVELS, GDD (2026-12-31)
+- [ ] Merge `preview/all` into `main` and republish GitHub Pages (waits for Ece's OK)
 
 ## Delegation (Section 12)
 
