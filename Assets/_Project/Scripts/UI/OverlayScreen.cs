@@ -42,6 +42,17 @@ namespace Echoes.UI
             note.gameObject.SetActive(show);
         }
 
+        // Moves the note and the menu's top to these frame pixels from the top (centred as before), for a screen
+        // with more above them (the challenge summary).
+        public void PlaceNoteAndMenu(float noteTop, float menuTop)
+        {
+            var size = note.rectTransform.sizeDelta;
+            UIFactory.PlaceTopLeft(note.rectTransform, (UIFactory.ReferenceWidth - size.x) * 0.5f, noteTop, size.x, size.y);
+            var menu = (RectTransform)Menu.transform;
+            menu.anchorMin = menu.anchorMax = menu.pivot = new Vector2(0.5f, 1f);
+            menu.anchoredPosition = new Vector2(0f, -menuTop);
+        }
+
         public MenuEntry Add(string label, Action onSubmit) => Menu.Add(label, onSubmit);
 
         public void Show()

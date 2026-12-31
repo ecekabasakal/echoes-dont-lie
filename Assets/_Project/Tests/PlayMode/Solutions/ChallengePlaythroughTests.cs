@@ -84,10 +84,12 @@ namespace Echoes.Tests
             Assert.IsTrue(final.View.RunTimesVisible);
             Assert.AreEqual(ChallengeSummary.TimeText(total), final.View.RunTimeText);
             Assert.AreEqual(order.Length, final.View.SplitsShown);
-            Assert.AreEqual(ChallengeSummary.SplitText("1-1", clock.SplitSeconds(0)), final.View.SplitLabel(0).text);
+            Assert.AreEqual("1-1", final.View.SplitRoomLabel(0).text);
+            Assert.AreEqual(RunClock.Format(clock.SplitSeconds(0)), final.View.SplitLabel(0).text);
             Assert.AreEqual(RunClock.Centiseconds(total), save.Challenge.BestCentiseconds, "the first run is the best");
             Assert.IsFalse(game.NewRecord, "nothing to beat on the first run");
-            StringAssert.DoesNotContain(ChallengeSummary.NewRecordText, final.View.BestText);
+            Assert.IsFalse(final.View.NewRecordVisible, "no NEW RECORD on the first run");
+            Assert.AreEqual(ChallengeSummary.BestText(RunClock.Centiseconds(total)), final.View.BestText, "BEST is this run's time");
             Assert.IsFalse(final.View.ChallengeUnlockedVisible);
 
             Assert.Greater(game.Ledger.ToldCount, 0, "this run's lies");

@@ -7,17 +7,26 @@ using UnityEngine.UI;
 
 namespace Echoes.Tests.Style
 {
-    // The end summary's layout with a challenge result (decision 2026-12-30, Q44): TIME, BEST / NEW RECORD, the
-    // nine room times, the lie / exits note and the PLAY AGAIN / TITLE menu never overlap, stay inside the 1280x720
-    // frame and above the narrator box (the new-record line), and the longest plausible texts fit their boxes.
-    // Everything sits in the reference frame, which the canvas scaler fits to any screen (Expand), so the frame
-    // check holds at every screen size; CHALLENGE UNLOCKED (normal runs) is checked the same way.
+    // The end summary's layout (EndingView's class comment). With a challenge result (decision 2026-12-30, Q44):
+    // TOTAL TIME, BEST / NEW RECORD, ROOM TIMES and the room grid, the rules, the lie / exits note and the
+    // PLAY AGAIN / TITLE menu, in that order from the top, never overlap each other or the narrator box (the
+    // new-record line), stay inside the 1280x720 frame, and the longest plausible texts fit their rects. In a
+    // normal run CHALLENGE UNLOCKED does the same, with the note and menu where they always were. Checked at
+    // every screen size the game is tested at: the canvas scaler (Expand) fits the frame to the screen, so the
+    // frame positions hold everywhere, while the text is set at the scaled font size and may measure differently.
     public class EndingLayoutTests
     {
-        const string LongTime = "TIME 59:59.99";
-        const string LongBest = "BEST 59:59.99   " + ChallengeSummary.NewRecordText;
-        const string LongSplit = "3-4  59:59.99";
+        const string LongTime = "59:59.99";
+        const string LongBest = "BEST 59:59.99";
         const string LongNote = "You caught 12 of 12 lies.   EXITS FOUND 16/16";
+        static readonly string[] PlayOrder = { "1-1", "1-2", "1-3", "1-4", "2-1", "2-3", "3-1", "3-2", "3-4" };
+
+        static readonly Vector2Int[] ScreenSizes =
+        {
+            new Vector2Int(1280, 720), new Vector2Int(1366, 768), new Vector2Int(1440, 900), new Vector2Int(1920, 1080),
+            new Vector2Int(640, 360), new Vector2Int(1280, 800), new Vector2Int(1024, 768), new Vector2Int(800, 600),
+            new Vector2Int(2560, 1080),
+        };
 
         GameObject root;
         EndingView view;
@@ -29,15 +38,31 @@ namespace Echoes.Tests.Style
             view = EndingView.Create(root.transform);
             view.Summary.Add(GameManager.PlayAgainLabel, null);
             view.Summary.Add(GameManager.TitleLabel, null);
-            var run = new ChallengeSummary { TimeLine = LongTime, BestLine = "BEST 59:59.99", NewRecord = true };
-            for (int i = 0; i < EndingView.MaxSplits; i++) run.Splits.Add(LongSplit);
-            view.ShowRunTimes(run);
-            view.ShowChallengeUnlocked(true);
+            view.Summary.gameObject.SetActive(true); // shown, as when FinalRoom shows the run result (no event system)
             view.Summary.SetNote(LongNote);
         }
 
         [TearDown]
         public void TearDown() => Object.DestroyImmediate(root);
+
+        void ShowChallenge(bool newRecord, IReadOnlyList<string> rooms = null)
+        {
+            var run = new ChallengeSummary { TimeLine = LongTime, BestLine = LongBest, NewRecord = newRecord };
+            foreach (var id in rooms ?? PlayOrder) run.Splits.Add((id, LongTime));
+            view.ShowRunTimes(run);
+        }
+
+        // As the canvas scaler (Expand) sets it for this screen; the scaler itself only runs in play.
+        void SetScreen(Vector2Int size)
+        {
+            float scale = Mathf.Min(size.x / UIFactory.ReferenceWidth, size.y / UIFactory.ReferenceHeight);
+            foreach (var scaler in root.GetComponentsInChildren<CanvasScaler>(true))
+            {
+                scaler.enabled = false;
+                scaler.GetComponent<Canvas>().scaleFactor = scale;
+            }
+            Canvas.ForceUpdateCanvases();
+        }
 
         // The rect in its frame's pixels, top-left origin (x right, y down), like UIFactory.PlaceTopLeft.
         static Rect InFrame(RectTransform rt)
@@ -52,6 +77,8 @@ namespace Echoes.Tests.Style
             return Rect.MinMaxRect(min.x - f.xMin, f.yMax - max.y, max.x - f.xMin, f.yMax - min.y);
         }
 
+        RectTransform Menu => (RectTransform)view.Summary.Menu.transform;
+
         Text Note
         {
             get
@@ -63,93 +90,170 @@ namespace Echoes.Tests.Style
             }
         }
 
-        Dictionary<string, Rect> ChallengeParts()
+        // Everything drawn on the summary (the menu as one box, a box's own label inside it) plus the narrator box.
+        Dictionary<string, Rect> VisibleParts()
         {
-            var parts = new Dictionary<string, Rect>
+            var parts = new Dictionary<string, Rect>();
+            foreach (var g in view.Summary.GetComponentsInChildren<Graphic>(false))
             {
-                { "TIME", InFrame(view.RunTimeLabel.rectTransform) },
-                { "BEST", InFrame(view.BestLabel.rectTransform) },
-                { "note", InFrame(Note.rectTransform) },
-                { "menu", InFrame((RectTransform)view.Summary.Menu.transform) },
-            };
-            for (int i = 0; i < EndingView.MaxSplits; i++) parts.Add("split " + i, InFrame(view.SplitLabel(i).rectTransform));
+                if (g.name == "Background" || g.transform.IsChildOf(Menu)) continue;
+                if (g is Text t && string.IsNullOrEmpty(t.text)) continue;           // the summary's empty heading
+                if (g.transform.parent.GetComponent<Graphic>() != null) continue;    // NEW RECORD's label, in its box
+                parts.Add(g.transform.parent.name + "/" + g.name, InFrame(g.rectTransform));
+            }
+            parts.Add("menu", InFrame(Menu));
+            parts.Add("narrator box", new Rect(NarratorBox.BoxPosition, NarratorBox.BoxSize));
             return parts;
-        }
-
-        static void AssertApart(Dictionary<string, Rect> parts)
-        {
-            var names = new List<string>(parts.Keys);
-            for (int i = 0; i < names.Count; i++)
-            for (int j = i + 1; j < names.Count; j++)
-                Assert.IsFalse(Overlap(parts[names[i]], parts[names[j]]),
-                    $"{names[i]} {parts[names[i]]} overlaps {names[j]} {parts[names[j]]}");
         }
 
         // Touching edges are fine (float noise of the frame transforms allowed).
         static bool Overlap(Rect a, Rect b) =>
             a.xMin < b.xMax - 0.01f && b.xMin < a.xMax - 0.01f && a.yMin < b.yMax - 0.01f && b.yMin < a.yMax - 0.01f;
 
-        static void AssertOnScreenAboveTheNarratorBox(Dictionary<string, Rect> parts)
+        static void AssertApartOnScreenAboveTheNarratorBox(Dictionary<string, Rect> parts, string context)
         {
-            foreach (var p in parts)
+            var failures = new List<string>();
+            var names = new List<string>(parts.Keys);
+            for (int i = 0; i < names.Count; i++)
             {
-                Assert.GreaterOrEqual(p.Value.xMin, -0.01f, p.Key);
-                Assert.GreaterOrEqual(p.Value.yMin, -0.01f, p.Key);
-                Assert.LessOrEqual(p.Value.xMax, UIFactory.ReferenceWidth, p.Key);
-                Assert.LessOrEqual(p.Value.yMax, NarratorBox.BoxPosition.y, p.Key + " stays above the narrator box");
+                var r = parts[names[i]];
+                if (r.xMin < -0.01f || r.yMin < -0.01f || r.xMax > UIFactory.ReferenceWidth + 0.01f)
+                    failures.Add($"{names[i]} {r} off the frame");
+                if (names[i] != "narrator box" && r.yMax > NarratorBox.BoxPosition.y + 0.01f)
+                    failures.Add($"{names[i]} {r} below the narrator box's top");
+                for (int j = i + 1; j < names.Count; j++)
+                    if (Overlap(r, parts[names[j]])) failures.Add($"{names[i]} {r} overlaps {names[j]} {parts[names[j]]}");
             }
+            Assert.IsEmpty(failures, context + ":\n" + string.Join("\n", failures));
         }
 
-        [Test]
-        public void ChallengeResult_PartsDoNotOverlap_AndStayOnScreen()
+        // Every shown text fits its rect at the current scale (Overflow never clips, so this keeps the glyphs inside
+        // the rects the overlap check sees).
+        void AssertAllTextFits(string context)
         {
-            var parts = ChallengeParts();
-            Assert.Greater(parts["menu"].height, 2f * MenuView.ItemHeight, "both entries counted in the menu's box");
-            AssertApart(parts);
-            AssertOnScreenAboveTheNarratorBox(parts);
-        }
-
-        [Test]
-        public void ChallengeUnlocked_SitsBetweenTheTopAndTheNote()
-        {
-            var parts = new Dictionary<string, Rect>
+            var failures = new List<string>();
+            foreach (var t in view.Summary.GetComponentsInChildren<Text>(false))
             {
-                { "CHALLENGE UNLOCKED", InFrame(view.UnlockedLabel.rectTransform) },
-                { "note", InFrame(Note.rectTransform) },
-                { "menu", InFrame((RectTransform)view.Summary.Menu.transform) },
+                if (string.IsNullOrEmpty(t.text)) continue;
+                var size = t.rectTransform.rect.size;
+                if (t.preferredWidth > size.x + 0.01f) failures.Add($"'{t.text}' {t.preferredWidth} wider than {t.name} {size.x}");
+                if (t.preferredHeight > size.y + 2f) failures.Add($"'{t.text}' {t.preferredHeight} taller than {t.name} {size.y}");
+            }
+            Assert.IsEmpty(failures, context + ":\n" + string.Join("\n", failures));
+        }
+
+        [Test]
+        public void ChallengeResult_NothingOverlaps_AllOnScreen_AllTextFits([ValueSource(nameof(ScreenSizes))] Vector2Int screen,
+            [Values(false, true)] bool newRecord)
+        {
+            ShowChallenge(newRecord);
+            SetScreen(screen);
+            var parts = VisibleParts();
+            foreach (var name in new[] { "RunResult/TotalCaption", "RunResult/RunTime", "RunResult/Best", "RunResult/SplitsHeader",
+                         "RunResult/SplitsRule", "RunResult/NoteRule", "Frame/Note", "Split 8/Room", "Split 8/Time" })
+                Assert.IsTrue(parts.ContainsKey(name), name);
+            Assert.AreEqual(newRecord, parts.ContainsKey("RunResult/NewRecord"), "the NEW RECORD box only on a record");
+            Assert.Greater(parts["menu"].height, 2f * MenuView.ItemHeight, "both entries counted in the menu's box");
+            Assert.IsFalse(view.ChallengeUnlockedVisible);
+            string context = $"{screen.x}x{screen.y}, new record {newRecord}";
+            AssertApartOnScreenAboveTheNarratorBox(parts, context);
+            AssertAllTextFits(context);
+        }
+
+        [Test]
+        public void ChallengeUnlocked_NormalSummary_NothingOverlaps_AllTextFits([ValueSource(nameof(ScreenSizes))] Vector2Int screen)
+        {
+            view.ShowChallengeUnlocked(true);
+            SetScreen(screen);
+            var parts = VisibleParts();
+            Assert.IsTrue(parts.ContainsKey("Frame/ChallengeUnlocked"));
+            Assert.IsFalse(view.RunTimesVisible);
+            string context = $"{screen.x}x{screen.y}";
+            AssertApartOnScreenAboveTheNarratorBox(parts, context);
+            AssertAllTextFits(context);
+        }
+
+        // Normal summary as before (OverlayScreen's places); the challenge result moves the note and menu down.
+        [Test]
+        public void NoteAndMenu_StayPut_InANormalRun_MoveBelowTheGrid_InAChallenge()
+        {
+            Assert.AreEqual(280f, InFrame(Note.rectTransform).y, 0.01f);
+            Assert.AreEqual(340f, InFrame(Menu).y, 0.01f);
+            ShowChallenge(true);
+            Assert.AreEqual(EndingView.ChallengeNoteTop, InFrame(Note.rectTransform).y, 0.01f);
+            Assert.AreEqual(EndingView.ChallengeMenuTop, InFrame(Menu).y, 0.01f);
+            Assert.AreEqual(InFrame(Note.rectTransform).center.x, UIFactory.ReferenceWidth * 0.5f, 0.01f, "still centred");
+            Assert.AreEqual(InFrame(Menu).center.x, UIFactory.ReferenceWidth * 0.5f, 0.01f, "still centred");
+        }
+
+        // Hierarchy: total time first and largest, then BEST, the room times, the note, the menu.
+        [Test]
+        public void ChallengeResult_ReadsTopToBottom_TotalTimeFirstAndLargest()
+        {
+            ShowChallenge(true);
+            var order = new[]
+            {
+                InFrame(view.RunTimeLabel.rectTransform), InFrame(view.BestLabel.rectTransform),
+                InFrame(view.SplitLabel(0).rectTransform), InFrame(view.SplitLabel(8).rectTransform),
+                InFrame(Note.rectTransform), InFrame(Menu),
             };
-            AssertApart(parts);
-            AssertOnScreenAboveTheNarratorBox(parts);
+            for (int i = 1; i < order.Length; i++) Assert.LessOrEqual(order[i - 1].yMax, order[i].yMin + 0.01f, "part " + i);
+            foreach (var t in view.Summary.GetComponentsInChildren<Text>(false))
+                if (t != view.RunTimeLabel) Assert.Less(t.fontSize, view.RunTimeLabel.fontSize, t.name);
+            Assert.AreEqual(LongTime, view.RunTimeText);
         }
 
         [Test]
-        public void SplitGrid_IsThreeByThree_InPlayOrder()
+        public void Best_AndNewRecord_CentredTogether_RecordInverted([Values(false, true)] bool newRecord)
         {
-            var first = EndingView.SplitRect(0);
-            Assert.AreEqual(first.y, EndingView.SplitRect(2).y, "1-1, 1-2, 1-3 on the first row");
-            Assert.Greater(EndingView.SplitRect(1).x, first.x);
-            Assert.AreEqual(first.x, EndingView.SplitRect(3).x, "1-4 starts the second row");
-            Assert.Greater(EndingView.SplitRect(3).y, first.y);
+            ShowChallenge(newRecord);
+            var best = InFrame(view.BestLabel.rectTransform);
+            float right = newRecord ? InFrame(view.NewRecordBox.rectTransform).xMax : best.xMax;
+            Assert.AreEqual(UIFactory.ReferenceWidth * 0.5f, (best.xMin + right) * 0.5f, 0.51f);
+            Assert.AreEqual(newRecord, view.NewRecordVisible);
+            Assert.AreEqual(LongBest, view.BestText, "BEST alone; NEW RECORD is its own box");
+            if (!newRecord) return;
+            Assert.AreEqual(best.y, InFrame(view.NewRecordBox.rectTransform).y, 0.01f, "on BEST's row");
+            Assert.AreEqual(UIFactory.TextColor, view.NewRecordBox.color, "white box");
+            var label = view.NewRecordBox.GetComponentInChildren<Text>();
+            Assert.AreEqual(ChallengeSummary.NewRecordText, label.text);
+            Assert.AreEqual(Echoes.Style.BackgroundCycler.Current, label.color, "text in the background color");
+        }
+
+        [Test]
+        public void SplitGrid_OneRowPerChapter_IdLeftTimeRight()
+        {
+            ShowChallenge(false);
+            var cells = EndingView.SplitCells(PlayOrder);
+            CollectionAssert.AreEqual(new[]
+            {
+                new Vector2Int(0, 0), new Vector2Int(1, 0), new Vector2Int(2, 0), new Vector2Int(3, 0),
+                new Vector2Int(0, 1), new Vector2Int(1, 1),
+                new Vector2Int(0, 2), new Vector2Int(1, 2), new Vector2Int(2, 2),
+            }, cells);
             Assert.AreEqual(EndingView.MaxSplits, view.SplitsShown);
+            for (int i = 0; i < PlayOrder.Length; i++)
+            {
+                Assert.AreEqual(PlayOrder[i], view.SplitRoomLabel(i).text);
+                Assert.AreEqual(TextAnchor.MiddleLeft, view.SplitRoomLabel(i).alignment);
+                Assert.AreEqual(TextAnchor.MiddleRight, view.SplitLabel(i).alignment, "times right-aligned");
+            }
+            // Same column, same right edge: the times line up under each other.
+            Assert.AreEqual(InFrame(view.SplitLabel(0).rectTransform).xMax, InFrame(view.SplitLabel(4).rectTransform).xMax, 0.01f);
+            Assert.AreEqual(InFrame(view.SplitLabel(0).rectTransform).xMax, InFrame(view.SplitLabel(6).rectTransform).xMax, 0.01f);
         }
 
         [Test]
-        public void LongestTexts_FitTheirBoxes()
+        public void SplitGrid_TooManyChapters_FourPerRow_OneRoom_FirstCell()
         {
-            AssertFits(view.RunTimeLabel, LongTime);
-            AssertFits(view.BestLabel, LongBest);
-            for (int i = 0; i < EndingView.MaxSplits; i++) AssertFits(view.SplitLabel(i), LongSplit);
-            AssertFits(view.UnlockedLabel, EndingView.ChallengeUnlockedText);
-            AssertFits(Note, LongNote);
-            Assert.AreEqual(LongBest, view.BestText, "NEW RECORD next to the best time");
-        }
-
-        static void AssertFits(Text text, string value)
-        {
-            Assert.AreEqual(value, text.text, text.name);
-            var size = text.rectTransform.rect.size;
-            Assert.LessOrEqual(text.preferredWidth, size.x, $"'{value}' fits the width of {text.name}");
-            Assert.LessOrEqual(text.preferredHeight, size.y + 2f, $"'{value}' fits the height of {text.name}");
+            var ids = new[] { "1-1", "2-1", "3-1", "4-1", "5-1" };
+            CollectionAssert.AreEqual(new[]
+            {
+                new Vector2Int(0, 0), new Vector2Int(1, 0), new Vector2Int(2, 0), new Vector2Int(3, 0), new Vector2Int(0, 1),
+            }, EndingView.SplitCells(ids));
+            CollectionAssert.AreEqual(new[] { new Vector2Int(0, 0) }, EndingView.SplitCells(new[] { "3-4" }));
+            ShowChallenge(false, new[] { "3-4" });
+            Assert.AreEqual(1, view.SplitsShown);
         }
     }
 }
