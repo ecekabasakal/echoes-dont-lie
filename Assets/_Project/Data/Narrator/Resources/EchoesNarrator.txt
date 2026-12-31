@@ -54,7 +54,6 @@ say: Move left and right. Jump when you need to.
 claim true exit: Reach the exit. That is the whole room.
 on first-death: Told you. I do not lie about everything.
 on room-completed: Well done. You follow instructions. I like that.
-// draft (challenge, awaiting Ece's approval)
 on challenge-start: Again? Fine. This time I am counting the seconds.
 // draft (Q34): zone Z is the pit's edge (x 15, y 4-6).
 on zone-Z: The spikes are not going anywhere. Neither am I.
@@ -183,5 +182,4 @@ on countdown-5: Almost. You are doing very well.
 on disobey: Do n... do not...
 on disobey: Sta... stay. Stay. St...
 on obey: Thank you. You will be very useful.
-// draft (challenge, awaiting Ece's approval)
 on new-record: A new record. Your past self is slower than you now.

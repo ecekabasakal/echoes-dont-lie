@@ -184,10 +184,10 @@ namespace Echoes.Tests.Narrator
             CollectionAssert.IsEmpty(Check("[" + finalId + "]\nsay: Wait.\non new-record: Fast.", FinalRoom(finalId)));
         }
 
-        // ---------- the game data (drafts, decision 2026-12-30) ----------
+        // ---------- the game data (approved 2026-12-31) ----------
 
         [Test]
-        public void GameData_HasTheDraftChallengeLines()
+        public void GameData_HasTheApprovedChallengeLines()
         {
             var scripts = NarratorScriptParser.Parse(File.ReadAllText(DataPath)).Scripts;
             var start = scripts.Get("Narrator_1_1").Reactive(NarratorEvent.ChallengeStart);
@@ -206,8 +206,8 @@ namespace Echoes.Tests.Narrator
                 int at = text.IndexOf(line, System.StringComparison.Ordinal);
                 int lineStart = text.LastIndexOf('\n', at);
                 int prevStart = text.LastIndexOf('\n', lineStart - 1) + 1;
-                Assert.AreEqual("// draft (challenge, awaiting Ece's approval)", text.Substring(prevStart, lineStart - prevStart).Trim(),
-                    "marked as a draft: " + line);
+                StringAssert.DoesNotStartWith("// draft", text.Substring(prevStart, lineStart - prevStart).Trim(),
+                    "approved, so no draft mark: " + line);
             }
         }
     }
