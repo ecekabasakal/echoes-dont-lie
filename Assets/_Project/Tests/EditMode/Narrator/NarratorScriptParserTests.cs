@@ -227,10 +227,10 @@ claim false door: Never counted.
         // ---------- the real data file ----------
 
         [Test]
-        public void GameData_ParsesWithoutErrors_AndIsMarkedDraft()
+        public void GameData_ParsesWithoutErrors_AndIsMarkedAccepted()
         {
             string text = File.ReadAllText(DataPath);
-            StringAssert.StartsWith("// DRAFT", text.TrimStart('﻿'));
+            StringAssert.StartsWith("// Narrator script v2, accepted", text.TrimStart('﻿'));
             var r = NarratorScriptParser.Parse(text, "EchoesNarrator.txt");
             Assert.IsTrue(r.Success, r.ToString());
         }

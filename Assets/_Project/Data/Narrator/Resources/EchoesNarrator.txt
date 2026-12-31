@@ -1,6 +1,5 @@
-// DRAFT — lines not approved.
-// Every line below comes from docs/NARRATOR_SCRIPT.md (draft v2, 2026-12-14) and is a placeholder until Ece
-// approves the script (spec 4.5, QUESTIONS Q25). Change lines here, never in code.
+// Narrator script v2, accepted by Ece (DECISIONS Q22-Q29); exit and challenge lines approved 2026-12-30/31.
+// Lines still marked "// draft (Q34)" are the zone/standing lines. Change lines here, never in code.
 //
 // FORMAT (parser: Scripts/Narrator/NarratorScript.cs, NarratorScriptParser; tests: Tests/EditMode/Narrator)
 //   [<script id>]          starts a room's script. The id is the room file's `narrator:` header value.
