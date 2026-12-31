@@ -27,6 +27,14 @@ namespace Echoes.Core
             false;
 #endif
 
+        // No label while the demo autoplayer plays (AutoplayDriver: screenshots look like the release game).
+        static bool AutoplayOn =>
+#if ECHOES_DEMO || UNITY_EDITOR
+            AutoplayDriver.IsOn;
+#else
+            false;
+#endif
+
         GameManager game;
         GameObject label;
 
@@ -42,6 +50,7 @@ namespace Echoes.Core
             label.color = UIFactory.TextDimColor;
             UIFactory.Place(label.rectTransform, Vector2.zero, new Vector2(8f, 4f), new Vector2(240f, 20f));
             dev.label = label.gameObject;
+            dev.label.SetActive(!AutoplayOn);
             return dev;
         }
 
@@ -59,7 +68,7 @@ namespace Echoes.Core
         {
             // Hidden in the final room (3-4) and everything after it (ending screens, credits, summary).
             bool show = game.Final == null && (game.CurrentDefinition == null || !game.CurrentDefinition.IsFinalRoom);
-            if (game.IsChallenge) show = false; // off in challenge runs (Q45): no label, no keys
+            if (game.IsChallenge || AutoplayOn) show = false; // off in challenge runs (Q45): no label, no keys
             if (label.activeSelf != show) label.SetActive(show);
             if (game.IsChallenge) return;
 
